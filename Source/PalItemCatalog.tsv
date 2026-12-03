@@ -1,0 +1,1601 @@
+id	name	category
+Accessory_TalentChecker	Ability Glasses	accessory
+Accessory_AirDash1	Air Dash Boots	accessory
+Accessory_SuperJumpAir_2	Air Walker Ex	accessory
+Accessory_JumpAir_1	Air Walker Mk I	accessory
+Accessory_JumpAir_2	Air Walker Mk II	accessory
+Accessory_SuperJumpAir_1	Air Walker Mk III	accessory
+Accessory_JumpPower_Increase	Anti-gravity Belt	accessory
+Otomo_DFEarth_ElementBoost_1	Anubis's Talisman	accessory
+Accessory_AT_1	Attack Pendant	accessory
+Otomo_Attack_up1	Attack Support Whistle	accessory
+Otomo_DFFire_ElementBoost_1	Blazamut's Talisman	accessory
+Accessory_Otomo_Fire_1	Blazehowl Ring	accessory
+Otomo_ATNormal_ElementBoost_1	Celestial Emperor's Baton	accessory
+GasMask	Corrosive Mist Mask	accessory
+Accessory_Otomo_Ice_1	Cryolinx Ring	accessory
+Otomo_ElementBoost_Dark_1	Dark Support Whistle	accessory
+Accessory_defense_1	Defense Pendant	accessory
+Otomo_Defense_up1	Defense Support Whistle	accessory
+Otomo_ATDragon_ElementBoost_1	Divine Dragon's Baton	accessory
+Accessory_PPAT_1	Dogen Emblem	accessory
+Accessory_AirDash2	Double Air Dash Boots	accessory
+Accessory_JumpCount_Increase1	Double Jump Boots	accessory
+Otomo_ElementBoost_Dragon_1	Dragon Support Whistle	accessory
+Otomo_ATEarth_ElementBoost_1	Earth Emperor's Baton	accessory
+Otomo_ElementBoost_Electricity_1	Electric Support Whistle	accessory
+Accessory_Otomo_Dargon_1	Elphidran Ring	accessory
+Accessory_ExplosionResist	Explosion-resistant Undershirt	accessory
+Accessory_Otomo_Water_1	Faleris Aqua Ring	accessory
+Accessory_Otomo_Fire_2	Faleris Ring	accessory
+Accessory_Otomo_Electricity_1	Fenglope Lux Ring	accessory
+Otomo_ElementBoost_Fire_1	Fire Support Whistle	accessory
+Otomo_ATFire_ElementBoost_1	Flame Emperor's Baton	accessory
+Otomo_DFIce_ElementBoost_1	Frostallion's Talisman	accessory
+Otomo_ElementBoost_Leaf_1	Grass Support Whistle	accessory
+Otomo_ElementBoost_Earth_1	Ground Support Whistle	accessory
+Otomo_PalExp_Increase_1	Growth Acceleration Bell	accessory
+Otomo_DFNormal_ElementBoost_1	Hartalis's Talisman	accessory
+Accessory_HeatResist_1	Heat Resistant Undershirt	accessory
+Otomo_ATIce_ElementBoost_1	Ice Emperor's Baton	accessory
+Otomo_ElementBoost_Ice_1	Ice Support Whistle	accessory
+Accessory_WKMC_1	Islander's Tool Belt	accessory
+Otomo_DFDragon_ElementBoost_1	Jetragon's Talisman	accessory
+Accessory_Otomo_Dark_1	Katress Ring	accessory
+Accessory_HP_1	Life Pendant	accessory
+Otomo_ATElectricity_ElementBoost_1	Lord Of Lightning's Baton	accessory
+Otomo_ATWater_ElementBoost_1	Lord Of The Sea's Baton	accessory
+Otomo_ATDark_ElementBoost_1	Lord Of The Underworld's Baton	accessory
+Otomo_DFDark_ElementBoost_1	Lyleen Noct's Talisman	accessory
+Otomo_DFLeaf_ElementBoost_1	Lyleen's Talisman	accessory
+Accessory_Otomo_Earth_1	Menasting Terra Ring	accessory
+Accessory_HeatColdResist_1	Multiclimate Undershirt	accessory
+Otomo_DFWater_ElementBoost_1	Neptilius's Talisman	accessory
+Otomo_ElementBoost_Normal_1	Neutral Support Whistle	accessory
+Otomo_DFElectricity_ElementBoost_1	Orserk's Talisman	accessory
+Accessory_NonkChecker_1	Pal Tamer's Glasses	accessory
+Accessory_WorkSpeed_1	Pendant Of Diligence	accessory
+Accessory_Avoid_1	Phantom Ring	accessory
+Accessory_AirDash4	Quadruple Air Dash Boots	accessory
+Accessory_JumpCount_Increase3	Quadruple Jump Boots	accessory
+Accessory_HeatFire_1	Reptyro Charm	accessory
+Accessory_DarkResist_1	Ring Of Dark Resistance	accessory
+Accessory_DragonResist_1	Ring Of Dragon Resistance	accessory
+Accessory_ThunderResist_1	Ring Of Electric Resistance	accessory
+Accessory_FireResist_1	Ring Of Fire Resistance	accessory
+Accessory_MaxWeightUp_01	Ring Of Freight	accessory
+Accessory_LeafResist_1	Ring Of Grass Resistance	accessory
+Accessory_EarthResist_1	Ring Of Ground Resistance	accessory
+Accessory_IceResist_1	Ring Of Ice Resistance	accessory
+Accessory_Nonkilling	Ring Of Mercy	accessory
+Accessory_NormalResist_1	Ring Of Neutral Resistance	accessory
+Otomo_PalConfidence_Increase_1	Ring Of Trust	accessory
+Accessory_AquaResist_1	Ring Of Water Resistance	accessory
+Accessory_PPDF_1	Silvegis Emblem	accessory
+Otomo_ATLeaf_ElementBoost_1	Spirit Emperor's Baton	accessory
+Accessory_CoolResist_1	Thermal Undershirt	accessory
+Accessory_AirDash3	Triple Air Dash Boots	accessory
+Accessory_JumpCount_Increase2	Triple Jump Boots	accessory
+Accessory_Otomo_Leaf_1	Vaelet Ring	accessory
+Accessory_HCHP_1	Vanguard Charm	accessory
+Accessory_HCMW_1	Wandering Merchant Charm	accessory
+Accessory_DFHP_1	Warsect Terra's Belt	accessory
+Otomo_ElementBoost_Water_1	Water Support Whistle	accessory
+Accessory_ColdIce_1	Wumpo Charm	accessory
+SFArrow	Advanced Arrow	ammo
+Arrow	Arrow	ammo
+AssaultRifleBullet	Assault Rifle Ammo	ammo
+BeamLauncherBullet	Beam Launcher Ammo	ammo
+WidePenetrateShotgunBullet	Beam Scatter Ammo	ammo
+PalDopingShotBullet	Boost Gun Ammo	ammo
+ChargeLaserRifleBullet	Charge Rifle Ammo	ammo
+RoughBullet	Coarse Ammo	ammo
+SkySubmachineGunBullet	Combat Submachine Gun Ammo	ammo
+InkBullet	Decal Ink	ammo
+LaserBullet	Energy Cartridge	ammo
+EnergyShotgunBullet	Energy Shotgun Ammo	ammo
+Arrow_Fire	Fire Arrow	ammo
+FlamethrowerBullet	Flamethrower Fuel	ammo
+GatlingBullet	Gatling Gun Ammo	ammo
+GrenadeBullet	Grenade Ammo	ammo
+HandgunBullet	Handgun Ammo	ammo
+SkyAssaultRifleBullet	Heavy Assault Rifle Ammo	ammo
+LaserGatlingBullet	Laser Gatling Cartridge	ammo
+MachingunBullet	Machine Gun Ammo	ammo
+MagnumBullet	Magnum Ammo	ammo
+SkyBowArrow	Mechanical Bow Ammo	ammo
+MeteorBullet	Meteorite Ammo	ammo
+MissileBullet	Missile Ammo	ammo
+OverheatRifleBullet	Overheat Rifle Ammo	ammo
+EnergyLauncherBullet	Plasma Cartridge	ammo
+ElectricArcAssaultRifleBullet	Plasma Rifle Ammo	ammo
+Arrow_Poison	Poison Arrow	ammo
+SkyShotgunBullet	Prototype Shotgun Ammo	ammo
+ReinforcedArrow	Reinforced Arrow	ammo
+RifleBullet	Rifle Ammo	ammo
+ExplosiveBullet	Rocket Ammo	ammo
+ShotgunBullet	Shotgun Shell	ammo
+SkyGrenadeLauncherBullet	Tactical Grenade Launcher Ammo	ammo
+Shield_SF	Advanced Shield	armor
+AncientArmor	Ancient Armor	armor
+AncientHelmet	Ancient Helm	armor
+Shield_07	Ancient Shield	armor
+HeadEquip048	Auri Hat	armor
+GYM_Head_Electric	Axel Hat	armor
+GYM_Head_Viking	Bjorn Hat	armor
+Head012	Bowler Hat	armor
+HeadEquip033	Cattiva Hat	armor
+HeadEquip027	Cawgnito Hat	armor
+HeadEquip056	Chikipi Cap	armor
+ClothArmor	Cloth Outfit	armor
+SFArmorCold	Cold Resistant Hexolite Armor	armor
+CopperArmorCold	Cold Resistant Metal Armor	armor
+StealArmorCold	Cold Resistant Pal Metal Armor	armor
+FurArmorCold	Cold Resistant Pelt Armor	armor
+PlasticArmorCold	Cold Resistant Plasteel Armor	armor
+IronArmorCold	Cold Resistant Refined Metal Armor	armor
+AncientArmorCold	Cold-resistant Ancient Armor	armor
+Shield_01	Common Shield	armor
+HeadEquip055	Croajiro Cap	armor
+HeadEquip046	Crown Of Salvation	armor
+HeadEquip057	Dandilord Hat	armor
+HeadEquip032	Dazzi Hat	armor
+Player_Outfit_Kigurumi001	Depresso Armor	armor
+HeadEquip045	Depresso Helmet	armor
+HeadEquip030	Dumud Helm	armor
+Head009	Explorer Cap	armor
+YakushimaHeadEquip006	Eye Of Cthulhu Mask	armor
+Head011	Farming Hat	armor
+FurHelmet	Feathered Hair Band	armor
+HeadEquip059	Ghangler Accessory	armor
+Shield_03	Giga Shield	armor
+HeadEquip052	Gloopie Hat	armor
+Head002	Golden Crown	armor
+Head010	Graduation Cap	armor
+Head014	Grinning Tocotoco Cap	armor
+Head015	Gumoss Cap	armor
+YakushimaHeadEquip002	Hallowed Headgear	armor
+YakushimaHeadEquip003	Hallowed Helmet	armor
+YakushimaHeadEquip004	Hallowed Hood	armor
+YakushimaHeadEquip001	Hallowed Mask	armor
+YakushimaArmor001	Hallowed Plate Mail	armor
+SFArmorHeat	Heat Resistant Hexolite Armor	armor
+CopperArmorHeat	Heat Resistant Metal Armor	armor
+StealArmorHeat	Heat Resistant Pal Metal Armor	armor
+FurArmorHeat	Heat Resistant Pelt Armor	armor
+PlasticArmorHeat	Heat Resistant Plasteel Armor	armor
+IronArmorHeat	Heat Resistant Refined Metal Armor	armor
+AncientArmorHeat	Heat-resistant Ancient Armor	armor
+Head006	Helmet	armor
+HeadEquip050	Herbil Headband	armor
+SFArmor	Hexolite Armor	armor
+SFHelmet	Hexolite Helmet	armor
+HeadEquip041	Horns Of Supremacy	armor
+Shield_04	Hyper Shield	armor
+HeadEquip060	Icelyn Hat	armor
+HeadEquip053	Jelliette Hat	armor
+Head017	Katress Cap	armor
+HeadEquip026	Killamari Cap	armor
+HeadEquip051	Kingpaca Headband	armor
+HeadEquip029	Lamball Helm	armor
+HeadEquip025	Leezpunk Hood	armor
+Shield_06	Legendary Shield	armor
+AncientArmorWeight	Lightweight Ancient Armor	armor
+SFArmorWeight	Lightweight Hexolite Armor	armor
+PlasticArmorWeight	Lightweight Plasteel Armor	armor
+GYM_Head_Forest	Lily Hat	armor
+Head003	Long-eared Headband	armor
+HeadEquip023	Lyleen Accessory	armor
+GYM_Head_Desert	Marcus Hat	armor
+Shield_02	Mega Shield	armor
+CopperArmor	Metal Armor	armor
+CopperHelmet	Metal Helm	armor
+Head001	Monarch's Crown	armor
+YakushimaHeadEquip005	Moon Lord Mask	armor
+StealArmor	Pal Metal Armor	armor
+StealHelmet	Pal Metal Helm	armor
+FurArmor	Pelt Armor	armor
+Head016	Penking Cap	armor
+PlasticArmor	Plasteel Armor	armor
+PlasticHelmet	Plasteel Helmet	armor
+IronArmor	Refined Metal Armor	armor
+IronHelmet	Refined Metal Helm	armor
+HeadEquip028	Ribbuny Headband	armor
+GYM_Head_Sakurajima	Saya Hat	armor
+HeadEquip058	Shroomer Hat	armor
+HeadEquip024	Sibelyx Hat	armor
+Head007	Silk Hat	armor
+Head005	Soft Hat	armor
+HeadEquip061	Splatterina Hat	armor
+HeadEquip031	Swee Cap	armor
+HeadEquip062	Tarantriss Hat	armor
+Head013	Tocotoco Cap	armor
+Head008	Tricorne	armor
+ClothArmorHeat	Tropical Outfit	armor
+ClothArmorCold	Tundra Outfit	armor
+HeadEquip054	Turtacle Cap	armor
+Shield_05	Ultra Shield	armor
+Octavia001_Armor	V 1 Armor	armor
+Octavia002_Armor	V 2 Armor	armor
+GYM_Head_Snow	Victor Hat	armor
+Head004	Witch Hat	armor
+HeadEquip001_purple	Witch's Crown	armor
+HeadEquip044	Xenolord's Head	armor
+HeadEquip049	Zenara Hat	armor
+GYM_Head_Grass	Zoe Hat	armor
+Blueprint_SFBow_2	Advanced Bow Schematic	blueprint
+Blueprint_FishingRod_03_2	Advanced Fishing Rod (Depresso) Schematic	blueprint
+Blueprint_Accessory_SuperJumpAir_2	Air Walker Ex Schematic	blueprint
+Blueprint_Accessory_JumpAir_1	Air Walker Mk I Schematic	blueprint
+Blueprint_Accessory_JumpAir_2	Air Walker Mk II Schematic	blueprint
+Blueprint_Accessory_SuperJumpAir_1	Air Walker Mk III Schematic	blueprint
+Blueprint_AncientArmor_2	Ancient Armor Schematic	blueprint
+Blueprint_AncientHelmet_2	Ancient Helm Schematic	blueprint
+Blueprint_Otomo_DFEarth_ElementBoost_1	Anubis's Talisman Schematic	blueprint
+Blueprint_AssaultRifle_Default2	Assault Rifle Schematic	blueprint
+Blueprint_Accessory_AT_1_2	Attack Pendant Schematic	blueprint
+Blueprint_Otomo_Attack_up1_2	Attack Support Whistle Schematic	blueprint
+Blueprint_BeamLauncher_2	Beam Launcher Schematic	blueprint
+Blueprint_WidePenetrateShotgun_2	Beam Scatter Schematic	blueprint
+Blueprint_BeamSword_2	Beam Sword Schematic	blueprint
+Blueprint_FishingRod_01_2	Beginner Fishing Rod (Gumoss) Schematic	blueprint
+PalSummon_NightLady_Dark_Parts_2	Bellanoir Libero (Ultra) Slab Fragment	blueprint
+PalSummon_NightLady_Dark_Parts	Bellanoir Libero's Slab Fragment	blueprint
+PalSummon_NightLady_Parts	Bellanoir's Slab Fragment	blueprint
+PalSummon_KingBahamut_Dragon_Parts_2	Blazamut Ryu (Ultra) Slab Fragment	blueprint
+PalSummon_KingBahamut_Dragon_Parts	Blazamut Ryu Slab Fragment	blueprint
+Blueprint_Otomo_DFFire_ElementBoost_1	Blazamut's Talisman Schematic	blueprint
+Blueprint_Accessory_Otomo_Fire_1	Blazehowl Ring Schematic	blueprint
+Blueprint_Head012_1	Bowler Hat Schematic	blueprint
+Blueprint_Otomo_ATNormal_ElementBoost_1	Celestial Emperor's Baton Schematic	blueprint
+Blueprint_PalSummon_YakushimaBoss002	Celestial Sigil Schematic	blueprint
+Blueprint_FireStand	Ceremonial Candlestick Schematic	blueprint
+Blueprint_ChargeLaserRifle_2	Charge Rifle Schematic	blueprint
+Blueprint_ClothArmor_2	Cloth Outfit Schematic	blueprint
+Blueprint_SFArmorCold_2	Cold Resistant Hexolite Armor Schematic	blueprint
+Blueprint_CopperArmorCold_2	Cold Resistant Metal Armor Schematic	blueprint
+Blueprint_StealArmorCold_2	Cold Resistant Pal Metal Armor Schematic	blueprint
+Blueprint_FurArmorCold_2	Cold Resistant Pelt Armor Schematic	blueprint
+Blueprint_PlasticArmorCold_2	Cold Resistant Plasteel Armor Schematic	blueprint
+Blueprint_IronArmorCold_2	Cold Resistant Refined Metal Armor Schematic	blueprint
+Blueprint_AncientArmorCold_2	Cold-resistant Ancient Armor Schematic	blueprint
+Blueprint_SkySubmachineGun_2	Combat Submachine Gun Schematic	blueprint
+Blueprint_CompoundBow_2	Compound Bow Schematic	blueprint
+Blueprint_OctaviaShotgun_2	Core Eject Shotgun Schematic	blueprint
+Blueprint_BowGun_2	Crossbow Schematic	blueprint
+Blueprint_Accessory_Otomo_Ice_1	Cryolinx Ring Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Dark_1_2	Dark Support Whistle Schematic	blueprint
+Blueprint_HeadEquip032_1	Dazzi Hat Schematic	blueprint
+Blueprint_Accessory_defense_1_2	Defense Pendant Schematic	blueprint
+Blueprint_Otomo_Defense_up1_2	Defense Support Whistle Schematic	blueprint
+Blueprint_Otomo_ATDragon_ElementBoost_1	Divine Dragon's Baton Schematic	blueprint
+Blueprint_Accessory_PPAT_1	Dogen Emblem Schematic	blueprint
+Blueprint_DoubleBarrelShotgun_2	Double-barreled Shotgun Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Dragon_1_2	Dragon Support Whistle Schematic	blueprint
+Blueprint_DroneLauncher_2	Drone Launcher Schematic	blueprint
+Blueprint_Otomo_ATEarth_ElementBoost_1	Earth Emperor's Baton Schematic	blueprint
+Blueprint_WhaleWhistle	Echoing Flute Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Electricity_1_2	Electric Support Whistle Schematic	blueprint
+Blueprint_Accessory_Otomo_Dargon_1	Elphidran Ring Schematic	blueprint
+Blueprint_EnergyShotgun_2	Energy Shotgun Schematic	blueprint
+Blueprint_Spear_ForestBoss2_5	Enhanced Lily's Spear Schematic	blueprint
+Blueprint_YakushimaBlade004	Excalibur Schematic	blueprint
+Blueprint_Head009_1	Explorer Cap Schematic	blueprint
+Blueprint_Accessory_Otomo_Water_1	Faleris Aqua Ring Schematic	blueprint
+Blueprint_Accessory_Otomo_Fire_2	Faleris Ring Schematic	blueprint
+Blueprint_Head011_1	Farming Hat Schematic	blueprint
+Blueprint_FurHelmet_2	Feathered Hair Band Schematic	blueprint
+Blueprint_Accessory_Otomo_Electricity_1	Fenglope Lux Ring Schematic	blueprint
+Blueprint_BowGun_Fire_2	Fire Arrow Crossbow Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Fire_1_2	Fire Support Whistle Schematic	blueprint
+Blueprint_Otomo_ATFire_ElementBoost_1	Flame Emperor's Baton Schematic	blueprint
+Blueprint_FlameThrower_2	Flamethrower Schematic	blueprint
+Blueprint_ConservationGroupBannerB	Free Pal Alliance Banner Schematic	blueprint
+Blueprint_ConservationGroupBannerA	Free Pal Alliance Flag Schematic	blueprint
+Blueprint_Otomo_DFIce_ElementBoost_1	Frostallion's Talisman Schematic	blueprint
+Blueprint_GatlingGun_2	Gatling Gun Schematic	blueprint
+Blueprint_Head002_1	Golden Crown Schematic	blueprint
+Blueprint_Head010_1	Graduation Cap Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Leaf_1_2	Grass Support Whistle Schematic	blueprint
+Blueprint_GrenadeLauncher_2	Grenade Launcher Schematic	blueprint
+Blueprint_Head014_1	Grinning Tocotoco Cap Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Earth_1_2	Ground Support Whistle Schematic	blueprint
+Blueprint_Otomo_PalExp_Increase_1_2	Growth Acceleration Bell Schematic	blueprint
+Blueprint_GuidedMissileLauncher_2	Guided Missile Launcher Schematic	blueprint
+Blueprint_Head015_1	Gumoss Cap Schematic	blueprint
+Blueprint_YakushimaHeadEquip002	Hallowed Headgear Schematic	blueprint
+Blueprint_YakushimaHeadEquip003	Hallowed Helmet Schematic	blueprint
+Blueprint_YakushimaHeadEquip004	Hallowed Hood Schematic	blueprint
+Blueprint_YakushimaHeadEquip001	Hallowed Mask Schematic	blueprint
+Blueprint_YakushimaArmor001	Hallowed Plate Mail Schematic	blueprint
+Blueprint_HandGun_Default_2	Handgun Schematic	blueprint
+PalSummon_LegendDeer_Parts_2	Hartalis (Ultra) Slab Fragment	blueprint
+PalSummon_LegendDeer_Parts	Hartalis Slab Fragment	blueprint
+Blueprint_Otomo_DFNormal_ElementBoost_1	Hartalis's Talisman Schematic	blueprint
+Blueprint_SFArmorHeat_2	Heat Resistant Hexolite Armor Schematic	blueprint
+Blueprint_CopperArmorHeat_2	Heat Resistant Metal Armor Schematic	blueprint
+Blueprint_StealArmorHeat_2	Heat Resistant Pal Metal Armor Schematic	blueprint
+Blueprint_FurArmorHeat_2	Heat Resistant Pelt Armor Schematic	blueprint
+Blueprint_PlasticArmorHeat_2	Heat Resistant Plasteel Armor Schematic	blueprint
+Blueprint_IronArmorHeat_2	Heat Resistant Refined Metal Armor Schematic	blueprint
+Blueprint_Accessory_HeatResist_1_2	Heat Resistant Undershirt Schematic	blueprint
+Blueprint_AncientArmorHeat_2	Heat-resistant Ancient Armor Schematic	blueprint
+Blueprint_SkyAssaultRifle_2	Heavy Assault Rifle Schematic	blueprint
+Blueprint_Head006_1	Helmet Schematic	blueprint
+Blueprint_SFArmor_2	Hexolite Armor Schematic	blueprint
+Blueprint_SFHelmet_2	Hexolite Helmet Schematic	blueprint
+Blueprint_Otomo_ATIce_ElementBoost_1	Ice Emperor's Baton Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Ice_1_2	Ice Support Whistle Schematic	blueprint
+Blueprint_FishingRod_02_2	Intermediate Fishing Rod (Croajiro) Schematic	blueprint
+Blueprint_Accessory_WKMC_1	Islander's Tool Belt Schematic	blueprint
+Blueprint_Otomo_DFDragon_ElementBoost_1	Jetragon's Talisman Schematic	blueprint
+Blueprint_Katana_2	Katana Schematic	blueprint
+Blueprint_Head017_1	Katress Cap Schematic	blueprint
+Blueprint_Accessory_Otomo_Dark_1	Katress Ring Schematic	blueprint
+Blueprint_HeadEquip026_1	Killamari Cap Schematic	blueprint
+Blueprint_SF_Chair	Laboratory Chair Schematic	blueprint
+Blueprint_SF_Desk	Laboratory Desk Schematic	blueprint
+Blueprint_LaserGatlingGun_2	Laser Gatling Gun Schematic	blueprint
+Blueprint_LaserRifle_2	Laser Rifle Schematic	blueprint
+Blueprint_SkyBeamSword_2	Laser Sword Schematic	blueprint
+Blueprint_HeadEquip025_1	Leezpunk Hood Schematic	blueprint
+Blueprint_Accessory_HP_1_2	Life Pendant Schematic	blueprint
+Blueprint_AncientArmorWeight_2	Lightweight Ancient Armor Schematic	blueprint
+Blueprint_SFArmorWeight_2	Lightweight Hexolite Armor Schematic	blueprint
+Blueprint_PlasticArmorWeight_2	Lightweight Plasteel Armor Schematic	blueprint
+Blueprint_Spear_ForestBoss_5	Lily's Spear Schematic	blueprint
+Blueprint_Head003_1	Long-eared Headband Schematic	blueprint
+Blueprint_Otomo_ATElectricity_ElementBoost_1	Lord Of Lightning's Baton Schematic	blueprint
+Blueprint_Otomo_ATWater_ElementBoost_1	Lord Of The Sea's Baton Schematic	blueprint
+Blueprint_Otomo_ATDark_ElementBoost_1	Lord Of The Underworld's Baton Schematic	blueprint
+Blueprint_Otomo_DFDark_ElementBoost_1	Lyleen Noct's Talisman Schematic	blueprint
+Blueprint_LilyQueenStatue	Lyleen Statue Schematic	blueprint
+Blueprint_Otomo_DFLeaf_ElementBoost_1	Lyleen's Talisman Schematic	blueprint
+Blueprint_CandleStand	Majestic Candlestick Schematic	blueprint
+Blueprint_WallTorch02	Majestic Wall Torch Schematic	blueprint
+Blueprint_MakeshiftAssaultRifle_2	Makeshift Assault Rifle Schematic	blueprint
+Blueprint_MakeshiftHandgun_2	Makeshift Handgun Schematic	blueprint
+Blueprint_MakeshiftShotgun_2	Makeshift Shotgun Schematic	blueprint
+Blueprint_MakeshiftSubmachineGun_2	Makeshift Submachine Gun Schematic	blueprint
+Blueprint_OctaviaRevolver_2	Marksman Revolver Schematic	blueprint
+Blueprint_SkyBow_2	Mechanical Bow Schematic	blueprint
+Blueprint_Accessory_Otomo_Earth_1	Menasting Terra Ring Schematic	blueprint
+Blueprint_CopperArmor_2	Metal Armor Schematic	blueprint
+Blueprint_Bat3_2	Metal Bat Schematic	blueprint
+Blueprint_CopperHelmet_2	Metal Helm Schematic	blueprint
+Blueprint_Launcher_Meteor_5	Meteor Launcher Schematic	blueprint
+Blueprint_Head001_1	Monarch's Crown Schematic	blueprint
+Blueprint_YakushimaBoss002_Relic	Moon Lord Statue Schematic	blueprint
+Blueprint_MultiGuidedMissileLauncher	Multi Guided Missile Launcher Schematic	blueprint
+Blueprint_Accessory_HeatColdResist_1_2	Multiclimate Undershirt Schematic	blueprint
+Blueprint_Musket_2	Musket Schematic	blueprint
+Blueprint_Otomo_DFWater_ElementBoost_1	Neptilius's Talisman Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Normal_1_2	Neutral Support Whistle Schematic	blueprint
+Blueprint_YakushimaLantern001	Nightglow Schematic	blueprint
+Blueprint_WeakerBow_2	Old Bow Schematic	blueprint
+Blueprint_OldRevolver_2	Old Revolver Schematic	blueprint
+Blueprint_Otomo_DFElectricity_ElementBoost_1	Orserk's Talisman Schematic	blueprint
+Blueprint_OverheatRifle_2	Overheat Rifle Schematic	blueprint
+Blueprint_StealArmor_2	Pal Metal Armor Schematic	blueprint
+Blueprint_StealHelmet_2	Pal Metal Helm Schematic	blueprint
+Blueprint_Accessory_NonkChecker_1	Pal Tamer's Glasses Schematic	blueprint
+Blueprint_LanternTop	Paper Lantern Schematic	blueprint
+Blueprint_FurArmor_2	Pelt Armor Schematic	blueprint
+Blueprint_Accessory_WorkSpeed_1_2	Pendant Of Diligence Schematic	blueprint
+Blueprint_Head016_1	Penking Cap Schematic	blueprint
+Blueprint_Accessory_Avoid_1	Phantom Ring Schematic	blueprint
+Blueprint_EnergyRocketLauncher_2	Plasma Cannon Schematic	blueprint
+Blueprint_ElectricArcAssaultRifle_2	Plasma Rifle Schematic	blueprint
+Blueprint_PlasticArmor_2	Plasteel Armor Schematic	blueprint
+Blueprint_PlasticHelmet_2	Plasteel Helmet Schematic	blueprint
+Blueprint_BowGun_Poison_2	Poison Arrow Crossbow Schematic	blueprint
+Blueprint_SkyShotgun_2	Prototype Shotgun Schematic	blueprint
+Blueprint_PumpActionShotgun_2	Pump-action Shotgun Schematic	blueprint
+Blueprint_Hunter_GangFlag	Rayne Syndicate Flag Schematic	blueprint
+Blueprint_Shrine_Lantern	Red Wooden Lantern Schematic	blueprint
+Blueprint_IronArmor_2	Refined Metal Armor Schematic	blueprint
+Blueprint_IronHelmet_2	Refined Metal Helm Schematic	blueprint
+Blueprint_Accessory_HeatFire_1	Reptyro Charm Schematic	blueprint
+Blueprint_HeadEquip028_1	Ribbuny Headband Schematic	blueprint
+Blueprint_Accessory_DarkResist_1_2	Ring Of Dark Resistance Schematic	blueprint
+Blueprint_Accessory_DragonResist_1_2	Ring Of Dragon Resistance Schematic	blueprint
+Blueprint_Accessory_ThunderResist_1_2	Ring Of Electric Resistance Schematic	blueprint
+Blueprint_Accessory_FireResist_1_2	Ring Of Fire Resistance Schematic	blueprint
+Blueprint_Accessory_MaxWeightUp_01_2	Ring Of Freight Schematic	blueprint
+Blueprint_Accessory_LeafResist_1_2	Ring Of Grass Resistance Schematic	blueprint
+Blueprint_Accessory_EarthResist_1_2	Ring Of Ground Resistance Schematic	blueprint
+Blueprint_Accessory_IceResist_1_2	Ring Of Ice Resistance Schematic	blueprint
+Blueprint_Accessory_NormalResist_1_2	Ring Of Neutral Resistance Schematic	blueprint
+Blueprint_Otomo_PalConfidence_Increase_1_fix	Ring Of Trust Schematic	blueprint
+Blueprint_Accessory_AquaResist_1_2	Ring Of Water Resistance Schematic	blueprint
+Blueprint_Launcher_Default_2	Rocket Launcher Schematic	blueprint
+Blueprint_SemiAutoRifle_2	Semi-auto Rifle Schematic	blueprint
+Blueprint_SemiAutoShotgun_2	Semi-auto Shotgun Schematic	blueprint
+Blueprint_Head007_1	Silk Hat Schematic	blueprint
+Blueprint_Accessory_PPDF_1	Silvegis Emblem Schematic	blueprint
+Blueprint_SingleShotRifle_2	Single-shot Rifle Schematic	blueprint
+Blueprint_Head005_1	Soft Hat Schematic	blueprint
+Blueprint_Otomo_ATLeaf_ElementBoost_1	Spirit Emperor's Baton Schematic	blueprint
+Blueprint_SubmachineGun_2	Submachine Gun Schematic	blueprint
+Blueprint_HeadEquip031_1	Swee Cap Schematic	blueprint
+Blueprint_Sword_2	Sword Schematic	blueprint
+Blueprint_SkyGrenadeLauncher_2	Tactical Grenade Launcher Schematic	blueprint
+Blueprint_YakushimaBlade002	Terra Blade Schematic	blueprint
+Blueprint_YakushimaBlade003	Terraprisma Schematic	blueprint
+Blueprint_Accessory_CoolResist_1_2	Thermal Undershirt Schematic	blueprint
+Blueprint_Head013_1	Tocotoco Cap Schematic	blueprint
+Blueprint_Head008_1	Tricorne Schematic	blueprint
+Blueprint_ClothArmorHeat_2	Tropical Outfit Schematic	blueprint
+Blueprint_ClothArmorCold_2	Tundra Outfit Schematic	blueprint
+Blueprint_Octavia001_Armor_5	V 1 Armor Schematic	blueprint
+Blueprint_Octavia002_Armor_5	V 2 Armor Schematic	blueprint
+Blueprint_Accessory_Otomo_Leaf_1	Vaelet Ring Schematic	blueprint
+Blueprint_Accessory_HCHP_1	Vanguard Charm Schematic	blueprint
+Blueprint_YakushimaGun001	Vortex Beater Schematic	blueprint
+Blueprint_Accessory_HCMW_1	Wandering Merchant Charm Schematic	blueprint
+Blueprint_Accessory_DFHP_1	Warsect Terra's Belt Schematic	blueprint
+Blueprint_Otomo_ElementBoost_Water_1_2	Water Support Whistle Schematic	blueprint
+Blueprint_Wire_Fence	Wire Fence Schematic	blueprint
+Blueprint_Head004_1	Witch Hat Schematic	blueprint
+Blueprint_WoodenBarricade	Wooden Barricade Schematic	blueprint
+Blueprint_Accessory_ColdIce_1	Wumpo Charm Schematic	blueprint
+PalSummon_DarkMechaDragon_Parts_2	Xenolord (Ultra) Slab Fragment	blueprint
+PalSummon_DarkMechaDragon_Parts	Xenolord Slab Fragment	blueprint
+Blueprint_GuardianDogStatue	Yakumo Statue Schematic	blueprint
+Blueprint_Zoe_Halloweenskin_1	Zoe's Halloween Costume Schematic	blueprint
+Potion_Extreme	Advanced Recovery Meds	consumable
+FishingBait_3_A	Alluring Bait	consumable
+FishingBait_1_A	Beginner Bait	consumable
+PalSummon_NightLady_Dark_2	Bellanoir Libero (Ultra) Slab	consumable
+PalSummon_NightLady_Dark	Bellanoir Libero's Slab	consumable
+PalSummon_NightLady	Bellanoir's Slab	consumable
+PalSummon_KingBahamut_Dragon_2	Blazamut Ryu (Ultra) Slab	consumable
+PalSummon_KingBahamut_Dragon	Blazamut Ryu Slab	consumable
+QuestItem_Breeder_1	Breeder's Precious Pal	consumable
+RepairKit	Building Repair Kit	consumable
+PalSummon_YakushimaBoss002	Celestial Sigil	consumable
+PalSummon_YakushimaBoss002_2	Celestial Sigil [master]	consumable
+TreasureBoxKey01	Copper Key	consumable
+PalAwakening_Dark	Dark Awakening Crystal	consumable
+FishingBait_3	Deluxe Bait	consumable
+PalPassiveSkillChange_Consumable_MutationPal_Babysitter	Disposable Implant: Babysitter	consumable
+PalPassiveSkillChange_Consumable_PAL_ALLAttack_up3	Disposable Implant: Demon God	consumable
+PalPassiveSkillChange_Consumable_WorldTree_CraftSpeed	Disposable Implant: Demon’s Hand	consumable
+PalPassiveSkillChange_Consumable_Deffence_up3	Disposable Implant: Diamond Body	consumable
+PalPassiveSkillChange_Consumable_WorldTree_MoveSpeed	Disposable Implant: Dimensional Leap	consumable
+PalPassiveSkillChange_Consumable_Stamina_Up_3	Disposable Implant: Eternal Engine	consumable
+PalPassiveSkillChange_Consumable_EternalFlame	Disposable Implant: Eternal Flame	consumable
+PalPassiveSkillChange_Consumable_WorldTree_ATK_DEF	Disposable Implant: God Of Destruction	consumable
+PalPassiveSkillChange_Consumable_PAL_Sanity_Down_3	Disposable Implant: Heart Of The Immovable King	consumable
+PalPassiveSkillChange_Consumable_MutationPal_ExplosionResist	Disposable Implant: Heavily Armored	consumable
+PalPassiveSkillChange_Consumable_WorldTree_Sanity	Disposable Implant: Hermit Sage	consumable
+PalPassiveSkillChange_Consumable_MutationPal_Mutant	Disposable Implant: Idiosyncratic	consumable
+PalPassiveSkillChange_Consumable_MutationPal_Immortal	Disposable Implant: Immortality	consumable
+PalPassiveSkillChange_Consumable_Invader	Disposable Implant: Invader	consumable
+PalPassiveSkillChange_Consumable_SwimSpeed_up_3	Disposable Implant: King Of The Waves	consumable
+PalPassiveSkillChange_Consumable_Legend	Disposable Implant: Legend	consumable
+PalPassiveSkillChange_Consumable_Rare	Disposable Implant: Lucky	consumable
+PalPassiveSkillChange_Consumable_Nushi	Disposable Implant: Lunker	consumable
+PalPassiveSkillChange_Consumable_PAL_FullStomach_Down_3	Disposable Implant: Mastery Of Fasting	consumable
+PalPassiveSkillChange_Consumable_CraftSpeed_up3	Disposable Implant: Remarkable Craftsmanship	consumable
+PalPassiveSkillChange_Consumable_WorldTree_DEF	Disposable Implant: Sanctified Meat Shield	consumable
+PalPassiveSkillChange_Consumable_Salvation	Disposable Implant: Savior	consumable
+PalPassiveSkillChange_Consumable_Witch	Disposable Implant: Siren Of The Void	consumable
+PalPassiveSkillChange_Consumable_RideJumpCount_Increase2	Disposable Implant: Skymarcher	consumable
+PalPassiveSkillChange_Consumable_MoveSpeed_up_3	Disposable Implant: Swift	consumable
+PalPassiveSkillChange_Consumable_WorldTree_ATK	Disposable Implant: Twin-edged Holy Blade	consumable
+PalPassiveSkillChange_Consumable_Vampire	Disposable Implant: Vampiric	consumable
+PalPassiveSkillChange_Consumable_WorldTree_FullStomach	Disposable Implant: World Tree's Bounty	consumable
+PalAwakening_Dragon	Dragon Awakening Crystal	consumable
+PalAwakening_Electric	Electric Awakening Crystal	consumable
+QuestItem_Farmer_1	Farmer's Special Dish	consumable
+PalAwakening_Fire	Fire Awakening Crystal	consumable
+Salvage_TreasureBoxKey01	Fishing Magnet	consumable
+TreasureBoxKey03	Gold Key	consumable
+PalAwakening_Grass	Grass Awakening Crystal	consumable
+PalAwakening_Ground	Ground Awakening Crystal	consumable
+PalSummon_LegendDeer_2	Hartalis (Ultra) Slab	consumable
+PalSummon_LegendDeer	Hartalis Slab	consumable
+LuxuryMedicines	High Grade Medical Supplies	consumable
+FishingBait_2	High Quality Bait	consumable
+Potion_High	High Quality Recovery Meds	consumable
+Homeward	Homeward Thundercloud	consumable
+PalAwakening_Ice	Ice Awakening Crystal	consumable
+Herbs	Low Grade Medical Supplies	consumable
+Potion_Low	Low Quality Recovery Meds	consumable
+FishingBait_2_A	Lucky Bait	consumable
+Medicines	Medical Supplies	consumable
+StatusPointResetSan	Memory Wiping Medicine	consumable
+MindControlDrug	Mind Control Meds	consumable
+MushroomJuice	Mysterious Mushroom Juice	consumable
+PalAwakening_Neutral	Neutral Awakening Crystal	consumable
+Supplement	Nutrient Tonic	consumable
+PalGenderReverse	Pal Reverser	consumable
+Salvage_TreasureBoxKey02	Powerful Fishing Magnet	consumable
+FishingBait_2_B	Quick Bait	consumable
+Potion	Recovery Meds	consumable
+PalRevive	Revival Potion	consumable
+FishingBait_3_B	Risky Bait	consumable
+TreasureBoxKey02	Silver Key	consumable
+FishingBait_1	Simple Bait	consumable
+Narcotic	Strange Juice	consumable
+Opium	Suspicious Juice	consumable
+FishingBait_1_B	Sweet Bait	consumable
+PalAwakening_Water	Water Awakening Crystal	consumable
+WingGlider_Fuel	Wing Cell	consumable
+WorldTreeHolyWater	World Tree Holy Water	consumable
+PalSummon_DarkMechaDragon_2	Xenolord (Ultra) Slab	consumable
+PalSummon_DarkMechaDragon	Xenolord Slab	consumable
+QuestItem_Zoe_Halloweenskin_1	Zoe's Halloween Costume	consumable
+QuestItem_Zoe_1	Zoe's Tattered Memento	consumable
+TechnologyBook_G1	Advanced Technical Manual	enhancement
+AncientTechnologyBook_G1	Ancient Technical Manual	enhancement
+WorkSuitability_AddTicket_Cool	Applied Cooling Handbook I	enhancement
+WorkSuitability_AddTicket_Collection	Applied Gathering Handbook I	enhancement
+WorkSuitability_AddTicket_GenerateElectricity	Applied Generating Electricity Handbook I	enhancement
+WorkSuitability_AddTicket_Handcraft	Applied Handiwork Handbook I	enhancement
+WorkSuitability_AddTicket_EmitFlame	Applied Kindling Handbook I	enhancement
+WorkSuitability_AddTicket_Deforest	Applied Lumbering Handbook I	enhancement
+WorkSuitability_AddTicket_ProductMedicine	Applied Medicine Production Handbook I	enhancement
+WorkSuitability_AddTicket_Mining	Applied Mining Handbook I	enhancement
+WorkSuitability_AddTicket_Seeding	Applied Planting Handbook I	enhancement
+WorkSuitability_AddTicket_MonsterFarm	Applied Ranching Handbook I	enhancement
+WorkSuitability_AddTicket_Transport	Applied Transporting Handbook I	enhancement
+WorkSuitability_AddTicket_Watering	Applied Watering Handbook I	enhancement
+Elixir_weight_02	Burden Elixir	enhancement
+Elixir_weight_01	Burden Remedy	enhancement
+TechnologyBook_G3	Futuristic Technical Manual	enhancement
+PalPassiveSkillChange_SwimSpeed_up_2	Implant: Ace Swimmer	enhancement
+PalPassiveSkillChange_CraftSpeed_up2	Implant: Artisan	enhancement
+PalPassiveSkillChange_PAL_ALLAttack_up1	Implant: Brave	enhancement
+PalPassiveSkillChange_Deffence_up2	Implant: Burly Body	enhancement
+PalPassiveSkillChange_PAL_FullStomach_Down_1	Implant: Dainty Eater	enhancement
+PalPassiveSkillChange_PAL_ALLAttack_up3	Implant: Demon God	enhancement
+PalPassiveSkillChange_Deffence_up3	Implant: Diamond Body	enhancement
+PalPassiveSkillChange_PAL_FullStomach_Down_2	Implant: Diet Lover	enhancement
+PalPassiveSkillChange_Stamina_Up_3	Implant: Eternal Engine	enhancement
+PalPassiveSkillChange_PAL_ALLAttack_up2	Implant: Ferocious	enhancement
+PalPassiveSkillChange_SalePrice_Up_2	Implant: Fine Furs	enhancement
+PalPassiveSkillChange_Stamina_Up_2	Implant: Fit As A Fiddle	enhancement
+PalPassiveSkillChange_Deffence_up1	Implant: Hard Skin	enhancement
+PalPassiveSkillChange_AutoHPRegeneRate_Passive	Implant: Healing Coach	enhancement
+PalPassiveSkillChange_PAL_Sanity_Down_3	Implant: Heart Of The Immovable King	enhancement
+PalPassiveSkillChange_CoolTimeReduction_Up_2	Implant: Impatient	enhancement
+PalPassiveSkillChange_Stamina_Up_1	Implant: Infinite Stamina	enhancement
+PalPassiveSkillChange_Nocturnal	Implant: Insomnia	enhancement
+PalPassiveSkillChange_TrainerLogging_up1	Implant: Logging Foreman	enhancement
+PalPassiveSkillChange_PAL_FullStomach_Down_3	Implant: Mastery Of Fasting	enhancement
+PalPassiveSkillChange_NonKilling	Implant: Mercy Hit	enhancement
+PalPassiveSkillChange_TrainerMining_up1	Implant: Mine Foreman	enhancement
+PalPassiveSkillChange_TrainerWorkSpeed_UP_1	Implant: Motivational Leader	enhancement
+PalPassiveSkillChange_Noukin	Implant: Musclehead	enhancement
+PalPassiveSkillChange_MoveSpeed_up_1	Implant: Nimble	enhancement
+PalPassiveSkillChange_SalePrice_Up_1	Implant: Noble	enhancement
+PalPassiveSkillChange_HatchingSpeed_Up	Implant: Philanthropist	enhancement
+PalPassiveSkillChange_PAL_Sanity_Down_1	Implant: Positive Thinker	enhancement
+PalPassiveSkillChange_ReloadSpeedUp_Passive	Implant: Reload Master	enhancement
+PalPassiveSkillChange_CraftSpeed_up3	Implant: Remarkable Craftsmanship	enhancement
+PalPassiveSkillChange_MoveSpeed_up_2	Implant: Runner	enhancement
+PalPassiveSkillChange_CoolTimeReduction_Up_1	Implant: Serenity	enhancement
+PalPassiveSkillChange_CraftSpeed_up1	Implant: Serious	enhancement
+PalPassiveSkillChange_SwimSpeed_up_1	Implant: Sleek Stroke	enhancement
+PalPassiveSkillChange_TrainerDEF_UP_1	Implant: Stronghold Strategist	enhancement
+PalPassiveSkillChange_MoveSpeed_up_3	Implant: Swift	enhancement
+PalPassiveSkillChange_TrainerATK_UP_1	Implant: Vanguard	enhancement
+PalPassiveSkillChange_PlayerSP_DecreaseRate_Passive	Implant: Wellness Watcher	enhancement
+PalPassiveSkillChange_PAL_CorporateSlave	Implant: Work Slave	enhancement
+PalPassiveSkillChange_PAL_Sanity_Down_2	Implant: Workaholic	enhancement
+TechnologyBook_G2	Innovative Technical Manual	enhancement
+AffectionFruit_01	Kinship Peach	enhancement
+Elixir_hp_Yakushima	Life Crystal	enhancement
+Fruit_hp_01	Life Fruit	enhancement
+AffectionFruit_02	Little Kinship Peach	enhancement
+Elixir_attack_02	Might Elixir	enhancement
+Elixir_attack_01	Might Remedy	enhancement
+Fruit_attack_01	Power Fruit	enhancement
+Rankup_Arbitrary	Ripe Starfruit	enhancement
+Elixir_workspeed_02	Speed Elixir	enhancement
+Elixir_workspeed_01	Speed Remedy	enhancement
+Elixir_stamina_02	Stamina Elixir	enhancement
+Elixir_stamina_01	Stamina Remedy	enhancement
+Rankup_1	Starfruit ☆1	enhancement
+Rankup_2	Starfruit ☆2	enhancement
+Rankup_3	Starfruit ☆3	enhancement
+Rankup_4	Starfruit ☆4	enhancement
+Fruit__defense_01	Stout Fruit	enhancement
+LvUP_01	Training Crystal	enhancement
+ExpBoost_03	Training Manual (L)	enhancement
+ExpBoost_02	Training Manual (M)	enhancement
+ExpBoost_01	Training Manual (S)	enhancement
+ExpBoost_04	Training Manual (Xl)	enhancement
+Elixir_hp_02	Vital Elixir	enhancement
+Elixir_hp_01	Vital Remedy	enhancement
+Baked_Berries	Baked Berries	food
+BakedMushroom	Baked Mushroom	food
+BLT	Blt	food
+MeatSauce	Bolognese Sauce	food
+Pan	Bread	food
+BakedMeat_LazyCatfish	Broiled Dumud	food
+Yakisoba	Broncherry Fried Noodles	food
+BakedMeat_SakuraSaurus	Broncherry Rib Roast	food
+Cake	Cake	food
+Carbonara	Carbonara	food
+CheeseBurger	Cheeseburger	food
+ChickenSaute	Chikipi Sauté	food
+Chowder	Dumud Chowder	food
+DeerLocoMoco	Eikthyrdeer Loco Moco	food
+DeerStew	Eikthyrdeer Stew	food
+Cake04	Extravagant Vegetable Cake	food
+PotatoChips	French Fries	food
+FriedChicken	Fried Chikipi	food
+FriedEggs	Fried Egg	food
+OctopusGirl_Takoyaki	Fried Gloopie Balls	food
+FriedKelpie	Fried Kelpsea	food
+MeatAndPotatoes	Galeclaw Nikujaga	food
+Gratin	Gratin	food
+BakedMeat_ChickenPal	Grilled Chikipi	food
+BakedMeat_Eagle	Grilled Galeclaw	food
+BakedMeat_Kelpie	Grilled Kelpsea	food
+GenghisKhan	Grilled Lamball	food
+GrilledMeat	Grilled Meat	food
+Hamburger	Hamburger	food
+BakedMeat_BerryGoat	Herb Roasted Caprity	food
+GrilledSheepHerbs	Herb Roasted Lamball	food
+HotDog	Hot Dog	food
+HotMilk	Hot Milk	food
+JamBun	Jam-filled Bun	food
+JellyfishFairy_jelly	Jelliette's Jiggly Jelly	food
+JellyfishGhost_jelly	Jellroy's Jolly Jelly	food
+BakedMeat_SheepBall	Lamball Kebab	food
+Curry	Mammorest Curry	food
+BakedMeat_GrassMammoth	Mammorest Steak	food
+MarinatedMushrooms	Marinated Mushrooms	food
+Minestrone	Minestrone	food
+Cheeseburger_2	Mozzarina Cheeseburger	food
+Hamburger_2	Mozzarina Hamburger	food
+BakedMeat_CowPal	Mozzarina Steak	food
+BakedMeat_IceCrocodile	Munchill Steak	food
+Cake02	Mushroom Cake	food
+Quiche	Mushroom Quiche	food
+MushroomSoup	Mushroom Soup	food
+MushroomStew	Mushroom Stew	food
+Omelet	Omelet	food
+Pancake	Pancake	food
+Pizza	Pizza	food
+StewedIceDeer	Reindrix Stew	food
+BakedMeat_Deer	Roast Eikthyrdeer	food
+BakedMeat_IceDeer	Roast Reindrix	food
+BakedMeat_Boar	Roast Rushoar	food
+BaconEggs	Rushoar Bacon 'n' Eggs	food
+Gyoza	Rushoar Gyoza	food
+HotDog_2	Rushoar Hot Dog	food
+Salad	Salad	food
+GrilledSwordCutlassFish	Salt-grilled Skutlass	food
+OctopusGirl_Takoyaki2	Seafood Pasta	food
+Seafood_Salada	Seafood Salad	food
+Cake05	Special Cake	food
+SpringRolls	Spring Rolls	food
+Eaglestew	Stewed Galeclaw	food
+StirFriedVegetables	Stir-fried Vegetables	food
+FriedVegetables	Stir-fried Veggies	food
+Cake03	Vegetable Cake	food
+Glider_Super	Giga Glider	glider
+Glider_Tera	Hyper Glider	glider
+Glider_Good	Mega Glider	glider
+Glider_Old	Normal Parachute	glider
+WingGlider	Wing Pack	glider
+Meat_SakuraSaurus	Broncherry Meat	ingredient
+Meat_BerryGoat	Caprity Meat	ingredient
+Sweet_Caramel	Caramel Cotton Candy	ingredient
+Carrot	Carrot	ingredient
+CaveMushroom	Cavern Mushroom	ingredient
+Meat_ChickenPal	Chikipi Poultry	ingredient
+Sweet	Cotton Candy	ingredient
+Egg	Egg	ingredient
+Meat_Deer	Eikthyrdeer Venison	ingredient
+Flour	Flour	ingredient
+Meat_Eagle	Galeclaw Poultry	ingredient
+Meat_OctopusGirl	Gloopie Tentacle	ingredient
+Honey	Honey	ingredient
+Meat_JellyfishFairy	Jelliette Bell Flesh	ingredient
+Meat_JellyfishGhost	Jellroy Bell Flesh	ingredient
+Meat_SheepBall	Lamball Mutton	ingredient
+Lettuce	Lettuce	ingredient
+Meat_GrassMammoth	Mammorest Meat	ingredient
+Milk	Milk	ingredient
+Meat_CowPal	Mozzarina Meat	ingredient
+Meat_IceCrocodile	Munchill Meat	ingredient
+Mushroom	Mushroom	ingredient
+PoisonMushroom	Mysterious Mushroom	ingredient
+Onion	Onion	ingredient
+Potato	Potato	ingredient
+Meat_LazyCatfish	Raw Dumud	ingredient
+Meat_Kelpie	Raw Kelpsea	ingredient
+meat	Raw Meat	ingredient
+Berries	Red Berries	ingredient
+Meat_IceDeer	Reindrix Venison	ingredient
+Meat_Boar	Rushoar Pork	ingredient
+Meat_SwordCutlassFish	Skutlass Sashimi	ingredient
+Tomato	Tomato	ingredient
+Wheat	Wheat	ingredient
+BossDefeatReward_DomeArmorDragon	Aegidron Bounty Token	key
+BossDefeatReward_Anubis	Anubis Bounty Token	key
+WaterBuildKit	Aquatic Construction Kit	key
+BossDefeatReward_FlameBuffalo	Arsox Bounty Token	key
+BossDefeatReward_BlackMetalDragon	Astegon Bounty Token	key
+AutoMealPouch_Tier2	Average Feed Bag	key
+BossDefeatReward_BlueThunderHorse	Azurmane Bounty Token	key
+BossDefeatReward_BlueDragon	Azurobe Bounty Token	key
+BossDefeatReward_ThunderBird	Beakon Bounty Token	key
+BossDefeatReward_KingBahamut	Blazamut Bounty Token	key
+BossDefeatReward_Manticore	Blazehowl Bounty Token	key
+BossDefeatReward_SakuraSaurus_Water	Broncherry Aqua Bounty Token	key
+BossDefeatReward_SakuraSaurus	Broncherry Bounty Token	key
+BossDefeatReward_Ronin	Bushi Bounty Token	key
+BossDefeatReward_BerryGoat_Dark	Caprity Noct Bounty Token	key
+Relic_08	Cattiva Effigy	key
+BossDefeatReward_WhiteDeer	Celesdir Bounty Token	key
+BossDefeatReward_WhiteDeer_Dark	Celesdir Noct Bounty Token	key
+BossDefeatReward_WeaselDragon	Chillet Bounty Token	key
+BossDefeatReward_WhiteTiger_Ground	Cryolinx Terra Bounty Token	key
+BossDefeatReward_FlowerPrince	Dandilord's Petal	key
+BossDefeatReward_RaijinDaughter_Water	Dazzi Noct Bounty Token	key
+Relic_07	Depresso Effigy	key
+BossDefeatReward_FlowerDinosaur_Electric	Dinossom Lux Bounty Token	key
+BossDefeatReward_GrassGolem	Dualith Bounty Token	key
+BossDefeatReward_GrassGolem_Dark	Dualith Noct Bounty Token	key
+BossDefeatReward_LazyCatfish	Dumud Bounty Token	key
+BossDefeatReward_ThunderFluffyBird	Dynamoff Bounty Token	key
+WhaleWhistle	Echoing Flute	key
+BossDefeatReward_GhostDragon	Eidrolon Bounty Token	key
+BossDefeatReward_QueenBee	Elizabee Bounty Token	key
+BossDefeatReward_FairyDragon	Elphidran Bounty Token	key
+Lantern_High	Enhanced Hip Lantern	key
+UnlockEquipmentSlot_Weapon_01	Extra Weapon Holster	key
+UnlockEquipmentSlot_Weapon_02	Extra Weapon Holster 2	key
+BossDefeatReward_Horus_Water	Faleris Aqua Bounty Token	key
+BossDefeatReward_CatVampire	Felbat Bounty Token	key
+BossDefeatReward_FengyunDeeper	Fenglope Bounty Token	key
+BossDefeatReward_FengyunDeeper_Electric	Fenglope Lux Bounty Token	key
+BossDefeatReward_FoxExorcist	Flaracle Bounty Token	key
+BossDefeatReward_IceFox	Foxicle Bounty Token	key
+BossDefeatReward_Kitsunebi_Ice	Foxparks Cryst Bounty Token	key
+BossDefeatReward_IceHorse	Frostallion Bounty Token	key
+BossDefeatReward_IceHorse_Dark	Frostallion Noct Bounty Token	key
+AutoMealPouch_Tier5	Giant Feed Bag	key
+AdditionalInventory_004	Giant Pouch	key
+BossDefeatReward_GoldenHorse	Gildane Bounty Token	key
+BossDefeatReward_NaughtyCat	Grintale Bounty Token	key
+BossDefeatReward_ElecPanda	Grizzbolt Bounty Token	key
+BossDefeatReward_PlantSlime	Gumoss Bounty Token	key
+Relic_05	Herbil Effigy	key
+Lantern	Hip Lantern	key
+AutoMealPouch_Tier4	Huge Feed Bag	key
+BossDefeatReward_JetDragon	Jetragon Bounty Token	key
+BossDefeatReward_Umihebi	Jormuntide Bounty Token	key
+BossDefeatReward_CatMage	Katress Bounty Token	key
+KeySphere_01	Key Sphere Of Envy	key
+KeySphere_05	Key Sphere Of Gluttony	key
+KeySphere_03	Key Sphere Of Greed	key
+KeySphere_06	Key Sphere Of Lust	key
+KeySphere_08	Key Sphere Of Original Sin	key
+KeySphere_02	Key Sphere Of Pride	key
+KeySphere_04	Key Sphere Of Sloth	key
+KeySphere_07	Key Sphere Of Wrath	key
+BossDefeatReward_KingAlpaca	Kingpaca Bounty Token	key
+BossDefeatReward_KingAlpaca_Ice	Kingpaca Cryst Bounty Token	key
+BossDefeatReward_AmaterasuWolf_Dark	Kitsun Noct Bounty Token	key
+BossDefeatReward_WingGolem	Knocklem Bounty Token	key
+Relic_01	Lamball Effigy	key
+AutoMealPouch_Tier3	Large Feed Bag	key
+AdditionalInventory_003	Large Pouch	key
+Relic	Lifmunk Effigy	key
+Unlock_Picking_Tier1	Lockpicking Tool V 1	key
+Unlock_Picking_Tier2	Lockpicking Tool V 2	key
+Unlock_Picking_Tier3	Lockpicking Tool V 3	key
+BossDefeatReward_Werewolf_Ice	Loupmoon Cryst Bounty Token	key
+BossDefeatReward_Mutant	Lunaris Bounty Token	key
+Relic_09	Lunaris Effigy	key
+BossDefeatReward_LilyQueen	Lyleen Bounty Token	key
+BossDefeatReward_LilyQueen_Dark	Lyleen Noct Bounty Token	key
+BossDefeatReward_GrassMammoth	Mammorest Bounty Token	key
+WhaleWhistleFragment_01	Marine Echobone	key
+AdditionalInventory_002	Medium Pouch	key
+BossDefeatReward_DarkScorpion	Menasting Bounty Token	key
+BossDefeatReward_DarkScorpion_Ground	Menasting Terra Bounty Token	key
+Relic_12	Mimog Effigy	key
+BossDefeatReward_BossRush	Modified Pal's Contaminated Core	key
+BossDefeatReward_VolcanoDragon	Moldron Bounty Token	key
+BossDefeatReward_VolcanoDragon_Ice	Moldron Cryst Bounty Token	key
+BossDefeatReward_GrassPanda_Electric	Mossanda Lux Bounty Token	key
+Relic_03	Munchill Effigy	key
+BossDefeatReward_MushroomLady	Mycora Bounty Token	key
+UnlockEquipmentSlot_Accessory_01	Mysterious Accessory Box	key
+UnlockEquipmentSlot_Accessory_02	Mystic Accessory Box	key
+BossDefeatReward_CactusDoll	Needoll Bounty Token	key
+BossDefeatReward_PoseidonOrca	Neptilius Bounty Token	key
+BossDefeatReward_GhostRabbit	Nitemary Bounty Token	key
+BossDefeatReward_HawkBird	Nitewing Bounty Token	key
+BossDefeatReward_BadCatgirl	Nyafia Bounty Token	key
+BossDefeatReward_MysteryMask	Omascul Bounty Token	key
+BossDefeatReward_LotusDragon	Ophydia Bounty Token	key
+Relic_02	Pengullet Effigy	key
+BossDefeatReward_CaptainPenguin	Penking Bounty Token	key
+BossDefeatReward_FlowerDoll	Petallia Bounty Token	key
+BossDefeatReward_RockBeast	Pierdon Bounty Token	key
+BossDefeatReward_RockBeast_Ice	Pierdon Cryst Bounty Token	key
+BossDefeatReward_ScorpionMan_Electric	Prixter Lux Bounty Token	key
+BossDefeatReward_BlueberryFairy	Prunelia Bounty Token	key
+BossDefeatReward_FireKirin	Pyrin Bounty Token	key
+BossDefeatReward_SkyDragon	Quivern Bounty Token	key
+Relic_10	Relaxaurus Effigy	key
+BossDefeatReward_LazyDragon_Electric	Relaxaurus Lux Bounty Token	key
+BossDefeatReward_KabukiMan	Renjishi Bounty Token	key
+BossDefeatReward_VolcanicMonster	Reptyro Bounty Token	key
+BossDefeatReward_PinkRabbit_Grass	Ribbuny Botan Bounty Token	key
+Relic_04	Rooby Effigy	key
+WhaleWhistleFragment_03	Seafoam Echobone	key
+BossDefeatReward_WhiteMoth	Sibelyx Bounty Token	key
+WhaleWhistleFragment_02	Silent Echobone	key
+BossDefeatReward_Mothman	Silvance's Plume	key
+BossDefeatReward_WhiteShieldDragon	Silvegis Bounty Token	key
+BossDefeatReward_ElecLizard	Slowatt Bounty Token	key
+AutoMealPouch_Tier1	Small Feed Bag	key
+AdditionalInventory_001	Small Pouch	key
+BossDefeatReward_BlackPuppy	Smokie Bounty Token	key
+BossDefeatReward_ElecSnail	Snock Bounty Token	key
+BossDefeatReward_GrimGirl	Splatterina Bounty Token	key
+BossDefeatReward_NightBlueHorse	Starryon Bounty Token	key
+BountyProof_2	Successful Hard Bounty Token	key
+BossDefeatReward_Suzaku	Suzaku Bounty Token	key
+BossDefeatReward_MopKing	Sweepa Bounty Token	key
+Relic_06	Tanzee Effigy	key
+BossDefeatReward_PurpleSpider	Tarantris Bounty Token	key
+BossDefeatReward_CubeTurtle	Tetroise Bounty Token	key
+BossDefeatReward_CubeTurtle_Neutral	Tetroise Primo Bounty Token	key
+WhaleWhistleFragment_04	Tidewind Echobone	key
+TreasureMap01	Treasure Map (Common)	key
+TreasureMap04	Treasure Map (Epic)	key
+TreasureMap05	Treasure Map (Legendary)	key
+TreasureMap03	Treasure Map (Rare)	key
+TreasureMap02	Treasure Map (Uncommon)	key
+BossDefeatReward_SaintCentaur	Twin Knights Bounty Token	key
+BossDefeatReward_Kirin	Univolt Bounty Token	key
+BossDefeatReward_VioletFairy	Vaelet Bounty Token	key
+BossDefeatReward_GrassRabbitMan	Verdash Bounty Token	key
+BossDefeatReward_HerculesBeetle	Warsect Bounty Token	key
+BossDefeatReward_HerculesBeetle_Ground	Warsect Terra Bounty Token	key
+BossDefeatReward_IceNarwhal	Whalaska Bounty Token	key
+BossDefeatReward_IceNarwhal_Fire	Whalaska Ignis Bounty Token	key
+BossDefeatReward_MoonChild	Wistella Bounty Token	key
+BossDefeatReward_FoxMage	Wixen Bounty Token	key
+BossDefeatReward_Yeti_Grass	Wumpo Botan Bounty Token	key
+Relic_11	Yakumo Effigy	key
+AIcore	Ai Core	material
+Wood_Ancient	Ancient Bark	material
+BeastBone_Ancient	Ancient Bone	material
+AncientParts2	Ancient Civilization Core	material
+PalCrystal_Ex	Ancient Civilization Parts	material
+Lava_Ancient	Ancient Lava	material
+AncientParts3	Ancient Pal Manuscript	material
+PalFluid	Aquatic Pal Fluids	material
+BattleTicket	Battle Ticket	material
+Poppy	Beautiful Flower	material
+BerrySeeds	Berry Seeds	material
+Bio_Battery	Bio Battery	material
+Bone	Bone	material
+CarbonFiber	Carbon Fiber	material
+CarrotSeeds	Carrot Seeds	material
+Lotus_weight_02	Carrying Lotus (L)	material
+Lotus_weight_01	Carrying Lotus (S)	material
+Cement	Cement	material
+PlayerDropItem	Champion's Emblem	material
+Charcoal	Charcoal	material
+Chromium	Chromite	material
+MachineParts2	Circuit Board	material
+Cloth	Cloth	material
+Coal	Coal	material
+Computer	Computer	material
+ManganeseIngot	Coralum Ingot	material
+ManganeseOre	Coralum Ore	material
+Corrosive_Solvent	Corrosive Solvent	material
+CrudeOil	Crude Oil	material
+Bio_Coolant	Cryogenic Coolant	material
+PalDarkParts	Dark Fragment	material
+PalAwakening_Material_Dark	Dark Radiant Gem	material
+PalItem_RaijinDaughter	Dazzi Cloud	material
+WorldTreeRelic_01	Decayed Ancient Relic	material
+Diamond	Diamond	material
+DogCoin	Dog Coin	material
+WorldTreeRelic_02	Dormant Ancient Relic	material
+PalAwakening_Material_Dragon	Dragon Radiant Gem	material
+Unko_S	Dung	material
+ElectricOrgan	Electric Organ	material
+PalAwakening_Material_Electric	Electric Radiant Gem	material
+Eemerald	Emerald	material
+UniqueMaterial_Mothman	Explosion-resistant Fiber	material
+Fiber	Fiber	material
+PalAwakening_Material_Fire	Fire Radiant Gem	material
+FireOrgan	Flame Organ	material
+PalUpgradeStone4	Giant Pal Soul	material
+WorldTreeRelic_05	Glistening Ancient Relic	material
+WorldTreeRelic_04	Glowing Ancient Relic	material
+Money	Gold Coin	material
+WorldTreeRelic_03	Gorgeous Ancient Relic	material
+PalAwakening_Material_Grass	Grass Radiant Gem	material
+PalAwakening_Material_Ground	Ground Radiant Gem	material
+PalItem_PlantSlime	Gumoss Leaf	material
+Gunpowder2	Gunpowder	material
+YakushimaIngot001	Hallowed Bar	material
+Wood_Fine	Hardwood	material
+StainlessSteel	Hexolite	material
+RainbowCrystal	Hexolite Quartz	material
+Cloth2	High Quality Cloth	material
+PalOil	High Quality Pal Oil	material
+HighGrade_Processed_Wood	High Quality Wooden Board	material
+Horn	Horn	material
+Unko_L	Huge Dung	material
+IceOrgan	Ice Organ	material
+PalAwakening_Material_Ice	Ice Radiant Gem	material
+CopperIngot	Ingot	material
+PalItem_CatMage	Katress Hair	material
+PalItem_NegativeOctopus	Killamari Tentacle	material
+PalUpgradeStone3	Large Pal Soul	material
+Leather	Leather	material
+PalItem_LizardMan	Leezpunk Crest	material
+LettuceSeeds	Lettuce Seeds	material
+Lotus_hp_02	Life Lotus (L)	material
+Lotus_hp_01	Life Lotus (S)	material
+YakushimaIngot002	Luminite Bar	material
+PalUpgradeStone2	Medium Pal Soul	material
+MeteorDrop	Meteorite Fragment	material
+Wood_WorldTree	Mythical Wood	material
+Premium_Processed_Wood	Mythical Wooden Board	material
+MachineParts	Nail	material
+PalAwakening_Material_Neutral	Neutral Radiant Gem	material
+NightStone	Nightstar Sand	material
+OnionSeeds	Onion Seeds	material
+CopperOre	Ore	material
+StealIngot	Pal Metal Ingot	material
+Pal_crystal_L	Paldium Chunk	material
+Pal_crystal_S	Paldium Fragment	material
+WorldTreeOre	Paloxite	material
+WorldTreeIngot	Paloxite Ingot	material
+PalItem_CaptainPenguin	Penking Plume	material
+Plastic	Plasteel	material
+Polymer	Polymer	material
+PotatoSeeds	Potato Seeds	material
+Lotus_attack_02	Power Lotus (L)	material
+Lotus_attack_01	Power Lotus (S)	material
+PalItem_ToSell_04	Precious Claw	material
+PalItem_ToSell_01	Precious Dragon Stone	material
+PalItem_ToSell_03	Precious Entrails	material
+PalItem_ToSell_05	Precious Pelt	material
+PalItem_ToSell_02	Precious Plume	material
+PredatorCrystal	Predator Core	material
+Quartz	Pure Quartz	material
+IronIngot	Refined Ingot	material
+PalItem_PinkRabbit	Ribbuny Ribbon	material
+Ruby	Ruby	material
+Sapphire	Sapphire	material
+Silicon	Silicon	material
+PalUpgradeStone	Small Pal Soul	material
+SkyIslandOre	Soralite	material
+SkyislandIngot	Soralite Ingot	material
+Lotus_workspeed_02	Speed Lotus (L)	material
+Lotus_workspeed_01	Speed Lotus (S)	material
+Lotus_stamina_02	Stamina Lotus (L)	material
+Lotus_stamina_01	Stamina Lotus (S)	material
+Stone	Stone	material
+BountyProof_1	Successful Bounty Token	material
+Sulfur	Sulfur	material
+PalItem_MopBaby	Swee Hair	material
+Thermal_Core	Thermal Core	material
+PalItem_ColorfulBird	Tocotoco Feather	material
+TomatoSeeds	Tomato Seeds	material
+UniqueMaterial_FlowerPrince	Toxin Filtering Membrane	material
+Venom	Venom Gland	material
+PalAwakening_Material_Water	Water Radiant Gem	material
+WheatSeeds	Wheat Seeds	material
+Wood	Wood	material
+Processed_Wood	Wooden Board	material
+Wool	Wool	material
+PalEgg_Normal_01	Common Egg	pal_egg
+PalEgg_Water_01	Damp Egg	pal_egg
+PalEgg_Dark_01	Dark Egg	pal_egg
+PalEgg_Dragon_01	Dragon Egg	pal_egg
+PalEgg_Electricity_01	Electric Egg	pal_egg
+PalEgg_Ice_01	Frozen Egg	pal_egg
+PalEgg_MutationPal_01	Mutated Egg	pal_egg
+PalEgg_WorldTree_01	Ominous Egg	pal_egg
+PalEgg_Earth_01	Rocky Egg	pal_egg
+PalEgg_Fire_01	Scorching Egg	pal_egg
+PalEgg_Leaf_01	Verdant Egg	pal_egg
+SkillUnlock_DomeArmorDragon	Aegidron Saddle	pal_gear
+SkillUnlock_Anubis	Anubis's Power Converter	pal_gear
+SkillUnlock_FlameBuffalo	Arsox Saddle	pal_gear
+SkillUnlock_BlackMetalDragon	Astegon Saddle	pal_gear
+SkillUnlock_BlueThunderHorse	Azurmane Saddle	pal_gear
+SkillUnlock_BlueDragon_Ice	Azurobe Cryst Saddle	pal_gear
+SkillUnlock_BlueDragon	Azurobe Saddle	pal_gear
+SkillUnlock_SnowTigerBeastman	Bastigor's Hammer	pal_gear
+SkillUnlock_ThunderBird_Ice	Beakon Cryst Saddle	pal_gear
+SkillUnlock_ThunderBird	Beakon Saddle	pal_gear
+SkillUnlock_KingBahamut_Dragon	Blazamut Ryu Saddle	pal_gear
+SkillUnlock_KingBahamut	Blazamut Saddle	pal_gear
+SkillUnlock_Manticore_Dark	Blazehowl Noct Saddle	pal_gear
+SkillUnlock_Manticore	Blazehowl Saddle	pal_gear
+SkillUnlock_ElecLion	Boltmane Saddle	pal_gear
+SkillUnlock_Plesiosaur	Braloha Saddle	pal_gear
+SkillUnlock_SakuraSaurus_Water	Broncherry Aqua Saddle	pal_gear
+SkillUnlock_SakuraSaurus	Broncherry Saddle	pal_gear
+SkillUnlock_SumoDog	Bulldosu Saddle	pal_gear
+SkillUnlock_FlyingManta_Thunder	Celaray Lux's Gloves	pal_gear
+SkillUnlock_FlyingManta	Celaray's Gloves	pal_gear
+SkillUnlock_WhiteDeer_Dark	Celesdir Noct Saddle	pal_gear
+SkillUnlock_WhiteDeer	Celesdir Saddle	pal_gear
+SkillUnlock_WeaselDragon_Fire	Chillet Ignis Saddle	pal_gear
+SkillUnlock_WeaselDragon	Chillet Saddle	pal_gear
+SkillUnlock_DreamDemon	Daedream's Necklace	pal_gear
+SkillUnlock_FeatherOstrich	Dazemu Saddle	pal_gear
+SkillUnlock_RaijinDaughter_Water	Dazzi Noct's Necklace	pal_gear
+SkillUnlock_RaijinDaughter	Dazzi's Necklace	pal_gear
+SkillUnlock_DrillGame	Digtoise's Headband	pal_gear
+SkillUnlock_FlowerDinosaur_Electric	Dinossom Lux Saddle	pal_gear
+SkillUnlock_FlowerDinosaur	Dinossom Saddle	pal_gear
+SkillUnlock_Garm	Direhowl's Saddled Harness	pal_gear
+SkillUnlock_BlackFurDragon	Dragostrophe's Shotgun	pal_gear
+SkillUnlock_GrassGolem_Dark	Dualith Noct Saddle	pal_gear
+SkillUnlock_GrassGolem	Dualith Saddle	pal_gear
+SkillUnlock_ThunderFluffyBird	Dynamoff Saddle	pal_gear
+SkillUnlock_GhostDragon_Fire	Eidrolon Ignis Saddle	pal_gear
+SkillUnlock_GhostDragon	Eidrolon Saddle	pal_gear
+SkillUnlock_Deer	Eikthyrdeer Saddle	pal_gear
+SkillUnlock_Deer_Ground	Eikthyrdeer Terra Saddle	pal_gear
+SkillUnlock_FairyDragon_Water	Elphidran Aqua Saddle	pal_gear
+SkillUnlock_FairyDragon	Elphidran Saddle	pal_gear
+SkillUnlock_Horus_Water	Faleris Aqua Saddle	pal_gear
+SkillUnlock_Horus	Faleris Saddle	pal_gear
+SkillUnlock_FengyunDeeper_Electric	Fenglope Lux Saddle	pal_gear
+SkillUnlock_FengyunDeeper	Fenglope Saddle	pal_gear
+SkillUnlock_FlowerRabbit	Flopie's Necklace	pal_gear
+SkillUnlock_Kitsunebi_Ice	Foxparks Cryst's Harness	pal_gear
+SkillUnlock_Kitsunebi	Foxparks' Harness	pal_gear
+SkillUnlock_IceHorse_Dark	Frostallion Noct Saddle	pal_gear
+SkillUnlock_IceHorse	Frostallion Saddle	pal_gear
+SkillUnlock_Eagle	Galeclaw's Gloves	pal_gear
+SkillUnlock_GhostAnglerfish_Fire	Ghangler Ignis Saddle	pal_gear
+SkillUnlock_GhostAnglerfish	Ghangler Saddle	pal_gear
+SkillUnlock_GoldenHorse	Gildane Saddle	pal_gear
+SkillUnlock_NaughtyCat	Grintale Saddle	pal_gear
+SkillUnlock_ElecPanda	Grizzbolt's Minigun	pal_gear
+SkillUnlock_WindChimes_Ice	Hangyu Cryst's Glove	pal_gear
+SkillUnlock_WindChimes	Hangyu's Gloves	pal_gear
+SkillUnlock_LegendDeer	Hartalis Saddle	pal_gear
+SkillUnlock_HadesBird_Electric	Helzephyr Lux Saddle	pal_gear
+SkillUnlock_HadesBird	Helzephyr Saddle	pal_gear
+SkillUnlock_LeafMomonga	Herbil's Harness	pal_gear
+SkillUnlock_JetDragon	Jetragon's Missile Launcher	pal_gear
+SkillUnlock_Hedgehog_Ice	Jolthog Cryst's Gloves	pal_gear
+SkillUnlock_Hedgehog	Jolthog's Gloves	pal_gear
+SkillUnlock_Umihebi_Fire	Jormuntide Ignis Saddle	pal_gear
+SkillUnlock_Umihebi	Jormuntide Saddle	pal_gear
+SkillUnlock_NegativeOctopus_Neutral	Killamari Primo's Gloves	pal_gear
+SkillUnlock_NegativeOctopus	Killamari's Gloves	pal_gear
+SkillUnlock_KingAlpaca_Ice	Kingpaca Cryst Saddle	pal_gear
+SkillUnlock_KingAlpaca	Kingpaca Saddle	pal_gear
+SkillUnlock_AmaterasuWolf_Dark	Kitsun Noct Saddle	pal_gear
+SkillUnlock_AmaterasuWolf	Kitsun Saddle	pal_gear
+SkillUnlock_Carbunclo	Lifmunk's Submachine Gun	pal_gear
+SkillUnlock_LilyQueen	Lyleen's Floral Ornament	pal_gear
+SkillUnlock_GrassMammoth_Ice	Mammorest Cryst Saddle	pal_gear
+SkillUnlock_GrassMammoth	Mammorest Saddle	pal_gear
+SkillUnlock_GhostBeast	Maraith Saddle	pal_gear
+SkillUnlock_Alpaca	Melpaca Saddle	pal_gear
+SkillUnlock_VolcanoDragon_Ice	Moldron Cryst Saddle	pal_gear
+SkillUnlock_VolcanoDragon	Moldron Saddle	pal_gear
+SkillUnlock_GrassPanda_Electric	Mossanda Lux's Grenade Launcher	pal_gear
+SkillUnlock_GrassPanda	Mossanda's Grenade Launcher	pal_gear
+SkillUnlock_BlackCentaur	Necromus Saddle	pal_gear
+SkillUnlock_PoseidonOrca	Neptilius Saddle	pal_gear
+SkillUnlock_HawkBird	Nitewing Saddle	pal_gear
+SkillUnlock_BadCatgirl	Nyafia's Shotgun	pal_gear
+SkillUnlock_LotusDragon	Ophydia Saddle	pal_gear
+SkillUnlock_SaintCentaur	Paladius Saddle	pal_gear
+SkillUnlock_TropicalOstrich	Palumba Saddle	pal_gear
+SkillUnlock_Penguin_Electric	Pengullet Lux's Rocket Launcher	pal_gear
+SkillUnlock_Penguin	Pengullet Rocket Launcher	pal_gear
+SkillUnlock_CaptainPenguin	Penking's Rocket Launcher	pal_gear
+SkillUnlock_IceSeal	Polapup Saddle	pal_gear
+SkillUnlock_IceSeal_Ground	Polapup Terra Saddle	pal_gear
+SkillUnlock_FireKirin_Dark	Pyrin Noct Saddle	pal_gear
+SkillUnlock_FireKirin	Pyrin Saddle	pal_gear
+SkillUnlock_SkyDragon_Grass	Quivern Botan Saddle	pal_gear
+SkillUnlock_SkyDragon	Quivern Saddle	pal_gear
+SkillUnlock_RedArmorBird	Ragnahawk Saddle	pal_gear
+SkillUnlock_Thunderdog_Ice	Rayhound Cryst Saddle	pal_gear
+SkillUnlock_ThunderDog	Rayhound Saddle	pal_gear
+SkillUnlock_IceDeer	Reindrix Saddle	pal_gear
+SkillUnlock_LazyDragon_Electric	Relaxaurus Lux's Missile Launcher	pal_gear
+SkillUnlock_LazyDragon	Relaxaurus' Missile Launcher	pal_gear
+SkillUnlock_VolcanicMonster_Ice	Reptyro Cryst Saddle	pal_gear
+SkillUnlock_VolcanicMonster	Reptyro Saddle	pal_gear
+SkillUnlock_ThiefBird	Roujay Saddle	pal_gear
+SkillUnlock_Boar	Rushoar Saddle	pal_gear
+SkillUnlock_MoonQueen	Selyne Saddle	pal_gear
+SkillUnlock_BlackGriffon	Shadowbeak Saddle	pal_gear
+SkillUnlock_BlueSkyDragon	Shaolong Saddle	pal_gear
+SkillUnlock_MushroomDragon_Dark	Shroomer Noct Saddle	pal_gear
+SkillUnlock_MushroomDragon	Shroomer Saddle	pal_gear
+SkillUnlock_WhiteShieldDragon	Silvegis Saddle	pal_gear
+SkillUnlock_BlackPuppy_Ice	Smokie Cryst's Harness	pal_gear
+SkillUnlock_BlackPuppy	Smokie's Harness	pal_gear
+SkillUnlock_KingSunfish_Thunder	Solmora Lux Saddle	pal_gear
+SkillUnlock_KingSunfish	Solmora Saddle	pal_gear
+SkillUnlock_NightBlueHorse_Neutral	Starryon Primo Saddle	pal_gear
+SkillUnlock_NightBlueHorse	Starryon Saddle	pal_gear
+SkillUnlock_Serpent	Surfent Saddle	pal_gear
+SkillUnlock_Serpent_Ground	Surfent Terra Saddle	pal_gear
+SkillUnlock_Suzaku_Water	Suzaku Aqua Saddle	pal_gear
+SkillUnlock_Suzaku	Suzaku Saddle	pal_gear
+SkillUnlock_MopKing	Sweepa Saddle	pal_gear
+SkillUnlock_Monkey_Fire	Tanzee Ignis's Assault Rifle	pal_gear
+SkillUnlock_Monkey	Tanzee's Assault Rifle	pal_gear
+SkillUnlock_PurpleSpider	Tarantriss Saddle	pal_gear
+SkillUnlock_CubeTurtle_Neutral	Tetroise Primo Saddle	pal_gear
+SkillUnlock_CubeTurtle	Tetroise Saddle	pal_gear
+SkillUnlock_ColorfulBird	Tocotoco's Gloves	pal_gear
+SkillUnlock_Kirin_Ice	Univolt Cryst Saddle	pal_gear
+SkillUnlock_Kirin	Univolt Saddle	pal_gear
+SkillUnlock_BirdDragon_Ice	Vanwyrm Cryst Saddle	pal_gear
+SkillUnlock_BirdDragon	Vanwyrm Saddle	pal_gear
+SkillUnlock_HerculesBeetle	Warsect Saddle	pal_gear
+SkillUnlock_IceNarwhal_Fire	Whalaska Ignis Saddle	pal_gear
+SkillUnlock_IceNarwhal	Whalaska Saddle	pal_gear
+SkillUnlock_Yeti_Grass	Wumpo Botan Saddle	pal_gear
+SkillUnlock_Yeti	Wumpo Saddle	pal_gear
+SkillUnlock_WhiteAlienDragon	Xenogard Saddle	pal_gear
+SkillUnlock_DarkMechaDragon	Xenolord Saddle	pal_gear
+SkillUnlock_GuardianDog	Yakumo Saddle	pal_gear
+SkillCard_Apocalypse	Dark Skill Fruit: Apocalypse	skill_fruit
+SkillCard_DarkArrow	Dark Skill Fruit: Dark Arrow	skill_fruit
+SkillCard_DarkCanon	Dark Skill Fruit: Dark Cannon	skill_fruit
+SkillCard_DarkLaser	Dark Skill Fruit: Dark Laser	skill_fruit
+SkillCard_GravityShot	Dark Skill Fruit: Dark Shot	skill_fruit
+SkillCard_DarkLegion	Dark Skill Fruit: Dark Whisp	skill_fruit
+SkillCard_ShadowBall	Dark Skill Fruit: Nightmare Ball	skill_fruit
+SkillCard_PoisonShot	Dark Skill Fruit: Poison Blast	skill_fruit
+SkillCard_BubbleShower	Dark Skill Fruit: Poison Shower	skill_fruit
+SkillCard_Psychokinesis	Dark Skill Fruit: Psycho Gravity	skill_fruit
+SkillCard_DarkWave	Dark Skill Fruit: Shadow Burst	skill_fruit
+SkillCard_GhostFlame	Dark Skill Fruit: Spirit Flame	skill_fruit
+SkillCard_DarkPulse	Dark Skill Fruit: Umbral Surge	skill_fruit
+SkillCard_BeamSlicer	Dragon Skill Fruit: Beam Slicer	skill_fruit
+SkillCard_BlastCanon	Dragon Skill Fruit: Blast Cannon	skill_fruit
+SkillCard_ChargeCanon	Dragon Skill Fruit: Charge Cannon	skill_fruit
+SkillCard_Commet	Dragon Skill Fruit: Comet	skill_fruit
+SkillCard_DragonBreath	Dragon Skill Fruit: Dragon Breath	skill_fruit
+SkillCard_DragonWave	Dragon Skill Fruit: Dragon Burst	skill_fruit
+SkillCard_DragonCanon	Dragon Skill Fruit: Dragon Cannon	skill_fruit
+SkillCard_DragonMeteor	Dragon Skill Fruit: Dragon Meteor	skill_fruit
+SkillCard_ThunderBall	Electric Skill Fruit: Electric Ball	skill_fruit
+SkillCard_Thunderbolt	Electric Skill Fruit: Lightning Bolt	skill_fruit
+SkillCard_LineThunder	Electric Skill Fruit: Lightning Streak	skill_fruit
+SkillCard_LightningStrike	Electric Skill Fruit: Lightning Strike	skill_fruit
+SkillCard_LockonLaser	Electric Skill Fruit: Lock-on Laser	skill_fruit
+SkillCard_ThunderFunnel	Electric Skill Fruit: Plasma Funnel	skill_fruit
+SkillCard_ElecWave	Electric Skill Fruit: Shockwave	skill_fruit
+SkillCard_SpreadPulse	Electric Skill Fruit: Spark Blast	skill_fruit
+SkillCard_ThunderRain	Electric Skill Fruit: Thunder Rain	skill_fruit
+SkillCard_ThunderSpear	Electric Skill Fruit: Thunder Spear	skill_fruit
+SkillCard_ThunderStorm	Electric Skill Fruit: Thunderstorm	skill_fruit
+SkillCard_TriSpark	Electric Skill Fruit: Tri Spark	skill_fruit
+SkillCard_ThreeThunder	Electric Skill Fruit: Tri-lightning	skill_fruit
+SkillCard_FireBall	Fire Skill Fruit: Fire Ball	skill_fruit
+SkillCard_FlameFunnel	Fire Skill Fruit: Flame Funnel	skill_fruit
+SkillCard_FlameWall	Fire Skill Fruit: Flame Wall	skill_fruit
+SkillCard_FlareArrow	Fire Skill Fruit: Flare Arrow	skill_fruit
+SkillCard_FlareTornado	Fire Skill Fruit: Flare Storm	skill_fruit
+SkillCard_FireBlast	Fire Skill Fruit: Ignis Blast	skill_fruit
+SkillCard_Flamethrower	Fire Skill Fruit: Ignis Breath	skill_fruit
+SkillCard_Inferno	Fire Skill Fruit: Ignis Rage	skill_fruit
+SkillCard_FireSeed	Fire Skill Fruit: Spirit Fire	skill_fruit
+SkillCard_Eruption	Fire Skill Fruit: Volcanic Rain	skill_fruit
+SkillCard_RootLance	Grass Skill Fruit: Circle Vine	skill_fruit
+SkillCard_CrossWind	Grass Skill Fruit: Crosswind	skill_fruit
+SkillCard_GrassTornado	Grass Skill Fruit: Grass Tornado	skill_fruit
+SkillCard_SpecialCutter	Grass Skill Fruit: Multicutter	skill_fruit
+SkillCard_ReflectiveShuriken	Grass Skill Fruit: Reflect Leaf	skill_fruit
+SkillCard_SeedMachinegun	Grass Skill Fruit: Seed Machine Gun	skill_fruit
+SkillCard_SeedMine	Grass Skill Fruit: Seed Mine	skill_fruit
+SkillCard_SolarBeam	Grass Skill Fruit: Solar Blast	skill_fruit
+SkillCard_RootAttack	Grass Skill Fruit: Spine Vine	skill_fruit
+SkillCard_WindBurst	Grass Skill Fruit: Wind Blast	skill_fruit
+SkillCard_WindCutter	Grass Skill Fruit: Wind Cutter	skill_fruit
+SkillCard_MudShot	Ground Skill Fruit: Bog Blast	skill_fruit
+SkillCard_RockLance	Ground Skill Fruit: Rock Lance	skill_fruit
+SkillCard_Tremor	Ground Skill Fruit: Rockburst	skill_fruit
+SkillCard_RockBeat	Ground Skill Fruit: Rocky Impact	skill_fruit
+SkillCard_SandTornado	Ground Skill Fruit: Sand Tornado	skill_fruit
+SkillCard_SandTwister	Ground Skill Fruit: Sand Twister	skill_fruit
+SkillCard_StoneShotgun	Ground Skill Fruit: Stone Blast	skill_fruit
+SkillCard_ThrowRock	Ground Skill Fruit: Stone Cannon	skill_fruit
+SkillCard_IceAge	Ice Skill Fruit: Absolute Frost	skill_fruit
+SkillCard_IcicleThrow	Ice Skill Fruit: Blizzard Spike	skill_fruit
+SkillCard_FrostBreath	Ice Skill Fruit: Crystal Breath	skill_fruit
+SkillCard_DiamondFall	Ice Skill Fruit: Diamond Rain	skill_fruit
+SkillCard_IceWall	Ice Skill Fruit: Freeze Wall	skill_fruit
+SkillCard_IceMissile	Ice Skill Fruit: Ice Missile	skill_fruit
+SkillCard_BlizzardLance	Ice Skill Fruit: Iceberg	skill_fruit
+SkillCard_IciclePierce	Ice Skill Fruit: Icicle Bullet	skill_fruit
+SkillCard_IceBlade	Ice Skill Fruit: Icicle Cutter	skill_fruit
+SkillCard_IcicleLine	Ice Skill Fruit: Icicle Line	skill_fruit
+SkillCard_AirBlade	Skill Fruit: Air Blade	skill_fruit
+SkillCard_AirCanon	Skill Fruit: Air Cannon	skill_fruit
+SkillCard_HolyBlast	Skill Fruit: Holy Burst	skill_fruit
+SkillCard_SelfDestruct	Skill Fruit: Implode	skill_fruit
+SkillCard_HyperBeam	Skill Fruit: Pal Blast	skill_fruit
+SkillCard_PowerBall	Skill Fruit: Power Bomb	skill_fruit
+SkillCard_PowerShot	Skill Fruit: Power Shot	skill_fruit
+SkillCard_RangeThunder	Thunder Skill Fruit: All Range Thunder	skill_fruit
+SkillCard_AcidRain	Water Skill Fruit: Acid Rain	skill_fruit
+SkillCard_WaterBall	Water Skill Fruit: Aqua Burst	skill_fruit
+SkillCard_WaterGun	Water Skill Fruit: Aqua Gun	skill_fruit
+SkillCard_RipTide	Water Skill Fruit: Aqua Surge	skill_fruit
+SkillCard_BubbleShot	Water Skill Fruit: Bubble Blast	skill_fruit
+SkillCard_WallSplash	Water Skill Fruit: Curtain Splash	skill_fruit
+SkillCard_SeaGush	Water Skill Fruit: Geyser Gush	skill_fruit
+SkillCard_AquaJet	Water Skill Fruit: Hydro Jet	skill_fruit
+SkillCard_HydroPump	Water Skill Fruit: Hydro Laser	skill_fruit
+SkillCard_HydroSlicer	Water Skill Fruit: Hydro Slicer	skill_fruit
+SkillCard_LineGeyser	Water Skill Fruit: Splash	skill_fruit
+SkillCard_DiversionLaser	Water Skill Fruit: Torrential Blast	skill_fruit
+PalSphere_Ancient_2	Ancient Sphere	sphere
+PalSphere_Exotic	Exotic Sphere	sphere
+PalSphere_Giga	Giga Sphere	sphere
+PalSphere_Tera	Hyper Sphere	sphere
+PalSphere_Legend	Legendary Sphere	sphere
+PalSphere_Mega	Mega Sphere	sphere
+PalSphere	Pal Sphere	sphere
+PalSphere_Robbery	Radar Sphere	sphere
+PalSphere_Ancient_1	Sol Sphere	sphere
+PalSphere_Ultimate	Ultimate Sphere	sphere
+PalSphere_Master	Ultra Sphere	sphere
+SphereModule_Curve	Curve Module	sphere_module
+SphereModule_Heavy	Heavy Weight Module	sphere_module
+SphereModule_Homing	Homing Module	sphere_module
+SphereModule_Curve2	Slider Module	sphere_module
+SphereModule_Sniper	Sniper Module	sphere_module
+SphereModule_Sniper2	Sniper Module Ii	sphere_module
+EnergyStorage_Electric	Accumulator	structure
+ItemChest_04	Advanced Chest	structure
+MedicineFacility_03	Advanced Medicine Workbench	structure
+SphereFactory_Black_04	Advanced Sphere Assembly Line	structure
+WeaponFactory_Dirty_04	Advanced Weapon Assembly Line	structure
+Factory_Hard_04	Advanced Workshop	structure
+BaseCampBattleDirector	Alarm Bell	structure
+SanityDecrease1	Alpha Wave Generator	structure
+GoalSoccer_Iron	Amusement Furniture Set	structure
+Ancient_Clinic	Ancient Clinic	structure
+AncientFarmBlock	Ancient Farm	structure
+AncientBlastFurnace	Ancient Furnace	structure
+MultiElectricHatchingPalEggWithBreed	Ancient Hatchery	structure
+Ancient_Spa	Ancient Hot Spring	structure
+AncientCookingStove	Ancient Kitchen	structure
+AncientMultiProduct	Ancient Material Synthesizer	structure
+BaseCampWorkHard03	Ancient Monitoring Stand	structure
+Ancient_MedicalPalBed	Ancient Pal Bed	structure
+AncientElectricGenerator	Ancient Power Generator	structure
+AncientRelicRecycler	Ancient Relic Recycler	structure
+Ancient_foundation	Ancient Structure Set	structure
+AncientWorkBench	Ancient Workbench	structure
+BathTub_Stone	Antique Bath Set	structure
+Chair01_Stone	Antique Chair Set	structure
+Sofa01_Stone	Antique Couch Set	structure
+Desk01_Stone	Antique Desk Set	structure
+TableDresser01_Stone	Antique Dresser	structure
+Curtain01_Wall_Stone	Antique High Quality Furniture Set	structure
+Light_FloorLamp01	Antique Lamp Set	structure
+Mirror01_Stone	Antique Mirror Set	structure
+Shelf05_Stone	Antique Storage Cabinet Set	structure
+Shelf01_Stone	Antique Storage Set	structure
+SkyIsland_Flag	Azure Covenant Flag Set	structure
+TrafficBarricade01_Iron	Barricade Set	structure
+Toilet01_Stone	Bathroom Set	structure
+Trap_LegHold_Big	Bear Trap (Large)	structure
+Trap_LegHold	Bear Trap (Small)	structure
+FarmBlockV2_Berries	Berry Plantation	structure
+WorkSpeedIncrease1	Beta Wave Generator	structure
+BreedFarm	Breeding Farm	structure
+FireCult_Flag	Brothers Of The Eternal Pyre Flag Set	structure
+CampFire	Campfire	structure
+Rug01_Stone	Carpet Set	structure
+FarmBlockV2_Carrot	Carrot Plantation	structure
+CeilingLamp	Ceiling Lamp	structure
+Clinic	Clinic	structure
+Clock01_Wall_Iron	Clock Set	structure
+CoalPit	Coal Quarry	structure
+CoolerPalFoodBox	Cold Food Box	structure
+CookingStove	Cooking Pot	structure
+Cooler	Cooler	structure
+CoolerBox	Cooler Box	structure
+OilPump	Crude Oil Extractor	structure
+Crusher	Crusher	structure
+IceCrusher	Cryogenic Crusher	structure
+DimensionPalStorage	Dimensional Pal Storage	structure
+CompositeDesk	Drafting Table	structure
+HatchingPalEgg	Egg Incubator	structure
+ElectricCooler	Electric Cooler	structure
+ElectricHatchingPalEgg	Electric Egg Incubator	structure
+BlastFurnace3	Electric Furnace	structure
+ElectricHeater	Electric Heater	structure
+ElectricKitchen	Electric Kitchen	structure
+MedicineFacility_02	Electric Medicine Workbench	structure
+Trap_MineElecShock	Electric Mine	structure
+TransmissionTower	Electric Pylon	structure
+SignExit_Ceiling_Iron	Emergency Exit Sign Set	structure
+FurnitureTree01_Bamboo	Faux Bamboo Set	structure
+FurnitureTree01_Cherry	Faux Cherry Blossoms Set	structure
+FurnitureTree01_Red	Faux Crimson Foliage Set	structure
+FurnitureTree01_Desert	Faux Desert Greenery Set	structure
+FurnitureTree01_Yellow	Faux Golden Foliage Set	structure
+FurnitureTree01_Green	Faux Greenery Set	structure
+FurnitureTree01_Snow	Faux Snowy Greenery Set	structure
+FurnitureTree01_Tropical	Faux Tropical Greenery Set	structure
+PalFoodBox	Feed Box	structure
+DarkIsland_Flag	Feybreak Flag Set	structure
+PlayerBed_03	Fine Bed	structure
+Light_FirePlace01	Fireplace Set	structure
+FishingPond1	Fishing Pond	structure
+OlympicCauldron	Flame Cauldron	structure
+ItemBooth	Flea Market (Items)	structure
+PalBooth	Flea Market (Pals)	structure
+FlowerBed	Flower Bed	structure
+MedicalPalBed_03	Fluffy Pal Bed	structure
+Believer_Flag	Free Pal Alliance Flag Set	structure
+IceHorseStatue	Frostallion Statue	structure
+SF_foundation	Futuristic Structure Set	structure
+BlastFurnace4	Gigantic Furnace	structure
+Glass_foundation	Glass Structure Set	structure
+GlobalPalStorage	Global Palbox	structure
+Factory_Money	Gold Coin Assembly Line	structure
+GuildChest	Guild Chest	structure
+Trap_Noose	Hanging Trap	structure
+Heater	Heater	structure
+CrystalPit	Hexolite Quartz Mine	structure
+Spa2	High Quality Hot Spring	structure
+BaseCampWorkHard02	High Quality Monitoring Stand	structure
+OilPump02	High-pressure Crude Oil Extractor	structure
+Factory_Hard_01	High-quality Workbench	structure
+Spa	Hot Spring	structure
+Plant01_Plant	Houseplant Set	structure
+ManualElectricGenerator	Human-powered Generator	structure
+Trap_MineFreeze	Ice Mine	structure
+BlastFurnace2	Improved Furnace	structure
+Metal_Gate	Iron Gate	structure
+TableSide01_Iron	Ironwood Table Set	structure
+BaseCampItemDispenser	Item Retrieval Machine	structure
+Byobu	Japanese-style Furniture Set	structure
+Spa3	Japanese-style Hot Spring	structure
+JapaneseStyle_wall_01	Japanese-style Structure Set	structure
+JetDragonStatue	Jetragon Statue	structure
+Wooden_ladder	Ladder	structure
+Lamp	Lamp	structure
+LargeCeilingLamp	Large Ceiling Lamp	structure
+FishingPond2	Large Fishing Pond	structure
+MultiHatchingPalEgg	Large Incubator	structure
+LargeLamp	Large Mounted Lamp	structure
+MedicalPalBed_04	Large Pal Bed	structure
+ElectricGenerator_Large	Large Power Generator	structure
+ToolBoxV1	Large Toolbox	structure
+MultiElectricHatchingPalEgg	Large-scale Electric Egg Incubator	structure
+HugeKitchen	Large-scale Stone Oven	structure
+Sofa01_Iron	Leather Chair Set	structure
+FarmBlockV2_Lettuce	Lettuce Plantation	structure
+StationDeforest2	Logging Site	structure
+StationDeforest3	Logging Site Ii	structure
+PalMedicineBox	Medicine Rack	structure
+MedicineFacility_01	Medieval Medicine Workbench	structure
+Barrel01_Iron	Metal Barrel Set	structure
+Stool01_Iron	Metal Chair And Desk Set	structure
+ItemChest_02	Metal Chest	structure
+DefenseWall_Metal	Metal Defensive Wall	structure
+Shelf01_Iron	Metal Shelf Set	structure
+Metal_foundation	Metal Structure Set	structure
+FlourMill	Mill	structure
+Trap_MineAttack	Mine	structure
+MiningTool	Mining Cart	structure
+BaseCampWorkHard	Monitoring Stand	structure
+Ninja_Flag	Moonflower Flag Set	structure
+DefenseBowGun	Mounted Crossbow	structure
+DefenseMachinegun	Mounted Machine Gun	structure
+DefenseMissile	Mounted Missile Launcher	structure
+FarmBlockV2_Onion	Onion Plantation	structure
+CopperPit	Ore Mining Site	structure
+CopperPit_2	Ore Mining Site Ii	structure
+CableCoil01_Iron	Outdoor Furniture Set	structure
+DismantlingConveyor	Pal Disassembly Conveyor	structure
+SkinChange	Pal Dressing Facility	structure
+CharacterRankUp	Pal Essence Condenser	structure
+Expedition	Pal Expedition Station	structure
+WorkBench_SkillUnlock	Pal Gear Workbench	structure
+Scientist_Flag	Pal Genetic Research Unit Flag Set	structure
+Lab	Pal Labor Research Lab	structure
+MedicalPalBed_05	Pal Pod	structure
+OperatingTable	Pal Surgery Table	structure
+PalBoxV2	Palbox	structure
+BaseCampWorkerExtraStation	Palbox Control Device	structure
+Piano01_Stone	Piano Furniture Set	structure
+Police_Flag	Pidf Flag Set	structure
+FarmBlockV2_Potato	Potato Plantation	structure
+ElectricGenerator	Power Generator	structure
+BlastFurnace	Primitive Furnace	structure
+Workbench	Primitive Workbench	structure
+Factory_Hard_02	Production Assembly Line	structure
+Factory_Hard_03	Production Assembly Line Ii	structure
+QuartzPit	Pure Quartz Quarry	structure
+MonsterFarm	Ranch	structure
+Hunter_Flag	Rayne Syndicate Flag Set	structure
+ItemChest_03	Refined Metal Chest	structure
+Refrigerator	Refrigerator	structure
+RepairBench	Repair Bench	structure
+TrafficSign01_Iron	Road Sign Set	structure
+DefenseWait	Sandbag	structure
+PlayerBed_02	Shoddy Bed	structure
+Signboard	Sign	structure
+Silo	Silo	structure
+Farm_SkillFruits	Skillfruit Orchard	structure
+Snowman	Snowman	structure
+SkyIslandOrePit	Soralite Quarry	structure
+SphereFactory_Black_02	Sphere Assembly Line	structure
+SphereFactory_Black_03	Sphere Assembly Line Ii	structure
+SphereFactory_Black_01	Sphere Workbench	structure
+BuildableGoddessStatue	Statue Of Power	structure
+DefenseWall	Stone Defensive Wall	structure
+Stone_Gate	Stone Gate	structure
+StonePit	Stone Pit	structure
+Stone_foundation	Stone Structure Set	structure
+Container01_Iron	Storage Container Set	structure
+MedicalPalBed_02	Straw Pal Bed	structure
+Light_LightPole01	Street Lamp Set	structure
+Stump	Stump And Axe	structure
+SulfurPit	Sulfur Quarry	structure
+Altar	Summoning Altar	structure
+TableCircular_Wood_None	Tidy Table Set	structure
+FarmBlockV2_tomato	Tomato Plantation	structure
+Headstone	Tombstone	structure
+TrafficCone01_Iron	Traffic Control Set	structure
+DamagedScarecrow	Training Dummy	structure
+DisplayCharacter	Viewing Cage	structure
+WallTorch	Wall Torch	structure
+Ivy01	Wall-mounted Houseplant Set	structure
+WallSignboard	Wall-mounted Sign	structure
+Fountain	Water Fountain	structure
+WeaponFactory_Dirty_02	Weapon Assembly Line	structure
+WeaponFactory_Dirty_03	Weapon Assembly Line Ii	structure
+WeaponFactory_Dirty_01	Weapon Workbench	structure
+FarmBlockV2_wheet	Wheat Plantation	structure
+Cauldron	Witch Cauldron	structure
+ItemChest	Wooden Chest	structure
+DefenseWall_Wood	Wooden Defensive Wall	structure
+Wood_Gate	Wooden Gate	structure
+TableSquare_Wood	Wooden Living Room Furniture Set	structure
+Wooden_foundation	Wooden Structure Set	structure
+Barrel_Wood	Wooden Tavern Cabinet Furniture Set	structure
+Counter_Wood	Wooden Tavern Furniture Set	structure
+SFBow	Advanced Bow	weapon
+FishingRod_03_2	Advanced Fishing Rod (Depresso)	weapon
+FishingRod_03_1	Advanced Fishing Rod (Pengullet)	weapon
+AssaultRifle_Default1	Assault Rifle	weapon
+Bat2	Bat	weapon
+BeamLauncher	Beam Launcher	weapon
+WidePenetrateShotgun	Beam Scatter	weapon
+BeamSword	Beam Sword	weapon
+Spear_SoldierBee	Beegarde's Spear	weapon
+FishingRod_01_1	Beginner Fishing Rod (Chillet)	weapon
+FishingRod_01_2	Beginner Fishing Rod (Gumoss)	weapon
+PalDopingShot	Boost Gun	weapon
+Bow	Bow	weapon
+ChargeLaserRifle	Charge Rifle	weapon
+SkySubmachineGun	Combat Submachine Gun	weapon
+CompoundBow	Compound Bow	weapon
+OctaviaShotgun	Core Eject Shotgun	weapon
+BowGun	Crossbow	weapon
+FragGrenade_Dark	Dark Grenade	weapon
+DecalGun_4	Decal Gun (Anubis)	weapon
+DecalGun_1	Decal Gun (Cattiva)	weapon
+DecalGun_2	Decal Gun (Lamball)	weapon
+DecalGun_3	Decal Gun (Melpaca)	weapon
+DecalGun_5	Decal Gun (Relaxaurus)	weapon
+DoubleBarrelShotgun	Double-barreled Shotgun	weapon
+FragGrenade_Dragon	Dragon Grenade	weapon
+DroneLauncher	Drone Launcher	weapon
+Spear_QueenBee	Elizabee's Staff	weapon
+EnergyShotgun	Energy Shotgun	weapon
+Spear_ForestBoss2	Enhanced Lily's Spear	weapon
+YakushimaBlade004	Excalibur	weapon
+BowGun_Fire	Fire Arrow Crossbow	weapon
+Bow_Fire	Fire Bow	weapon
+Bow_Fifth	Five Shot Bow	weapon
+Flamethrower	Flamethrower	weapon
+FragGrenade	Frag Grenade	weapon
+FragGrenade_Super	Frag Grenade Mk 2	weapon
+GatlingGun	Gatling Gun	weapon
+GrapplingGun_3	Giga Grappling Gun	weapon
+GrapplingGun_1	Grappling Gun	weapon
+FragGrenade_Leaf	Grass Grenade	weapon
+GrenadeLauncher	Grenade Launcher	weapon
+FragGrenade_Ground	Ground Grenade	weapon
+GuidedMissileLauncher	Guided Missile Launcher	weapon
+Torch	Hand-held Torch	weapon
+HandGun_Default	Handgun	weapon
+SkyAssaultRifle	Heavy Assault Rifle	weapon
+HomingSphereLauncher	Homing Sphere Launcher	weapon
+GrapplingGun_4	Hyper Grappling Gun	weapon
+FragGrenade_Ice	Ice Grenade	weapon
+FragGrenade_Fire	Incendiary Grenade	weapon
+FishingRod_02_1	Intermediate Fishing Rod (Cattiva)	weapon
+FishingRod_02_2	Intermediate Fishing Rod (Croajiro)	weapon
+Katana	Katana	weapon
+LaserGatlingGun	Laser Gatling Gun	weapon
+LaserRifle	Laser Rifle	weapon
+SkyBeamSword	Laser Sword	weapon
+YakushimaBlade005	Legendary Meowmere	weapon
+Spear_ForestBoss	Lily's Spear	weapon
+MakeshiftAssaultRifle	Makeshift Assault Rifle	weapon
+MakeshiftHandgun	Makeshift Handgun	weapon
+MakeshiftShotgun	Makeshift Shotgun	weapon
+MakeshiftSubmachineGun	Makeshift Submachine Gun	weapon
+OctaviaRevolver	Marksman Revolver	weapon
+MeatCutterKnife	Meat Cleaver	weapon
+SkyBow	Mechanical Bow	weapon
+GrapplingGun_2	Mega Grappling Gun	weapon
+PalDopingShot_2	Megaboost Gun	weapon
+YakushimaBlade	Meowmere	weapon
+Axe_Tier_01	Metal Axe	weapon
+Bat3	Metal Bat	weapon
+MetalDetector	Metal Detector	weapon
+Pickaxe_Tier_01	Metal Pickaxe	weapon
+Spear_2	Metal Spear	weapon
+Launcher_Meteor	Meteor Launcher	weapon
+MultiGuidedMissileLauncher	Multi Guided Missile Launcher	weapon
+Musket	Musket	weapon
+YakushimaLantern001	Nightglow	weapon
+WeakerBow	Old Bow	weapon
+OldRevolver	Old Revolver	weapon
+OverheatRifle	Overheat Rifle	weapon
+Axe_Steal	Pal Metal Axe	weapon
+Pickaxe_Steal	Pal Metal Pickaxe	weapon
+PalHealingGrenade	Pal Recovery Grenade	weapon
+EnergyRocketLauncher	Plasma Cannon	weapon
+LaserMiningTool	Plasma Multicutter	weapon
+ElectricArcAssaultRifle	Plasma Rifle	weapon
+BowGun_Poison	Poison Arrow Crossbow	weapon
+Bow_Poison	Poison Bow	weapon
+BronzeSword	Primitive Sword	weapon
+SkyShotgun	Prototype Shotgun	weapon
+PumpActionShotgun	Pump-action Shotgun	weapon
+Axe_Tier_02	Refined Metal Axe	weapon
+Pickaxe_Tier_02	Refined Metal Pickaxe	weapon
+Spear_3	Refined Metal Spear	weapon
+Launcher_Default	Rocket Launcher	weapon
+SphereLauncher	Scatter Sphere Launcher	weapon
+SemiAutoRifle	Semi-auto Rifle	weapon
+SemiAutoShotgun	Semi-auto Shotgun	weapon
+FragGrenade_Elec	Shock Grenade	weapon
+SingleShotRifle	Single-shot Rifle	weapon
+SphereLauncher_Once	Single-shot Sphere Launcher	weapon
+Axe_Tier_00	Stone Axe	weapon
+Pickaxe_Tier_00	Stone Pickaxe	weapon
+Spear	Stone Spear	weapon
+ElecBaton	Stun Baton	weapon
+SubmachineGun	Submachine Gun	weapon
+Sword	Sword	weapon
+SkyGrenadeLauncher	Tactical Grenade Launcher	weapon
+YakushimaBlade002	Terra Blade	weapon
+YakushimaBlade003	Terraprisma	weapon
+Bow_Triple	Three Shot Bow	weapon
+GrapplingGun_5	Ultra Grappling Gun	weapon
+YakushimaGun001	Vortex Beater	weapon
+FragGrenade_Water	Water Grenade	weapon
+Bat	Wooden Club	weapon

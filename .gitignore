@@ -1,0 +1,23 @@
+# Build outputs
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+
+# Per-user IDE files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.cache
+.analysis_tmp/
+
+# Generated release packages
+*-x64/
+*-x64.zip
+*-Fontes.zip

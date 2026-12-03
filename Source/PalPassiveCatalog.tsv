@@ -1,0 +1,55 @@
+CraftSpeed_down1	Desajeitado	Velocidade de trabalho -10%
+CraftSpeed_down2	Preguiçoso	Velocidade de trabalho -30%
+CraftSpeed_up1	Diligente	Velocidade de trabalho +20%
+CraftSpeed_up2	Artesão	Velocidade de trabalho +50%
+Deffence_down1	Frágil	Defesa -10%
+Deffence_down2	Ossos frágeis	Defesa -20%
+Deffence_up1	Pele resistente	Defesa +10%
+Deffence_up2	Corpo robusto	Defesa +20%
+ElementBoost_Aqua_1_PAL	Afinidade aquática	Dano elemental (água) +10%
+ElementBoost_Dark_1_PAL	Véu da noite	Dano elemental (escuridão) +10%
+ElementBoost_Dragon_1_PAL	Sangue de dragão	Dano elemental (dragão) +10%
+ElementBoost_Earth_1_PAL	Força da terra	Dano elemental (terra) +10%
+ElementBoost_Fire_1_PAL	Afinidade com fogo	Dano elemental (fogo) +10%
+ElementBoost_Ice_1_PAL	Sangue frio	Dano elemental (gelo) +10%
+ElementBoost_Leaf_1_PAL	Aroma de folhas	Dano elemental (folha) +10%
+ElementBoost_Normal_1_PAL	Mente neutra	Dano elemental (neutro) +10%
+ElementBoost_Thunder_1_PAL	Capacitor	Dano elemental (eletricidade) +10%
+ElementResist_Aqua_1_PAL	Impermeável	Dano recebido (água) -10%
+ElementResist_Dark_1_PAL	Espírito solar	Dano recebido (escuridão) -10%
+ElementResist_Dragon_1_PAL	Matador de dragões	Dano recebido (dragão) -10%
+ElementResist_Earth_1_PAL	Resistente a tremores	Dano recebido (terra) -10%
+ElementResist_Fire_1_PAL	Amante do sol	Dano recebido (fogo) -10%
+ElementResist_Ice_1_PAL	Corpo aquecido	Dano recebido (gelo) -10%
+ElementResist_Leaf_1_PAL	Proteção vegetal	Dano recebido (folha) -10%
+ElementResist_Normal_1_PAL	Anormal	Dano recebido (neutro) -10%
+ElementResist_Thunder_1_PAL	Isolante	Dano recebido (eletricidade) -10%
+MoveSpeed_up_1	Ágil	Velocidade de movimento +10%
+MoveSpeed_up_2	Corredor	Velocidade de movimento +20%
+MoveSpeed_up_3	Veloz	Velocidade de movimento +30%
+NonKilling	Golpe moderado	Os ataques deixam o alvo com pelo menos 1 HP.
+Noukin	Força bruta	Ataque +30%  ·  Velocidade de trabalho -50%
+PAL_ALLAttack_down1	Medroso	Ataque -10%
+PAL_ALLAttack_down2	Pacifista	Ataque -20%
+PAL_ALLAttack_up1	Corajoso	Ataque +10%
+PAL_ALLAttack_up2	Feroz	Ataque +20%
+PAL_conceited	Convencido	Velocidade de trabalho +10%  ·  Defesa -10%
+PAL_CorporateSlave	Trabalhador incansável	Velocidade de trabalho +30%  ·  Ataque -30%
+PAL_FullStomach_Down_1	Apetite leve	Consumo de saciedade -10%
+PAL_FullStomach_Down_2	Mestre da dieta	Consumo de saciedade -15%
+PAL_FullStomach_Up_1	Comilão	Consumo de saciedade +10%
+PAL_FullStomach_Up_2	Estômago sem fundo	Consumo de saciedade +15%
+PAL_masochist	Masoquista	Defesa +15%  ·  Ataque -15%
+PAL_oraora	Brigão	Ataque +10%  ·  Defesa -10%
+PAL_rude	Grosseiro	Ataque +15%  ·  Velocidade de trabalho -10%
+PAL_sadist	Sádico	Ataque +15%  ·  Defesa -15%
+PAL_Sanity_Down_1	Otimista	Perda de sanidade -10%
+PAL_Sanity_Down_2	Viciado em trabalho	Perda de sanidade -15%
+PAL_Sanity_Up_1	Instável	Perda de sanidade +10%
+PAL_Sanity_Up_2	Autodestrutivo	Perda de sanidade +15%
+Rare	Raro	Velocidade de trabalho +15%  ·  Ataque +15%
+TrainerATK_UP_1	Comandante de ataque	Ataque do jogador +10%
+TrainerDEF_UP_1	Estrategista defensivo	Defesa do jogador +10%
+TrainerLogging_up1	Líder de corte	Eficiência de corte do jogador +25%
+TrainerMining_up1	Chefe da mineração	Eficiência de mineração do jogador +25%
+TrainerWorkSpeed_UP_1	Motivador	Velocidade de trabalho do jogador +25%

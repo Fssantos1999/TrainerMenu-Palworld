@@ -1,0 +1,8 @@
+The map point data in pois.json is from Nifrendil/pal-atlas:
+https://github.com/Nifrendil/pal-atlas
+
+Copyright (c) 2026 Ryexha and JenAri. The included PAL-ATLAS-LICENSE.txt
+contains the MIT license notice and terms.
+
+Palworld and its game assets are owned by Pocketpair, Inc. This Trainer is an
+unofficial fan project and is not affiliated with Pocketpair.
