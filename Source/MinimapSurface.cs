@@ -13,16 +13,19 @@ internal sealed class MinimapSurface : Control
     private static readonly Color Surface = Color.FromArgb(10, 15, 22);
     private static readonly Color TextMuted = Color.FromArgb(190, 199, 215);
     private static readonly Color PlayerColor = Color.FromArgb(177, 155, 255);
-    private const float WorldMinX = -582888f;
-    private const float WorldMaxX = 335112f;
-    private const float WorldMinY = -301000f;
-    private const float WorldMaxY = 617000f;
+    // T_WorldMap (Palpagos), calibrated against the same 8192 px texture in PalMap.
+    private const float WorldMinX = -1099401f;
+    private const float WorldMaxX = 349385f;
+    private const float WorldMinY = -724397f;
+    private const float WorldMaxY = 724389f;
     private const float WorldWidth = WorldMaxX - WorldMinX;
     private const float WorldHeight = WorldMaxY - WorldMinY;
 
-    private readonly Image? _mapImage = LoadWorldMap();
+    private Image? _mapImage;
+    private Bitmap? _mapOverview;
+    private bool _mapLoading;
+    private string? _mapError;
     private MinimapTarget[] _targets = [];
-    private readonly List<(MinimapTarget Target, PointF Position)> _visibleTargets = [];
     private Vector3? _playerPosition;
     private MinimapTarget? _selected;
     private float _zoom = 1f;
@@ -49,18 +52,69 @@ internal sealed class MinimapSurface : Control
 
     public void SetFrame(Vector3? playerPosition, IEnumerable<MinimapTarget> targets)
     {
-        _playerPosition = playerPosition is { } player && IsValid(player) ? player : null;
-        _targets = targets.Where(target => IsValid(target.Position)).ToArray();
+        _playerPosition = GetDrawablePlayerPosition(playerPosition);
+        _targets = targets.Where(target => IsValidPosition(target.Position)).ToArray();
         if (_selected is not null)
         {
             var previous = _selected;
             var refreshed = _targets.FirstOrDefault(target => target.Key == previous.Key);
-            var resourceMoved = refreshed is { Kind: MinimapTargetKind.Resource } &&
-                Vector3.DistanceSquared(previous.Position, refreshed.Position) > 300f * 300f;
-            _selected = resourceMoved ? null : refreshed;
+            if (refreshed is { Kind: MinimapTargetKind.Resource })
+                _selected = refreshed.World == previous.World &&
+                    PalTravelEditor.MatchesSelectedResource(previous.Label, previous.Position, refreshed.Label, refreshed.Position)
+                    ? previous : null;
+            else
+                _selected = refreshed;
         }
         Invalidate();
         SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetPlayerPosition(Vector3? playerPosition)
+    {
+        var position = GetDrawablePlayerPosition(playerPosition);
+        if (_playerPosition == position) return;
+        _playerPosition = position;
+        Invalidate();
+    }
+
+    private static Vector3? GetDrawablePlayerPosition(Vector3? position) =>
+        position is { } player && IsValidPosition(player) ? player : null;
+
+    public async Task LoadMapAsync()
+    {
+        if (_mapLoading || _mapImage is not null || _mapError is not null) return;
+        _mapLoading = true;
+        try
+        {
+            var (image, overview) = await Task.Run(LoadWorldMap);
+            if (IsDisposed)
+            {
+                image.Dispose();
+                overview.Dispose();
+                return;
+            }
+            _mapImage = image;
+            _mapOverview = overview;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or System.Runtime.InteropServices.ExternalException or OutOfMemoryException)
+        {
+            _mapError = "Não foi possível abrir T_WorldMap.png na pasta Assets.";
+        }
+        finally
+        {
+            _mapLoading = false;
+            if (!IsDisposed) Invalidate();
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _mapOverview?.Dispose();
+            _mapImage?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     public void ClearSelection()
@@ -83,49 +137,75 @@ internal sealed class MinimapSurface : Control
         base.OnPaint(e);
         var graphics = e.Graphics;
         graphics.Clear(Surface);
-        _visibleTargets.Clear();
         graphics.SetClip(ClientRectangle);
-        graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-        graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
         var mapBounds = GetMapBounds();
 
-        if (_mapImage is not null)
-            graphics.DrawImage(_mapImage, mapBounds);
+        var image = mapBounds.Width <= 2048 ? _mapOverview : _mapImage;
+        if (image is not null)
+        {
+            var visible = RectangleF.Intersect(mapBounds, ClientRectangle);
+            if (visible.Width > 0 && visible.Height > 0)
+            {
+                var scale = image.Width / mapBounds.Width;
+                var source = new RectangleF((visible.Left - mapBounds.Left) * scale,
+                    (visible.Top - mapBounds.Top) * scale, visible.Width * scale, visible.Height * scale);
+                graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
+                graphics.DrawImage(image, visible, source, GraphicsUnit.Pixel);
+            }
+        }
         else
         {
             using var errorFont = new Font("Segoe UI", 11F, FontStyle.Bold);
-            TextRenderer.DrawText(graphics, "T_WorldMap.png não encontrado na pasta Assets.", errorFont,
+            TextRenderer.DrawText(graphics, _mapError ?? "Carregando mapa local…", errorFont,
                 ClientRectangle, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            graphics.ResetClip();
+            return;
         }
 
-        foreach (var target in _targets)
+        var brushes = new Dictionary<Color, SolidBrush>();
+        using var outlineNormal = new Pen(Color.FromArgb(235, 8, 12, 18), 1.4F);
+        using var outlineSelected = new Pen(Color.White, 2.5F);
+        try
         {
-            var point = WorldToScreen(target.Position, mapBounds);
-            if (!ClientRectangle.Contains(Point.Round(point))) continue;
-            var selected = _selected?.Key == target.Key;
-            var size = selected ? 15F : target.Kind == MinimapTargetKind.FastTravel ? 11F : target.Kind == MinimapTargetKind.CatalogPoi ? 7F : 9F;
-            using var halo = new SolidBrush(Color.FromArgb(selected ? 80 : 42, target.Color));
-            using var brush = new SolidBrush(target.Color);
-            using var outline = new Pen(selected ? Color.White : Color.FromArgb(235, 8, 12, 18), selected ? 2.5F : 1.4F);
-            graphics.FillEllipse(halo, point.X - size, point.Y - size, size * 2, size * 2);
-            graphics.FillEllipse(brush, point.X - size / 2F, point.Y - size / 2F, size, size);
-            graphics.DrawEllipse(outline, point.X - size / 2F, point.Y - size / 2F, size, size);
-            _visibleTargets.Add((target, point));
-
-            if (selected)
+            foreach (var target in _targets)
             {
-                using var nameFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-                var labelSize = TextRenderer.MeasureText(target.Label, nameFont);
-                var labelBounds = new Rectangle((int)point.X + 11, (int)point.Y - labelSize.Height / 2,
-                    Math.Clamp(labelSize.Width + 14, 80, Math.Min(250, Math.Max(80, ClientSize.Width / 2))), 24);
-                if (labelBounds.Right > ClientSize.Width - 6) labelBounds.X = (int)point.X - labelBounds.Width - 11;
-                using var labelFill = new SolidBrush(Color.FromArgb(238, 13, 17, 26));
-                using var labelBorder = new Pen(Color.FromArgb(180, target.Color), 1F);
-                graphics.FillRectangle(labelFill, labelBounds);
-                graphics.DrawRectangle(labelBorder, labelBounds);
-                TextRenderer.DrawText(graphics, target.Label, nameFont, labelBounds, Color.White,
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.LeftAndRightPadding);
+                var point = WorldToScreen(target.Position, mapBounds);
+                if (!ClientRectangle.Contains(Point.Round(point))) continue;
+                var selected = _selected?.Key == target.Key;
+                var size = selected ? 15F : target.Kind == MinimapTargetKind.FastTravel ? 11F : target.Kind == MinimapTargetKind.CatalogPoi ? 7F : 9F;
+                var halo = GetBrush(Color.FromArgb(selected ? 80 : 42, target.Color));
+                var brush = GetBrush(target.Color);
+                var outline = selected ? outlineSelected : outlineNormal;
+                graphics.FillEllipse(halo, point.X - size, point.Y - size, size * 2, size * 2);
+                graphics.FillEllipse(brush, point.X - size / 2F, point.Y - size / 2F, size, size);
+                graphics.DrawEllipse(outline, point.X - size / 2F, point.Y - size / 2F, size, size);
+
+                if (selected)
+                {
+                    using var nameFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                    var labelSize = TextRenderer.MeasureText(target.Label, nameFont);
+                    var labelBounds = new Rectangle((int)point.X + 11, (int)point.Y - labelSize.Height / 2,
+                        Math.Clamp(labelSize.Width + 14, 80, Math.Min(250, Math.Max(80, ClientSize.Width / 2))), 24);
+                    if (labelBounds.Right > ClientSize.Width - 6) labelBounds.X = (int)point.X - labelBounds.Width - 11;
+                    using var labelFill = new SolidBrush(Color.FromArgb(238, 13, 17, 26));
+                    using var labelBorder = new Pen(Color.FromArgb(180, target.Color), 1F);
+                    graphics.FillRectangle(labelFill, labelBounds);
+                    graphics.DrawRectangle(labelBorder, labelBounds);
+                    TextRenderer.DrawText(graphics, target.Label, nameFont, labelBounds, Color.White,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.LeftAndRightPadding);
+                }
             }
+        }
+        finally
+        {
+            foreach (var brush in brushes.Values) brush.Dispose();
+        }
+
+        SolidBrush GetBrush(Color color)
+        {
+            if (!brushes.TryGetValue(color, out var brush))
+                brushes.Add(color, brush = new SolidBrush(color));
+            return brush;
         }
 
         if (_playerPosition is { } player)
@@ -170,11 +250,21 @@ internal sealed class MinimapSurface : Control
     {
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left) return;
-        var selected = _visibleTargets
-            .Where(entry => DistanceSquared(entry.Position, e.Location) <= 15 * 15)
-            .OrderBy(entry => DistanceSquared(entry.Position, e.Location))
-            .Select(entry => entry.Target)
-            .FirstOrDefault();
+        MinimapTarget? selected = null;
+        var bestDistance = 15f * 15f;
+        if (_mapImage is not null)
+        {
+            var bounds = GetMapBounds();
+            foreach (var target in _targets)
+            {
+                var point = WorldToScreen(target.Position, bounds);
+                if (!ClientRectangle.Contains(Point.Round(point))) continue;
+                var distance = DistanceSquared(point, e.Location);
+                if (distance > bestDistance) continue;
+                bestDistance = distance;
+                selected = target;
+            }
+        }
         if (selected is not null)
         {
             _selected = selected;
@@ -233,8 +323,8 @@ internal sealed class MinimapSurface : Control
 
     private PointF WorldToScreen(Vector3 position, RectangleF mapBounds)
     {
-        var x = (position.X - WorldMinX) / WorldWidth;
-        var y = (WorldMaxY - position.Y) / WorldHeight;
+        var x = (position.Y - WorldMinY) / WorldHeight;
+        var y = (WorldMaxX - position.X) / WorldWidth;
         return new PointF(mapBounds.Left + x * mapBounds.Width, mapBounds.Top + y * mapBounds.Height);
     }
 
@@ -252,10 +342,25 @@ internal sealed class MinimapSurface : Control
         _pan.Y = Math.Clamp(_pan.Y, -maxY, maxY);
     }
 
-    private static Image? LoadWorldMap()
+    private static (Image Image, Bitmap Overview) LoadWorldMap()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Assets", "T_WorldMap.png");
-        return File.Exists(path) ? Image.FromFile(path) : null;
+        var image = Image.FromFile(path);
+        Bitmap? overview = null;
+        try
+        {
+            overview = new Bitmap(2048, 2048, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using var graphics = Graphics.FromImage(overview);
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear;
+            graphics.DrawImage(image, new Rectangle(0, 0, overview.Width, overview.Height));
+            return (image, overview);
+        }
+        catch
+        {
+            overview?.Dispose();
+            image.Dispose();
+            throw;
+        }
     }
 
     private static float DistanceSquared(PointF point, Point other)
@@ -269,5 +374,4 @@ internal sealed class MinimapSurface : Control
         value.X >= WorldMinX && value.X <= WorldMaxX && value.Y >= WorldMinY && value.Y <= WorldMaxY &&
         value.LengthSquared() > 1 && value.LengthSquared() < 1e14f;
 
-    private static bool IsValid(Vector3 value) => IsValidPosition(value);
 }

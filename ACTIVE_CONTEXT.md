@@ -1,35 +1,18 @@
 # TrainerMenu — contexto ativo
 
-## 1.3.90 — validar posição do minério selecionado
+## 1.3.91 — alinhamento e carregamento do minimapa
 
-### Objetivo
+### Diagnóstico e correções
 
-- Evitar que um marcador antigo do minimapa teletransporte para outro nó após o ator original descarregar do mundo.
+- A textura de Palpagos usa Y do mundo na horizontal e X invertido na vertical. A projeção anterior usava X na horizontal, Y invertido na vertical e uma área menor que a textura. `MinimapSurface` usa os limites calibrados para `T_WorldMap.png` pelo PalMap. As coordenadas de mundo permanecem intactas ao enviar o destino ao jogo.
+- A imagem e o catálogo carregam em segundo plano na primeira abertura do minimapa. A pintura usa uma versão reduzida no zoom normal e recorta a textura ampliada. A aba oculta não reconstrói marcadores. A atualização do jogador não reconstrói a lista se os alvos permanecerem iguais.
+- A seleção de um nó preserva a posição original como referência. Mudanças de mundo, de nome ou de posição acima da tolerância cancelam a seleção. A viagem rápida oficial valida o mundo de origem e o GUID. O teleporte de um ponto estático valida o mundo da seleção e usa os dados do catálogo.
+- Todos os 271 registros da camada histórica `soralite` têm identificador `NightStone`, agora exibido como Areia estelar. Soralita foi adicionada à lista de recursos carregados pelo identificador `SkyIslandOre`.
 
-### Implementado
+### Validação e escopo
 
-- `Source/PalTravelEditor.cs` compara nome e posição do recurso vivo com o snapshot do marcador antes de resolver o teleporte e repete a comparação imediatamente antes da chamada nativa. Diferenças acima de 300 unidades ou mudança de tipo invalidam a seleção e pedem atualização do minimapa.
-- `Source/MinimapSurface.cs` limpa a seleção se o mesmo identificador de ator reaparecer com posição distante, em vez de reapontar silenciosamente para o novo destino.
-- `Source/TrainerMenuPrivate.csproj` avança o aplicativo para 1.3.90; o bridge Native AOT continua na versão 1.3.67.
-- `README.md` identifica a nova versão.
-
-### Diagnóstico
-
-- O minimapa guardava o endereço do ator e o destino do snapshot. No teleporte, o código revalidava classe e mundo, mas usava a posição atual do endereço sem compará-la ao marcador selecionado. Se um nó descarregado fosse substituído no mesmo endereço por outro nó do mesmo tipo, a validação anterior podia aceitar uma posição distante. A validação do snapshot fecha esse caso provável; ainda requer confirmação em gameplay.
-
-### Validação
-
-- Revisão estática do fluxo de leitura, seleção e teleporte.
-- `git diff --check` concluído sem erros.
-- Build e validação em gameplay não executados para esta correção.
-
-### Próxima ação
-
-- Compilar e validar no mundo solo selecionando um minério conhecido, viajando para outra região e tentando usar um marcador que tenha ficado desatualizado. O Trainer deve impedir o teleporte distante e pedir atualização; após atualizar, o teleporte deve permanecer próximo do nó selecionado.
-
-### Arquivos principais
-
-- `Source/PalTravelEditor.cs`
-- `Source/MinimapSurface.cs`
-- `Source/WorldEspLocator.cs`
-- `Source/MainForm.cs`
+- Auditoria do JSON local: 10.943 registros de Palpagos dentro da caixa corrigida, contra 9.623 na caixa anterior. As âncoras Plateau of Beginnings e Azure Covenant Tower projetam em (0,685; 0,489) e (0,475; 0,778) da textura, respectivamente.
+- Publicação Windows x64 autocontida concluída. O NuGet emitiu NU1900 porque não conseguiu consultar a base online. ZIP local conferido com executável 1.3.91, ponte de EXP, textura e catálogo.
+- A Árvore do Mundo tem 154 registros identificados separadamente e não usa a textura nem a transformação de Palpagos.
+- A posição de cada objeto, a altitude de chegada e o tempo de abertura ainda precisam ser medidos no jogo. Pontos catalogados são referências e podem representar spawns ou entradas, não a posição atual de um ator.
+- Alterações locais, sem commit ou push.

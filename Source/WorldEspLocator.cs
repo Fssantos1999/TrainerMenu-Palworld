@@ -17,6 +17,8 @@ internal static class ResourceEspCatalog
         ("RockCoal", "Carvão"),
         ("RockCopper", "Minério de cobre"),
         ("RockQuartz", "Quartzo"),
+        ("SkyIslandOre", "Soralita"),
+        ("NightStone", "Areia estelar (Nightstar Sand)"),
         ("RockStone", "Pedra"),
         ("SmallStone", "Pedra"),
         ("Sulfur", "Enxofre"),
@@ -164,10 +166,10 @@ internal sealed class WorldEspLocator
             return [.. _markers.Where(marker => marker.VisibleOnOverlay)];
     }
 
-    public EspMarker[] MapSnapshot()
+    public IReadOnlyList<EspMarker> MapSnapshot()
     {
         lock (_sync)
-            return [.. _mapMarkers];
+            return _mapMarkers;
     }
 
     public void Reset()

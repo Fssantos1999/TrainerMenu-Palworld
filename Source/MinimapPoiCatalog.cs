@@ -7,9 +7,10 @@ internal sealed record MinimapPoi(string Id, string Name, string LayerId, Vector
 
 internal static class MinimapPoiCatalog
 {
-    private static readonly Lazy<MinimapPoi[]> Points = new(LoadCore);
+    private static readonly Lazy<Task<ILookup<string, MinimapPoi>>> Points = new(() =>
+        Task.Run(() => LoadCore().ToLookup(point => point.LayerId, StringComparer.OrdinalIgnoreCase)));
 
-    public static IReadOnlyList<MinimapPoi> All => Points.Value;
+    public static Task<ILookup<string, MinimapPoi>> LoadAsync() => Points.Value;
 
     public static string Status { get; private set; } = "";
 
@@ -48,6 +49,11 @@ internal static class MinimapPoiCatalog
                     continue;
                 }
                 var notes = TryGetString(item, "notes", out var noteText) ? noteText : null;
+                // The catalog's "soralite" layer contains NightStone spawners.
+                if (layerId == "soralite" && id.Contains("NightStone", StringComparison.OrdinalIgnoreCase))
+                    name = "Areia estelar (Nightstar Sand)";
+                else if (layerId == "ore" && id.Contains("RockCopper", StringComparison.OrdinalIgnoreCase))
+                    name = "Minério de cobre";
                 points.Add(new MinimapPoi(id, name, layerId, position, notes));
             }
 
@@ -73,6 +79,7 @@ internal static class MinimapPoiCatalog
     private static bool TryGetFloat(JsonElement item, string name, out float value)
     {
         value = 0;
-        return item.TryGetProperty(name, out var property) && property.TryGetSingle(out value) && float.IsFinite(value);
+        return item.TryGetProperty(name, out var property) && property.ValueKind == JsonValueKind.Number &&
+            property.TryGetSingle(out value) && float.IsFinite(value);
     }
 }

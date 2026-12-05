@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace TrainerMenuExternal;
 
-internal sealed record FastTravelDestination(string Id, string GuidText, ulong PointAddress, Vector3 Position)
+internal sealed record FastTravelDestination(string Id, string GuidText, ulong PointAddress, Vector3 Position, ulong World)
 {
     public override string ToString() => $"{Id}  •  {GuidText}";
 }
@@ -100,7 +100,7 @@ internal sealed class FastTravelEditor
                 var guidText = guid.ToString("D", CultureInfo.InvariantCulture);
                 var position = WorldEspLocator.TryReadActorPosition(memory, point, world, out var pointPosition)
                     ? pointPosition : Vector3.Zero;
-                found.TryAdd(guidText, new FastTravelDestination(name, guidText, point, position));
+                found.TryAdd(guidText, new FastTravelDestination(name, guidText, point, position, world));
             }
         }
 
@@ -124,7 +124,8 @@ internal sealed class FastTravelEditor
             return false;
         }
 
-        if (!Addressing.IsPlausible(controller) || !Addressing.IsPlausible(destination.PointAddress) ||
+        if (!memory.TryRead(worldStorage, out ulong world) || world != destination.World ||
+            !Addressing.IsPlausible(controller) || !Addressing.IsPlausible(destination.PointAddress) ||
             !TryReadGuid(memory, destination.PointAddress + PointLocationId, out var currentGuid) ||
             !Guid.TryParse(destination.GuidText, out var selectedGuid) || currentGuid != selectedGuid)
         {

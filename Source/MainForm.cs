@@ -53,7 +53,7 @@ internal sealed partial class MainForm : Form
         ("RECURSOS", "paldium", "Fragmento de Paldium", Color.FromArgb(105, 193, 255)),
         ("RECURSOS", "pure_quartz", "Quartzo puro", Color.FromArgb(172, 225, 255)),
         ("RECURSOS", "red_berries", "Fruta vermelha", Color.FromArgb(255, 116, 120)),
-        ("RECURSOS", "soralite", "Soralita", Color.FromArgb(190, 126, 255)),
+        ("RECURSOS", "soralite", "Areia estelar", Color.FromArgb(190, 126, 255)),
         ("RECURSOS", "sulfur", "Enxofre", Color.FromArgb(240, 222, 107))
     ];
     private bool _connectionFailed;
@@ -163,6 +163,12 @@ internal sealed partial class MainForm : Form
     private readonly Label _minimapStatus = new();
     private readonly Dictionary<string, CheckBox> _minimapLayerFilters = new(StringComparer.OrdinalIgnoreCase);
     private FastTravelDestination[] _minimapDestinations = [];
+    private ILookup<string, MinimapPoi>? _minimapCatalog;
+    private IReadOnlyList<EspMarker>? _lastMinimapMarkers;
+    private Vector3? _lastMinimapPlayer;
+    private ulong _lastMinimapWorld;
+    private bool _loadingMinimapCatalog;
+    private readonly List<MinimapTarget> _minimapStaticTargets = [];
     private bool _readingMinimap;
     private readonly ListBox _palTravelList = new() { IntegralHeight = false };
     private readonly PremiumButton _refreshPalTravel = new();
@@ -291,7 +297,7 @@ internal sealed partial class MainForm : Form
                 _minimapPage?.Visible == true && _minimapResourceFilterEnabled.Checked,
                 _minimapResourceFilter.SelectedItem as string ?? ResourceEspCatalog.All,
                 _minimapPage?.Visible == true && _minimapPalFilter.Checked);
-            RefreshMinimapFrame();
+            RefreshMinimapFrame(force: false);
             RefreshState();
         };
         _overlayTimer.Tick += (_, _) => _chestOverlay.UpdateFrame(_session);
@@ -430,6 +436,12 @@ internal sealed partial class MainForm : Form
         SetNavigationSelected(_inventoryNavigation, pageIndex == 6);
         SetNavigationSelected(_palActiveSkillsNavigation, pageIndex == 7);
         SetNavigationSelected(_minimapNavigation, pageIndex == 8);
+        if (pageIndex == 8)
+        {
+            _ = _minimapSurface.LoadMapAsync();
+            _ = LoadMinimapCatalogAsync();
+            RefreshMinimapFrame();
+        }
     }
 
     private Control BuildInventoryPage()
@@ -951,8 +963,6 @@ internal sealed partial class MainForm : Form
             var width = Math.Max(160, layerList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
             foreach (Control child in layerList.Controls) child.Width = width;
         };
-        var counts = MinimapPoiCatalog.All.GroupBy(point => point.LayerId, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
         foreach (var group in MinimapPoiLayers.GroupBy(layer => layer.Group))
         {
             var groupHeader = MakeLabel(group.Key, 8, FontStyle.Bold, Accent);
@@ -961,10 +971,9 @@ internal sealed partial class MainForm : Form
             layerList.Controls.Add(groupHeader);
             foreach (var layer in group)
             {
-                if (!counts.TryGetValue(layer.LayerId, out var count) || count == 0) continue;
                 var check = new CheckBox
                 {
-                    Text = $"{layer.Label}  ·  {count:N0}", Tag = layer.LayerId,
+                    Text = layer.Label, Tag = layer.LayerId, Enabled = false,
                     AutoSize = false, Height = 25, Checked = false,
                     ForeColor = layer.Color, BackColor = Card, Font = new Font("Segoe UI", 8.5F),
                     UseVisualStyleBackColor = false, Margin = new Padding(0, 0, 0, 1), Padding = new Padding(2, 0, 0, 0)
@@ -1059,7 +1068,7 @@ internal sealed partial class MainForm : Form
         _minimapStatus.ForeColor = TextMuted;
         _minimapStatus.Font = new Font("Segoe UI", 7.5F);
         _minimapStatus.AutoEllipsis = true;
-        _minimapStatus.Text = "Pontos locais carregados. Camadas informativas não permitem teleporte.";
+        _minimapStatus.Text = "Carregando pontos locais…";
         panel.Controls.Add(_minimapStatus, 0, 7);
         return layout;
 
@@ -2369,35 +2378,64 @@ internal sealed partial class MainForm : Form
         }
     }
 
-    private void RefreshMinimapFrame()
+    private async Task LoadMinimapCatalogAsync()
     {
-        if (_minimapPage is null) return;
+        if (_minimapCatalog is not null || _loadingMinimapCatalog) return;
+        _loadingMinimapCatalog = true;
+        try
+        {
+            var catalog = await MinimapPoiCatalog.LoadAsync();
+            if (IsDisposed) return;
+            _minimapCatalog = catalog;
+            foreach (var layer in MinimapPoiLayers)
+            {
+                var check = _minimapLayerFilters[layer.LayerId];
+                var count = catalog[layer.LayerId].Count();
+                check.Text = $"{layer.Label}  ·  {count:N0}";
+                check.Enabled = count > 0;
+            }
+            RefreshMinimapFrame();
+        }
+        finally
+        {
+            _loadingMinimapCatalog = false;
+        }
+    }
+
+    private void RefreshMinimapFrame(bool force = true)
+    {
+        if (_minimapPage?.Visible != true) return;
         Vector3? playerPosition = null;
         if (_session.IsAttached && _session.TryGetMinimapPlayerPosition(out var currentPosition))
             playerPosition = currentPosition;
-        var targets = new List<MinimapTarget>();
-        var liveMarkers = _session.IsAttached ? _session.GetMinimapMarkers() : [];
-        if (_minimapTravelFilter.Checked)
+        var world = _session.GetMinimapWorld();
+        IReadOnlyList<EspMarker> liveMarkers = world != 0 && (_minimapResourceFilterEnabled.Checked || _minimapPalFilter.Checked)
+            ? _session.GetMinimapMarkers() : Array.Empty<EspMarker>();
+        var worldChanged = world != _lastMinimapWorld;
+        if (!force && !worldChanged && ReferenceEquals(liveMarkers, _lastMinimapMarkers))
         {
-            targets.AddRange(_minimapDestinations
-                .Where(destination => destination.Position.LengthSquared() > 1 && float.IsFinite(destination.Position.LengthSquared()))
-                .Select(destination => new MinimapTarget("travel:" + destination.GuidText, destination.Id,
-                    destination.Position, Color.FromArgb(105, 186, 255), MinimapTargetKind.FastTravel,
-                    Destination: destination)));
+            if (playerPosition != _lastMinimapPlayer)
+            {
+                _lastMinimapPlayer = playerPosition;
+                _minimapSurface.SetPlayerPosition(playerPosition);
+            }
+            UpdateMinimapSelection();
+            return;
         }
-        foreach (var poi in MinimapPoiCatalog.All)
-        {
-            if (!_minimapLayerFilters.TryGetValue(poi.LayerId, out var filter) || !filter.Checked) continue;
-            if (poi.LayerId == "fast_travel" && _minimapTravelFilter.Checked && targets.Any(target =>
-                    target.Kind == MinimapTargetKind.FastTravel && Vector3.DistanceSquared(target.Position, poi.Position) < 22500))
-                continue;
-            var definition = MinimapPoiLayers.First(layer => layer.LayerId == poi.LayerId);
-            targets.Add(new MinimapTarget($"poi:{poi.Id}", poi.Name, poi.Position, definition.Color,
-                MinimapTargetKind.CatalogPoi, LayerId: poi.LayerId, Details: poi.Notes));
-        }
+        _lastMinimapWorld = world;
+        _lastMinimapPlayer = playerPosition;
+        _lastMinimapMarkers = liveMarkers;
+        if (worldChanged) _minimapSurface.ClearSelection();
+        if (force || worldChanged) UpdateMinimapStaticTargets(world);
+
+        var targets = new List<MinimapTarget>(_minimapStaticTargets.Count + liveMarkers.Count);
+        targets.AddRange(_minimapStaticTargets);
+        var resourceFilter = _minimapResourceFilter.SelectedItem as string ?? ResourceEspCatalog.All;
         foreach (var marker in liveMarkers)
         {
-            if (marker.Kind == EspMarkerKind.Resource && _minimapResourceFilterEnabled.Checked)
+            if (marker.World != world) continue;
+            if (marker.Kind == EspMarkerKind.Resource && _minimapResourceFilterEnabled.Checked &&
+                (resourceFilter == ResourceEspCatalog.All || string.Equals(marker.Label, resourceFilter, StringComparison.OrdinalIgnoreCase)))
                 targets.Add(new MinimapTarget($"resource:{marker.Actor:X}", marker.Label, marker.Position,
                     marker.Color, MinimapTargetKind.Resource, marker.Actor, marker.World));
             else if (marker.Kind == EspMarkerKind.Pal && _minimapPalFilter.Checked)
@@ -2406,15 +2444,41 @@ internal sealed partial class MainForm : Form
         }
         var search = _minimapSearch.Text.Trim();
         if (search.Length > 0)
-            targets = targets.Where(target => target.Label.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
+            targets.RemoveAll(target => !target.Label.Contains(search, StringComparison.OrdinalIgnoreCase));
         _minimapSurface.SetFrame(playerPosition, targets);
-        var travelCount = targets.Count(target => target.Kind == MinimapTargetKind.FastTravel);
-        var resourceCount = targets.Count(target => target.Kind == MinimapTargetKind.Resource);
-        var palCount = targets.Count(target => target.Kind == MinimapTargetKind.Pal);
-        var catalogCount = targets.Count(target => target.Kind == MinimapTargetKind.CatalogPoi);
-        _minimapStatus.Text = $"{targets.Count:N0} visíveis: {travelCount} viagens · {catalogCount:N0} pontos · {resourceCount} recursos · {palCount} Pals\n{MinimapPoiCatalog.Status} · pontos do catálogo teleportam em mundo solo.";
-        _minimapStatus.ForeColor = TextMuted;
-        UpdateMinimapSelection();
+        if (force && !_readingMinimap)
+        {
+            var source = _minimapCatalog is null ? "Carregando catálogo…" : MinimapPoiCatalog.Status;
+            _minimapStatus.Text = $"{source}\nPontos do catálogo são referências. Nós carregados são validados no jogo.";
+            _minimapStatus.ForeColor = TextMuted;
+        }
+    }
+
+    private void UpdateMinimapStaticTargets(ulong world)
+    {
+        var targets = _minimapStaticTargets;
+        targets.Clear();
+        if (_minimapTravelFilter.Checked)
+        {
+            targets.AddRange(_minimapDestinations
+                .Where(destination => world != 0 && destination.World == world && MinimapSurface.IsValidPosition(destination.Position))
+                .Select(destination => new MinimapTarget("travel:" + destination.GuidText, destination.Id,
+                    destination.Position, Color.FromArgb(105, 186, 255), MinimapTargetKind.FastTravel,
+                    Destination: destination)));
+        }
+        if (_minimapCatalog is null) return;
+        foreach (var layer in MinimapPoiLayers)
+        {
+            if (!_minimapLayerFilters[layer.LayerId].Checked) continue;
+            foreach (var poi in _minimapCatalog[layer.LayerId])
+            {
+                if (layer.LayerId == "fast_travel" && targets.Any(target =>
+                        target.Kind == MinimapTargetKind.FastTravel && Vector3.DistanceSquared(target.Position, poi.Position) < 22500))
+                    continue;
+                targets.Add(new MinimapTarget($"poi:{poi.Id}", poi.Name, poi.Position, layer.Color,
+                    MinimapTargetKind.CatalogPoi, LayerId: poi.LayerId, Details: poi.Notes));
+            }
+        }
     }
 
     private void UpdateMinimapSelection()
@@ -2423,14 +2487,17 @@ internal sealed partial class MainForm : Form
         _minimapRefresh.Enabled = _session.IsAttached && _session.HasPlayer && !_readingMinimap;
         _minimapSelection.Text = target is null
             ? "Clique em um marcador no mapa."
-            : $"{target.Label}  ·  X {target.Position.X:0}  Y {target.Position.Y:0}  Z {target.Position.Z:0}";
+            : target.Kind == MinimapTargetKind.CatalogPoi
+                ? $"{target.Label}  ·  Referência do catálogo"
+                : target.Label;
         _minimapAction.Enabled = (target?.Kind is MinimapTargetKind.FastTravel or MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi) &&
-            _session.IsAttached && _session.HasPlayer && !_readingMinimap;
+            _session.IsAttached && _session.HasPlayer && !_readingMinimap &&
+            _lastMinimapPlayer is { } player && MinimapSurface.IsValidPosition(player);
         _minimapAction.Text = target?.Kind switch
         {
             MinimapTargetKind.FastTravel => "Viajar pelo jogo",
             MinimapTargetKind.Resource => "Teleportar ao recurso",
-            MinimapTargetKind.CatalogPoi => "Teleportar para o local",
+            MinimapTargetKind.CatalogPoi => "Teleportar ao ponto do catálogo",
             _ => "Selecione um destino"
         };
     }
@@ -2486,33 +2553,29 @@ internal sealed partial class MainForm : Form
     private async Task ExecuteMinimapAction()
     {
         var target = _minimapSurface.SelectedTarget;
-        if (target is null) return;
-        if (target.Kind == MinimapTargetKind.FastTravel && target.Destination is not null)
-        {
-            var success = _session.RequestFastTravel(target.Destination);
-            _minimapStatus.Text = _session.FastTravelStatus;
-            _minimapStatus.ForeColor = success ? Success : Warning;
-            return;
-        }
-        if (target.Kind is not (MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi)) return;
+        if (target is null || !_minimapAction.Enabled || _readingMinimap) return;
 
         _readingMinimap = true;
         _minimapRefresh.Enabled = false;
         _minimapAction.Enabled = false;
         _connectButton.Enabled = false;
         _timer.Stop();
-        _minimapStatus.Text = target.Kind == MinimapTargetKind.CatalogPoi
-            ? $"Validando o mundo e teleportando para {target.Label}..."
-            : "Validando o nó e solicitando o teleporte ao jogo...";
+        _minimapStatus.Text = $"Validando o destino {target.Label}...";
         _minimapStatus.ForeColor = TextMuted;
+        var selectedWorld = _lastMinimapWorld;
         var marker = new EspMarker(target.Position, target.Label, target.Color,
             EspMarkerKind.Resource, target.Actor, target.World, VisibleOnOverlay: false, VisibleOnMap: true);
         try
         {
-            var success = target.Kind == MinimapTargetKind.Resource
-                ? await Task.Run(() => _session.TeleportToResource(marker))
-                : await Task.Run(() => _session.TeleportToMapPoint(target.Position, target.Label));
-            _minimapStatus.Text = _session.PalTravelStatus;
+            var success = await Task.Run(() => target.Kind switch
+            {
+                MinimapTargetKind.FastTravel when target.Destination is { } destination => _session.RequestFastTravel(destination),
+                MinimapTargetKind.Resource => _session.TeleportToResource(marker),
+                MinimapTargetKind.CatalogPoi => _session.TeleportToMapPoint(target.Position, target.Label, selectedWorld),
+                _ => false
+            });
+            _minimapStatus.Text = target.Kind == MinimapTargetKind.FastTravel
+                ? _session.FastTravelStatus : _session.PalTravelStatus;
             _minimapStatus.ForeColor = success ? Success : Warning;
         }
         catch (Exception ex)

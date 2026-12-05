@@ -290,7 +290,11 @@ internal sealed class TrainerSession : IDisposable
         return _memory is not null && _worldChests.TryReadCamera(_memory, out camera);
     }
 
-    public EspMarker[] GetMinimapMarkers() => _worldEspLocator.MapSnapshot();
+    public IReadOnlyList<EspMarker> GetMinimapMarkers() => _worldEspLocator.MapSnapshot();
+
+    public ulong GetMinimapWorld() =>
+        _memory is { } memory && memory.TryRead(_gWorldStorage, out ulong world) && Addressing.IsPlausible(world)
+            ? world : 0;
 
     public bool TryGetMinimapPlayerPosition(out Vector3 position)
     {
@@ -307,10 +311,10 @@ internal sealed class TrainerSession : IDisposable
         return false;
     }
 
-    public bool TeleportToMapPoint(Vector3 position, string name)
+    public bool TeleportToMapPoint(Vector3 position, string name, ulong expectedWorld)
     {
         if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _))
-            return _palTravelEditor.TeleportToMapPoint(memory, _gWorldStorage, player, position, name);
+            return _palTravelEditor.TeleportToMapPoint(memory, _gWorldStorage, player, position, name, expectedWorld);
         _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
         return false;
     }

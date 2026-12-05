@@ -2,7 +2,7 @@
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
-**Versão do aplicativo:** 1.3.90.
+**Versão do aplicativo:** 1.3.91.
 
 > **Escopo:** o perfil incluído é para Palworld **Steam 1.0.5 (Build 25246127)** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
 
@@ -44,7 +44,7 @@ O projeto é um trabalho de fãs, não oficial e sem afiliação ou endosso da P
 - Viagem pelos pontos oficiais ativos no jogo.
 - Teleporte para pontos do catálogo local e para nós de recursos carregados que passam pela validação do jogo.
 
-As camadas do mapa são informativas. A ação de teleporte é habilitada somente para os tipos de destino suportados: viagem rápida oficial, pontos catalogados e nós de recursos carregados. O catálogo estático não representa a posição atual de objetos dinâmicos.
+O minimapa cobre Palpagos. Destinos oficiais usam a viagem rápida do jogo. Nós carregados são conferidos antes do teleporte. Os pontos do catálogo usam coordenadas de referência, que não confirmam a presença de um objeto dinâmico nem a segurança do terreno.
 
 ## Requisitos
 
@@ -115,7 +115,7 @@ Desconecte o Trainer ou feche-o antes de encerrar ou trocar de mundo. Ao perder 
 
 ## Dados, créditos e licenças
 
-- `Assets/MapData/pois.json` deriva de [Nifrendil/pal-atlas](https://github.com/Nifrendil/pal-atlas), sob a licença MIT incluída em `Source/Assets/MapData/PAL-ATLAS-LICENSE.txt`. O arquivo `Source/Assets/MapData/NOTICE.txt` registra os créditos e a origem dos limites do mapa.
+- `Assets/MapData/pois.json` deriva de [Nifrendil/pal-atlas](https://github.com/Nifrendil/pal-atlas), sob a licença MIT incluída em `Source/Assets/MapData/PAL-ATLAS-LICENSE.txt`. A calibração de `T_WorldMap.png` usa os limites e a orientação de eixos documentados pelo [PalMap](https://github.com/voidpossum/PalMap/blob/main/docs/TECHNICAL.md#coordinates).
 - Os nomes de espécies e o catálogo de itens derivados de PalSphere têm condições próprias documentadas em `Source/PalSpeciesNames-LICENSE.md` e `Source/PalItemCatalog-LICENSE.md`.
 - `Source/PalWazaCatalog-LICENSE.md` descreve a origem do catálogo de ataques.
 - `Source/Assets/T_WorldMap.png` é uma textura de Palworld. A inclusão no repositório não transfere direitos sobre o jogo ou seus assets; Palworld e seus assets pertencem aos respectivos titulares.
