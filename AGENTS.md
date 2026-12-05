@@ -12,12 +12,12 @@ Shared instructions for coding agents and tools, including GPT/Codex, Gemini, An
 
 ## Project-specific guidance
 
-- This source package is a C# Windows Forms app targeting `net10.0-windows`, x64. The main app project is `Source/TrainerMenuPrivate.csproj`; the native EXP bridge project is `Native/TrainerExpBridge.csproj`.
-- Preserve the existing separation: UI in `Source/MainForm.cs`, session coordination in `Source/TrainerSession.cs`, process memory operations in `Source/MemoryReader.cs`, and game profile/scanning in `Source/GameProfile.cs`.
+- This source package is a C# Windows Forms app targeting `net10.0-windows`, x64. The main app project is `src/TrainerMenu/TrainerMenuPrivate.csproj`; the native EXP bridge project is `src/TrainerExpBridge/TrainerExpBridge.csproj`.
+- Preserve the existing separation: UI in `src/TrainerMenu/UI`, session coordination in `src/TrainerMenu/Core/Session`, process memory operations in `src/TrainerMenu/Core/Memory`, and game profile/scanning in `src/TrainerMenu/Core/Game`.
 - Keep game-specific operations within the documented single-player scope. Do not infer support for multiplayer, other game builds, or other platforms.
 - Changes to process memory access, signatures, offsets, native bridge calls, or restoration behavior need direct review of the relevant implementation and supported-build assumptions. Keep validation and failure handling intact; do not make unchecked memory writes.
 - Preserve the existing UI style and behavior. For list or selection changes, check both the control construction and its refresh/selection handlers in `MainForm.cs`.
-- Do not edit generated outputs under `Source/bin`, `Source/obj`, or `Native/bin` as source of truth. Make source changes in the corresponding `.cs` or project files.
+- Do not edit generated outputs under `src/TrainerMenu/bin`, `src/TrainerMenu/obj`, or `src/TrainerExpBridge/bin` as source of truth. Make source changes in the corresponding `.cs` or project files.
 
 ## Execution loop
 

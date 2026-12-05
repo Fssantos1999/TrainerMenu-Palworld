@@ -67,28 +67,28 @@ Abra o PowerShell na raiz do repositório.
 ### Aplicativo
 
 ```powershell
-dotnet restore .\Source\TrainerMenuPrivate.csproj
-dotnet build .\Source\TrainerMenuPrivate.csproj -c Release
+dotnet restore .\src\TrainerMenu\TrainerMenuPrivate.csproj
+dotnet build .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release
 ```
 
 Para gerar uma publicação Windows x64 autocontida:
 
 ```powershell
-dotnet publish .\Source\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
+dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
 ```
 
-O resultado fica na pasta de publicação sob `Source\bin\Release`. Execute `TrainerMenuPrivate.exe` a partir dessa pasta e mantenha junto dele os arquivos publicados, em especial `Assets\T_WorldMap.png` e `Assets\MapData\pois.json`, usados pelo mapa local.
+O resultado fica em `src\TrainerMenu\bin\Release\net10.0-windows\win-x64\publish`. Execute `TrainerMenuPrivate.exe` a partir dessa pasta e mantenha junto dele os arquivos publicados, em especial `Assets\T_WorldMap.png` e `Assets\MapData\pois.json`, usados pelo mapa local.
 
 ### Bridge nativo de EXP
 
 O bridge é necessário para a função de multiplicador de EXP. Compile-o antes de publicar o aplicativo para que o projeto principal possa incluí-lo:
 
 ```powershell
-dotnet publish .\Native\TrainerExpBridge.csproj -c Release
-dotnet publish .\Source\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
+dotnet publish .\src\TrainerExpBridge\TrainerExpBridge.csproj -c Release
+dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
 ```
 
-O projeto Native AOT grava `TrainerExpBridge_1_3_67.dll` em `Native\bin\x64\Release`; o projeto principal copia esse arquivo para a saída de publicação quando ele está disponível. Sem o bridge, o aplicativo ainda pode ser compilado, mas o multiplicador de EXP não será inicializado.
+O projeto Native AOT grava `TrainerExpBridge_1_3_67.dll` em `src\TrainerExpBridge\bin\x64\Release`; o projeto principal copia esse arquivo para a saída de publicação quando ele está disponível. Sem o bridge, o aplicativo ainda pode ser compilado, mas o multiplicador de EXP não será inicializado.
 
 ## Usar
 
@@ -104,21 +104,21 @@ Desconecte o Trainer ou feche-o antes de encerrar ou trocar de mundo. Ao perder 
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `Source/MainForm.cs` e `Source/MainForm.*.cs` | Interface e eventos das telas |
-| `Source/TrainerSession.cs` | Ciclo de conexão e coordenação das funções |
-| `Source/MemoryReader.cs` | Acesso ao processo, leitura/escrita e chamadas internas necessárias |
-| `Source/GameProfile.cs` e `Source/GameObjectRegistry.cs` | Perfil de versão, resolução de objetos e validações |
-| `Source/WorldEspLocator.cs`, `Source/WorldChests.cs`, `Source/ChestOverlay.cs` | Localização e exibição de recursos, Pals e baús |
-| `Source/MinimapSurface.cs`, `Source/MinimapPoiCatalog.cs`, `Source/FastTravelEditor.cs`, `Source/PalTravelEditor.cs` | Mapa, destinos oficiais e teleporte validado |
-| `Source/Assets/T_WorldMap.png`, `Source/Assets/MapData/pois.json` | Textura do mapa e catálogo local de pontos |
-| `Native/TrainerExpBridge.cs` | Bridge Native AOT para os ganhos de EXP |
+| `src/TrainerMenu/UI` | Janela principal, telas, controles e inicialização |
+| `src/TrainerMenu/Core` | Sessão, memória do processo, perfil do jogo e bridges |
+| `src/TrainerMenu/Features` | Recursos agrupados por construção, fabricação, inventário, mapa, Pals, personagem e mundo |
+| `src/TrainerMenu/Data/Catalogs` | Catálogos TSV, carregadores e licenças dos dados |
+| `src/TrainerMenu/Assets` | Textura do mapa, pontos locais e avisos de licença |
+| `src/TrainerMenu/TrainerMenuPrivate.csproj` | Projeto Windows Forms principal |
+| `src/TrainerExpBridge` | Projeto e código do bridge Native AOT de EXP |
+| `artifacts/releases` | Pacotes locais de versões anteriores, separados do código-fonte |
 
 ## Dados, créditos e licenças
 
-- `Assets/MapData/pois.json` deriva de [Nifrendil/pal-atlas](https://github.com/Nifrendil/pal-atlas), sob a licença MIT incluída em `Source/Assets/MapData/PAL-ATLAS-LICENSE.txt`. A calibração de `T_WorldMap.png` usa os limites e a orientação de eixos documentados pelo [PalMap](https://github.com/voidpossum/PalMap/blob/main/docs/TECHNICAL.md#coordinates).
-- Os nomes de espécies e o catálogo de itens derivados de PalSphere têm condições próprias documentadas em `Source/PalSpeciesNames-LICENSE.md` e `Source/PalItemCatalog-LICENSE.md`.
-- `Source/PalWazaCatalog-LICENSE.md` descreve a origem do catálogo de ataques.
-- `Source/Assets/T_WorldMap.png` é uma textura de Palworld. A inclusão no repositório não transfere direitos sobre o jogo ou seus assets; Palworld e seus assets pertencem aos respectivos titulares.
+- `Assets/MapData/pois.json` deriva de [Nifrendil/pal-atlas](https://github.com/Nifrendil/pal-atlas), sob a licença MIT incluída em `src/TrainerMenu/Assets/MapData/PAL-ATLAS-LICENSE.txt`. A calibração de `T_WorldMap.png` usa os limites e a orientação de eixos documentados pelo [PalMap](https://github.com/voidpossum/PalMap/blob/main/docs/TECHNICAL.md#coordinates).
+- Os nomes de espécies e o catálogo de itens derivados de PalSphere têm condições próprias documentadas em `src/TrainerMenu/Data/Catalogs/PalSpeciesNames-LICENSE.md` e `src/TrainerMenu/Data/Catalogs/PalItemCatalog-LICENSE.md`.
+- `src/TrainerMenu/Data/Catalogs/PalWazaCatalog-LICENSE.md` descreve a origem do catálogo de ataques.
+- `src/TrainerMenu/Assets/T_WorldMap.png` é uma textura de Palworld. A inclusão no repositório não transfere direitos sobre o jogo ou seus assets; Palworld e seus assets pertencem aos respectivos titulares.
 - Os avisos de cada catálogo e asset acompanham o respectivo arquivo. Eles não concedem licença sobre Palworld nem substituem as condições originais dos dados.
 
 ## Limitações e suporte

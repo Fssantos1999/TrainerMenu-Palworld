@@ -18,6 +18,7 @@
 .analysis_tmp/
 
 # Generated release packages
+artifacts/releases/
 *-x64/
 *-x64.zip
 *-Fontes.zip
