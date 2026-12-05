@@ -52,7 +52,13 @@ internal sealed class MinimapSurface : Control
         _playerPosition = playerPosition is { } player && IsValid(player) ? player : null;
         _targets = targets.Where(target => IsValid(target.Position)).ToArray();
         if (_selected is not null)
-            _selected = _targets.FirstOrDefault(target => target.Key == _selected.Key);
+        {
+            var previous = _selected;
+            var refreshed = _targets.FirstOrDefault(target => target.Key == previous.Key);
+            var resourceMoved = refreshed is { Kind: MinimapTargetKind.Resource } &&
+                Vector3.DistanceSquared(previous.Position, refreshed.Position) > 300f * 300f;
+            _selected = resourceMoved ? null : refreshed;
+        }
         Invalidate();
         SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
     }

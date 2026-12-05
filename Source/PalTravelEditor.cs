@@ -19,6 +19,7 @@ internal sealed class PalTravelEditor
     private const ulong SaveLevel = 0x20;
     private const ulong SaveHealth = 0x78;
     private const ulong SaveOwner = 0xC0;
+    private const float ResourcePositionTolerance = 300f;
     private readonly FastTravelEditor _classResolver = new();
     private ulong _teleport;
     private uint _monsterClass;
@@ -149,6 +150,12 @@ internal sealed class PalTravelEditor
             return false;
         }
 
+        if (!MatchesSelectedResource(target, resourceName, resourcePosition))
+        {
+            Status = "O marcador do minério ficou desatualizado ou foi substituído. Atualize os destinos e selecione o ponto novamente.";
+            return false;
+        }
+
         if (!TryResolveTeleportFunction(memory, ids, out var teleport))
         {
             Status = "Não foi possível localizar a função nativa de teleporte do jogo.";
@@ -162,6 +169,12 @@ internal sealed class PalTravelEditor
             !WorldEspLocator.TryReadActorPosition(memory, target.Actor, currentWorld, out resourcePosition))
         {
             Status = "O nó de minério mudou durante a validação. Atualize o minimapa antes de teleportar.";
+            return false;
+        }
+
+        if (!MatchesSelectedResource(target, resourceName, resourcePosition))
+        {
+            Status = "O marcador do minério mudou durante a validação. Atualize os destinos e selecione o ponto novamente.";
             return false;
         }
 
@@ -189,6 +202,10 @@ internal sealed class PalTravelEditor
         Status = $"Teleporte concluído para perto de {resourceName}.";
         return true;
     }
+
+    private static bool MatchesSelectedResource(EspMarker target, string resourceName, Vector3 currentPosition) =>
+        string.Equals(target.Label, resourceName, StringComparison.OrdinalIgnoreCase) &&
+        Vector3.DistanceSquared(target.Position, currentPosition) <= ResourcePositionTolerance * ResourcePositionTolerance;
 
     public bool TeleportToMapPoint(MemoryReader memory, ulong worldStorage, ulong player,
         Vector3 targetPosition, string targetName)

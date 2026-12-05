@@ -2,6 +2,8 @@
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
+**Versão do aplicativo:** 1.3.90.
+
 > **Escopo:** o perfil incluído é para Palworld **Steam 1.0.5 (Build 25246127)** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
 
 O projeto é um trabalho de fãs, não oficial e sem afiliação ou endosso da Pocketpair.

@@ -1,34 +1,35 @@
 # TrainerMenu — contexto ativo
 
-## 1.3.89 — teleporte para pontos catalogados
+## 1.3.90 — validar posição do minério selecionado
 
 ### Objetivo
 
-- Ao selecionar um ponto estático do mapa, habilitar a ação “Teleportar para o local”, como o usuário pediu.
+- Evitar que um marcador antigo do minimapa teletransporte para outro nó após o ator original descarregar do mundo.
 
 ### Implementado
 
-- `Source/PalTravelEditor.cs` adiciona `TeleportToMapPoint`, que usa a função `Actor.K2_TeleportTo` localizada no registry do jogo e chama a rotina existente de `ProcessEvent`.
-- Antes de teletransportar, exige o executável suportado em mundo solo, posição dentro dos limites do mapa, personagem/root component válido e rotação válida. Confere novamente se o mundo não mudou durante a resolução da função. O jogo também precisa confirmar o resultado da chamada.
-- O destino recebe offset vertical de 180 unidades para reduzir a chance de surgir dentro do terreno.
-- `Source/TrainerSession.cs` conecta a chamada da tela ao editor de teleporte. `Source/MainForm.cs` habilita o botão para pontos catalogados e mantém as rotas já existentes para fast travel e recursos carregados.
-- Pontos do catálogo continuam sem Actor associado; o método teleporta para a posição armazenada e não escreve diretamente na memória de coordenadas do personagem.
+- `Source/PalTravelEditor.cs` compara nome e posição do recurso vivo com o snapshot do marcador antes de resolver o teleporte e repete a comparação imediatamente antes da chamada nativa. Diferenças acima de 300 unidades ou mudança de tipo invalidam a seleção e pedem atualização do minimapa.
+- `Source/MinimapSurface.cs` limpa a seleção se o mesmo identificador de ator reaparecer com posição distante, em vez de reapontar silenciosamente para o novo destino.
+- `Source/TrainerMenuPrivate.csproj` avança o aplicativo para 1.3.90; o bridge Native AOT continua na versão 1.3.67.
+- `README.md` identifica a nova versão.
+
+### Diagnóstico
+
+- O minimapa guardava o endereço do ator e o destino do snapshot. No teleporte, o código revalidava classe e mundo, mas usava a posição atual do endereço sem compará-la ao marcador selecionado. Se um nó descarregado fosse substituído no mesmo endereço por outro nó do mesmo tipo, a validação anterior podia aceitar uma posição distante. A validação do snapshot fecha esse caso provável; ainda requer confirmação em gameplay.
 
 ### Validação
 
-- `dotnet build Source/TrainerMenuPrivate.csproj -c Release` concluiu com zero avisos e zero erros.
-- O usuário confirmou que tudo foi validado em gameplay, incluindo o teleporte para pontos do mapa.
+- Revisão estática do fluxo de leitura, seleção e teleporte.
+- `git diff --check` concluído sem erros.
+- Build e validação em gameplay não executados para esta correção.
 
-### Limitações
+### Próxima ação
 
-- Requer conexão do Trainer ao personagem e mundo solo suportado.
-- Fast travel ativo continua usando a solicitação oficial do jogo. Recursos carregados continuam usando validação do Actor. Pontos estáticos usam a função nativa de teleporte para coordenadas.
-- Coordenadas fora dos limites da textura não aparecem no catálogo.
+- Compilar e validar no mundo solo selecionando um minério conhecido, viajando para outra região e tentando usar um marcador que tenha ficado desatualizado. O Trainer deve impedir o teleporte distante e pedir atualização; após atualizar, o teleporte deve permanecer próximo do nó selecionado.
 
 ### Arquivos principais
 
 - `Source/PalTravelEditor.cs`
-- `Source/TrainerSession.cs`
-- `Source/MainForm.cs`
-- `Source/MinimapPoiCatalog.cs`
 - `Source/MinimapSurface.cs`
+- `Source/WorldEspLocator.cs`
+- `Source/MainForm.cs`
