@@ -292,6 +292,17 @@ internal sealed class MemoryReader : IDisposable
         NativeMethods.WriteProcessMemory(_handle, Addressing.ToIntPtr(address), buffer, (nuint)buffer.Length, out var written) &&
         written == (nuint)buffer.Length;
 
+    public bool TryWriteGameInstructionByte(ulong address, byte expected, byte value)
+    {
+        if (address < ModuleBase || address - ModuleBase >= (ulong)ModuleSize ||
+            !TryRead(address, out byte current) || current != expected)
+            return false;
+
+        var wrote = TryWrite(address, value);
+        var flushed = NativeMethods.FlushInstructionCache(_handle, Addressing.ToIntPtr(address), 1);
+        return wrote && flushed && TryRead(address, out byte actual) && actual == value;
+    }
+
     public bool TryWrite<T>(ulong address, T value) where T : unmanaged
     {
         if (!IsOpen || !Addressing.IsPlausible(address))

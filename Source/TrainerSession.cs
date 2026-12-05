@@ -18,6 +18,7 @@ internal sealed class TrainerSession : IDisposable
     private bool _fullStomachWasChanged;
     private readonly BuildMaterials _buildMaterials = new();
     private readonly BuildMaterials _instantBuild = new(instant: true);
+    private readonly BuildOverlap _buildOverlap = new();
     private readonly CaptureChance _captureChance = new();
     private readonly FreeCrafting _freeCrafting = new();
     private readonly InstantCrafting _instantCrafting = new();
@@ -89,6 +90,7 @@ internal sealed class TrainerSession : IDisposable
     public string Status { get; private set; } = "Desconectado";
     public string? BuildMaterialsStatus => _buildMaterials.Status;
     public string? InstantBuildStatus => _instantBuild.Status;
+    public string? BuildOverlapStatus => _buildOverlap.Status;
     public string? CaptureStatus => _captureChance.Status;
     public string? CraftingStatus => _freeCrafting.Status;
     public string? InstantCraftingStatus => _instantCrafting.Status;
@@ -138,7 +140,7 @@ internal sealed class TrainerSession : IDisposable
         float jumpHeightMultiplier = 1.0f, bool noWeightLimit = false,
         bool locateResources = false, bool palEsp = false, bool luckyPalEsp = false, bool alphaPalEsp = false,
         string? resourceEspFilter = null, bool mapResources = false, string? mapResourceFilter = null,
-        bool mapPals = false, bool mapLuckyPals = false, bool mapAlphaPals = false)
+        bool mapPals = false, bool mapLuckyPals = false, bool mapAlphaPals = false, bool ignoreBuildOverlap = false)
     {
         if (_memory is null)
         {
@@ -234,6 +236,7 @@ internal sealed class TrainerSession : IDisposable
         _jumpHeight.Update(_memory, movement, soloMovement ? jumpImpulse : 1.0f);
         _buildMaterials.Update(_memory, _gWorldStorage, noBuildMaterials, buildMapAddress, buildTableAddress);
         _instantBuild.Update(_memory, _gWorldStorage, instantBuild, buildMapAddress, buildTableAddress);
+        _buildOverlap.Update(_memory, _gWorldStorage, ignoreBuildOverlap);
         _captureChance.Update(_memory, _gWorldStorage, guaranteedCapture);
         _freeCrafting.Update(_memory, _gWorldStorage, freeCrafting);
         _instantCrafting.Update(_memory, _gWorldStorage, instantCrafting);
@@ -258,6 +261,7 @@ internal sealed class TrainerSession : IDisposable
         {
             _buildMaterials.Reset(_memory);
             _instantBuild.Reset(_memory);
+            _buildOverlap.Reset(_memory);
             _captureChance.Reset(_memory);
             _freeCrafting.Reset(_memory);
             _instantCrafting.Reset(_memory);
@@ -277,7 +281,7 @@ internal sealed class TrainerSession : IDisposable
         _gWorldStorage = 0;
         _memory?.Dispose();
         _memory = null;
-        Status = "Desconectado";
+        Status = _buildOverlap.Status ?? "Desconectado";
     }
 
     public void Dispose() => Detach();
@@ -591,6 +595,7 @@ internal sealed class TrainerSession : IDisposable
         {
             _buildMaterials.Update(_memory, _gWorldStorage, false, 0, 0);
             _instantBuild.Update(_memory, _gWorldStorage, false, 0, 0);
+            _buildOverlap.Reset(_memory);
             _captureChance.Update(_memory, _gWorldStorage, false);
             _freeCrafting.Update(_memory, _gWorldStorage, false);
             _instantCrafting.Update(_memory, _gWorldStorage, false);

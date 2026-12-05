@@ -72,6 +72,7 @@ internal sealed partial class MainForm : Form
     private readonly FeatureSwitch _buildMaterialsSwitch = new("Construção livre", "Zera os custos de construção", "05");
     private readonly FeatureSwitch _captureSwitch = new("Captura 100%", "Qualquer esfera em alvo válido", "06");
     private readonly FeatureSwitch _instantBuildSwitch = new("Construção instantânea", "Conclui ao posicionar", "07");
+    private readonly FeatureSwitch _ignoreBuildOverlapSwitch = new("Ignorar sobreposição", "Ignora o bloqueio por sobreposição ao posicionar peças", "23");
     private readonly FeatureSwitch _freeCraftSwitch = new("Fabricação livre", "Receitas sem ingredientes", "08");
     private readonly FeatureSwitch _instantCraftSwitch = new("Fabricação instantânea", "Receita instantânea", "09");
     private readonly FeatureSwitch _revealMapSwitch = new("Revelar mapa", "Oculta a névoa do mapa (M)", "10");
@@ -296,7 +297,8 @@ internal sealed partial class MainForm : Form
                 _resourceEspFilter.SelectedItem as string ?? ResourceEspCatalog.All,
                 _minimapPage?.Visible == true && _minimapResourceFilterEnabled.Checked,
                 _minimapResourceFilter.SelectedItem as string ?? ResourceEspCatalog.All,
-                _minimapPage?.Visible == true && _minimapPalFilter.Checked);
+                _minimapPage?.Visible == true && _minimapPalFilter.Checked,
+                ignoreBuildOverlap: _ignoreBuildOverlapSwitch.Checked);
             RefreshMinimapFrame(force: false);
             RefreshState();
         };
@@ -1807,7 +1809,7 @@ internal sealed partial class MainForm : Form
     private Control BuildBaseCard()
     {
         var card = CreateCategoryCard("Construção e fabricação", "Ajustes rápidos para sua base", "02");
-        var features = new[] { _buildMaterialsSwitch, _instantBuildSwitch, _freeCraftSwitch, _instantCraftSwitch };
+        var features = new[] { _buildMaterialsSwitch, _instantBuildSwitch, _freeCraftSwitch, _instantCraftSwitch, _ignoreBuildOverlapSwitch };
         for (var i = 0; i < features.Length; i++)
         {
             features[i].ShowDescription = false;
@@ -1816,9 +1818,9 @@ internal sealed partial class MainForm : Form
         }
         card.SizeChanged += (_, _) => { foreach (var feature in features) feature.Width = Math.Max(200, card.ClientSize.Width - 36); };
         var label = MakeLabel("ENDEREÇOS OPCIONAIS", 7.2F, FontStyle.Bold, TextMuted);
-        label.SetBounds(18, 228, 230, 16);
+        label.SetBounds(18, 264, 230, 16);
         card.Controls.Add(label);
-        _buildAddresses.SetBounds(18, 247, 360, 27);
+        _buildAddresses.SetBounds(18, 283, 360, 27);
         _buildAddresses.BackColor = CardRaised;
         _buildAddresses.ForeColor = TextMain;
         _buildAddresses.BorderStyle = BorderStyle.FixedSingle;
@@ -2108,11 +2110,13 @@ internal sealed partial class MainForm : Form
         {
             _buildMaterialsSwitch.Checked = false;
             _instantBuildSwitch.Checked = false;
+            _ignoreBuildOverlapSwitch.Checked = false;
         }
 
         var manualPair = addresses.Map != 0 && addresses.Table != 0 && addresses.Map != addresses.Table;
         _buildMaterialsSwitch.Enabled = ready && (string.IsNullOrWhiteSpace(_buildAddresses.Text) || manualPair);
         _instantBuildSwitch.Enabled = _buildMaterialsSwitch.Enabled;
+        _ignoreBuildOverlapSwitch.Enabled = ready;
         _buildAddresses.Enabled = ready;
         _buildAddresses.ReadOnly = _buildMaterialsSwitch.Checked || _instantBuildSwitch.Checked;
     }
@@ -2273,10 +2277,11 @@ internal sealed partial class MainForm : Form
         _connectionDetails.Text = enabled ? "Os recursos do trainer estão disponíveis." : attached
             ? "Carregue seu personagem em um mundo solo."
             : "Abra um mundo solo no Palworld e clique no botão ao lado.";
-        var notices = new[] { _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
+        var notices = new[] { _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
         _footerStatus.Text = enabled && notices.Any(x => x is not null)
             ? string.Join("  ", notices.Where(x => x is not null))
-            : !enabled && (attached || _connectionFailed) ? _session.Status : string.Empty;
+            : !enabled && (attached || _connectionFailed || _session.BuildOverlapStatus is not null)
+                ? _session.Status : string.Empty;
         _footerStatus.ForeColor = _connectionFailed ? Warning : TextMuted;
 
         _refreshPalsButton.Enabled = enabled;

@@ -2,7 +2,7 @@
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
-**Versão do aplicativo:** 1.3.91.
+**Versão do aplicativo:** 1.3.98. Se usou a opção de sobreposição da 1.3.95, feche o Trainer e reinicie o Palworld antes de usar esta versão.
 
 > **Escopo:** o perfil incluído é para Palworld **Steam 1.0.5 (Build 25246127)** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
 
@@ -19,7 +19,7 @@ O projeto é um trabalho de fãs, não oficial e sem afiliação ou endosso da P
 
 ### Construção, fabricação e inventário
 
-- Construção sem materiais e construção instantânea.
+- Construção sem materiais, construção instantânea e opção **Ignorar sobreposição** para o posicionamento de peças.
 - Fabricação sem ingredientes e fabricação instantânea.
 - Captura garantida em alvos válidos.
 - Busca e seleção de itens por categoria para adicionar ou remover do inventário.
