@@ -59,7 +59,7 @@ internal sealed class BuildMaterials(bool instant = false)
         if (!TryResolveRows(memory, world, mapObject, tableObject, instant, out _worldMap, out _tableMap,
             out var worldRows, out var tableRows))
         {
-            Status = automatic ? "Busca automática indisponível. Use os endereços do UE4SS e tente de novo." :
+            Status = automatic ? "Busca automática indisponível. Reative a opção para tentar novamente." :
                 "Os dados de construção não coincidem. Atualize os dois endereços e tente de novo.";
             return;
         }

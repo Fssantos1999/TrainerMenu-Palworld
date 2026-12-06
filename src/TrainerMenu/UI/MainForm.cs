@@ -90,7 +90,6 @@ internal sealed partial class MainForm : Form
     private readonly Label _playerNeedsStatus = new();
     private readonly Label _mapStatus = new();
     private readonly Label _captureStatus = new();
-    private readonly TextBox _buildAddresses = new();
     private readonly FeatureSwitch _jumpSwitch = new("Pulo alto", "Aumenta a altura do salto", "17");
     private readonly FeatureSwitch _noWeightLimitSwitch = new("Peso ilimitado", "Sem limite de carga", "18");
     private readonly NumberStepper _speedInput = CreateMovementInput("Multiplicador de velocidade");
@@ -253,7 +252,6 @@ internal sealed partial class MainForm : Form
         _connectButton.Click += ConnectButton_Click;
         _connectButton.MouseEnter += ConnectButton_MouseEnter;
         _connectButton.MouseLeave += ConnectButton_MouseLeave;
-        _buildAddresses.TextChanged += (_, _) => RefreshBuildControls();
         _refreshPalsButton.Click += (_, _) => RequestPalList();
         _palSelector.SelectedIndexChanged += (_, _) => UpdateWorkEditorSelection(_palSelector.SelectedItem as WorkSuitabilityPal);
         _applyWorkButton.Click += (_, _) => ApplyWorkSuitabilities();
@@ -283,11 +281,10 @@ internal sealed partial class MainForm : Form
         _recoverPlayerNeedsButton.Click += (_, _) => RecoverPlayerNeeds();
         _timer.Tick += (_, _) =>
         {
-            var addresses = ParseBuildAddresses(_buildAddresses.Text);
             var combinedExp = _experienceMultiplierSwitch.Checked ? (float)_experienceMultiplierInput.Value : 1f;
             _session.Update(_staminaSwitch.Checked, _invulnerabilitySwitch.Checked,
                 _speedSwitch.Checked, (float)_speedInput.Value, _hungerSwitch.Checked,
-                _buildMaterialsSwitch.Checked, addresses.Map, addresses.Table, _captureSwitch.Checked,
+                _buildMaterialsSwitch.Checked, 0, 0, _captureSwitch.Checked,
                 _instantBuildSwitch.Checked, _freeCraftSwitch.Checked, _instantCraftSwitch.Checked,
                 _revealMapSwitch.Checked, _locateChestsSwitch.Checked, _ignoreChestKeysSwitch.Checked, _palCareSwitch.Checked,
                 _playerExperienceSwitch.Checked ? (float)_playerExperienceInput.Value : combinedExp,
@@ -343,7 +340,7 @@ internal sealed partial class MainForm : Form
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
             BackColor = Background, Margin = Padding.Empty, Padding = Padding.Empty
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(BuildHeader(), 0, 0);
         layout.Controls.Add(BuildFeatureGrid(), 0, 1);
@@ -905,7 +902,7 @@ internal sealed partial class MainForm : Form
             Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Background,
             Margin = Padding.Empty, Padding = Padding.Empty
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
@@ -1714,21 +1711,70 @@ internal sealed partial class MainForm : Form
         var grid = new Panel { Dock = DockStyle.Top, BackColor = Background };
         host.Controls.Add(grid);
         grid.Controls.AddRange(cards);
+        var search = new TextBox { Dock = DockStyle.Top, PlaceholderText = "Buscar recurso…", AccessibleName = "Buscar recurso", BackColor = CardRaised, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle };
+        var empty = MakeLabel("Nenhum recurso encontrado", 10, FontStyle.Regular, TextMuted);
+        empty.Dock = DockStyle.Top;
+        var wrapper = new Panel { Dock = DockStyle.Fill, BackColor = Background };
+        wrapper.Controls.Add(host);
+        var bar = new Panel { Dock = DockStyle.Top, Height = search.PreferredHeight + 10 };
+        var clear = new Button { Text = "×", AccessibleName = "Limpar busca", Dock = DockStyle.Right, Width = 34,
+            FlatStyle = FlatStyle.Flat, ForeColor = TextMain, BackColor = CardRaised, Visible = false };
+        clear.Click += (_, _) => { search.Clear(); search.Focus(); };
+        search.Dock = DockStyle.Fill;
+        bar.Controls.Add(search);
+        bar.Controls.Add(clear);
+        wrapper.Controls.Add(bar);
+        host.Controls.Add(empty);
+        var matches = cards;
+        search.TextChanged += (_, _) =>
+        {
+            var query = search.Text.Trim();
+            if (query.Equals("fôlego", StringComparison.OrdinalIgnoreCase) || query.Equals("folego", StringComparison.OrdinalIgnoreCase)) query = "stamina";
+            bool Match(string? value) => System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(value ?? "", query,
+                System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+            matches = cards.Where(card => query.Length == 0 || card.Controls.Cast<Control>().Any(c =>
+                Match(c.Text) || Match(c.AccessibleName) || Match(c.AccessibleDescription))).ToArray();
+            clear.Visible = search.Text.Length > 0;
+            foreach (var feature in cards.SelectMany(c => c.Controls.OfType<FeatureSwitch>()))
+                feature.Highlight(query);
+            foreach (var card in cards) card.Visible = matches.Contains(card);
+            host.AutoScrollPosition = Point.Empty;
+            empty.Visible = matches.Length == 0;
+            Arrange(null, EventArgs.Empty);
+        };
+        empty.Visible = false;
         void Arrange(object? sender, EventArgs args)
         {
             int gap = host.LogicalToDeviceUnits(12);
             int minWidth = host.LogicalToDeviceUnits(330);
             int columns = Math.Clamp((grid.ClientSize.Width + gap) / (minWidth + gap), 1, 3);
             int cardWidth = Math.Max(1, (grid.ClientSize.Width - (columns - 1) * gap) / columns);
-            int cardHeight = host.LogicalToDeviceUnits(360);
-            int rows = (cards.Length + columns - 1) / columns;
-            grid.Height = rows * (cardHeight + gap) - gap;
-            for (int i = 0; i < cards.Length; i++)
-                cards[i].SetBounds(i % columns * (cardWidth + gap), i / columns * (cardHeight + gap), cardWidth, cardHeight);
+            var bottoms = new int[columns];
+            foreach (var card in matches)
+            {
+                int column = Array.IndexOf(bottoms, bottoms.Min());
+                card.Width = cardWidth;
+                if (card == cards[1])
+                {
+                    int top = card.LogicalToDeviceUnits(68);
+                    foreach (var option in card.Controls.OfType<FeatureSwitch>())
+                    {
+                        option.Top = top;
+                        option.Height = option.RequiredHeight();
+                        top = option.Bottom + card.LogicalToDeviceUnits(2);
+                    }
+                }
+                int height = card.Controls.Cast<Control>().Max(c => c.Bottom) + card.LogicalToDeviceUnits(16);
+                card.SetBounds(column * (cardWidth + gap), bottoms[column], cardWidth, height);
+                bottoms[column] += height + gap;
+            }
+            grid.Height = Math.Max(0, bottoms.Max() - gap);
         }
+        foreach (var option in cards[1].Controls.OfType<FeatureSwitch>())
+            option.DetailChanged += Arrange;
         grid.SizeChanged += Arrange;
         host.HandleCreated += Arrange;
-        return host;
+        return wrapper;
     }
 
     private RoundedPanel CreateCategoryCard(string title, string subtitle, string glyph)
@@ -1817,22 +1863,6 @@ internal sealed partial class MainForm : Form
             card.Controls.Add(features[i]);
         }
         card.SizeChanged += (_, _) => { foreach (var feature in features) feature.Width = Math.Max(200, card.ClientSize.Width - 36); };
-        var label = MakeLabel("ENDEREÇOS OPCIONAIS", 7.2F, FontStyle.Bold, TextMuted);
-        label.SetBounds(18, 264, 230, 16);
-        card.Controls.Add(label);
-        _buildAddresses.SetBounds(18, 283, 360, 27);
-        _buildAddresses.BackColor = CardRaised;
-        _buildAddresses.ForeColor = TextMain;
-        _buildAddresses.BorderStyle = BorderStyle.FixedSingle;
-        _buildAddresses.Font = new Font("Segoe UI", 8.5F);
-        _buildAddresses.PlaceholderText = "Opcional · mapa e tabela";
-        card.SizeChanged += (_, _) =>
-        {
-            var width = Math.Max(180, card.ClientSize.Width - 36);
-            label.Width = width;
-            _buildAddresses.Width = width;
-        };
-        card.Controls.Add(_buildAddresses);
         return card;
     }
 
@@ -2048,8 +2078,8 @@ internal sealed partial class MainForm : Form
     private RoundedPanel BuildIcon(string glyph)
     {
         var icon = new RoundedPanel { FillColor = Color.FromArgb(45, 36, 64), Radius = 13 };
-        var symbol = glyph switch { "01" => "\uE77B", "02" => "\uE80F", "03" => "\uE707", "04" => "\uE716", "05" => "\uE713", _ => glyph };
-        var text = new Label { Text = symbol, Font = new Font("Segoe MDL2 Assets", 13F), ForeColor = Accent, BackColor = Color.Transparent };
+        var symbol = glyph switch { "01" => "\uE77B", "02" => "⚒", "03" => "✥", "04" => "🐾", "05" => "\uE713", _ => glyph };
+        var text = new Label { Text = symbol, Font = new Font(glyph is "02" or "03" or "04" ? "Segoe UI Symbol" : "Segoe MDL2 Assets", 13F), ForeColor = Accent, BackColor = Color.Transparent };
         text.Dock = DockStyle.Fill;
         text.TextAlign = ContentAlignment.MiddleCenter;
         icon.Controls.Add(text);
@@ -2086,25 +2116,8 @@ internal sealed partial class MainForm : Form
     }
 
 
-    private static (ulong Map, ulong Table) ParseBuildAddresses(string text)
-    {
-        var values = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return values.Length == 2 ? (ParseAddress(values[0]), ParseAddress(values[1])) : default;
-    }
-
-    private static ulong ParseAddress(string value)
-    {
-        if (!value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-            return 0;
-
-        return ulong.TryParse(value.AsSpan(2), System.Globalization.NumberStyles.HexNumber,
-            System.Globalization.CultureInfo.InvariantCulture, out var address) && Addressing.IsPlausible(address)
-            ? address : 0;
-    }
-
     private void RefreshBuildControls()
     {
-        var addresses = ParseBuildAddresses(_buildAddresses.Text);
         var ready = _session.IsAttached && _session.HasPlayer;
         if (!ready)
         {
@@ -2113,12 +2126,9 @@ internal sealed partial class MainForm : Form
             _ignoreBuildOverlapSwitch.Checked = false;
         }
 
-        var manualPair = addresses.Map != 0 && addresses.Table != 0 && addresses.Map != addresses.Table;
-        _buildMaterialsSwitch.Enabled = ready && (string.IsNullOrWhiteSpace(_buildAddresses.Text) || manualPair);
+        _buildMaterialsSwitch.Enabled = ready;
         _instantBuildSwitch.Enabled = _buildMaterialsSwitch.Enabled;
         _ignoreBuildOverlapSwitch.Enabled = ready;
-        _buildAddresses.Enabled = ready;
-        _buildAddresses.ReadOnly = _buildMaterialsSwitch.Checked || _instantBuildSwitch.Checked;
     }
 
     private void RefreshState()
@@ -2153,7 +2163,6 @@ internal sealed partial class MainForm : Form
             _playerNeedsStatus.ForeColor = TextMuted;
             _palCareSwitch.Checked = false;
             _buildMaterialsSwitch.Checked = false;
-            _buildAddresses.Clear();
         }
 
         RefreshBuildControls();
@@ -2272,11 +2281,16 @@ internal sealed partial class MainForm : Form
         if (_statusPill.Parent?.Tag is RoundedPanel dot)
             dot.FillColor = enabled ? Success : attached ? Warning : TextMuted;
 
-        _connectionTitle.Text = enabled ? "Palworld conectado" : attached ? "Aguardando personagem" :
+        _connectionTitle.Text = enabled ? "●  Personagem conectado" : attached ? "Aguardando personagem" :
             _connectionFailed ? "Falha ao conectar ao Palworld" : "Palworld desconectado";
         _connectionDetails.Text = enabled ? "Os recursos do trainer estão disponíveis." : attached
             ? "Carregue seu personagem em um mundo solo."
             : "Abra um mundo solo no Palworld e clique no botão ao lado.";
+        _buildMaterialsSwitch.SetStatus(_session.BuildMaterialsStatus ?? (_buildMaterialsSwitch.Checked ? "Aplicando…" : null));
+        _instantBuildSwitch.SetStatus(_session.InstantBuildStatus ?? (_instantBuildSwitch.Checked ? "Aplicando…" : null));
+        _ignoreBuildOverlapSwitch.SetStatus(_session.BuildOverlapStatus ?? (_ignoreBuildOverlapSwitch.Checked ? "Aplicando…" : null));
+        _freeCraftSwitch.SetStatus(_session.CraftingStatus);
+        _instantCraftSwitch.SetStatus(_session.InstantCraftingStatus);
         var notices = new[] { _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
         _footerStatus.Text = enabled && notices.Any(x => x is not null)
             ? string.Join("  ", notices.Where(x => x is not null))
@@ -2966,7 +2980,34 @@ internal sealed class FeatureSwitch : Control
     private bool _checked;
     private readonly string _title;
     private readonly string _description;
-    private readonly string _number;
+    private string? _status;
+    private bool _hovered;
+    public event EventHandler? DetailChanged;
+    private string _query = "";
+    public void Highlight(string query) { _query = query; Invalidate(); }
+    private bool Confirmed => _status == "Ignorar sobreposição está ativo." ||
+        (_status?.StartsWith(_title + " aplicada a ", StringComparison.Ordinal) ?? false) ||
+        (_status?.StartsWith(_title + " ativa em ", StringComparison.Ordinal) ?? false);
+    private string Detail => Confirmed ? "✓ Ativo" : _status ?? _description;
+    public int RequiredHeight()
+    {
+        if (_status == null) return LogicalToDeviceUnits(38);
+        using var font = new Font("Segoe UI", 8F);
+        int h = TextRenderer.MeasureText(Detail, font, new Size(Math.Max(1, Width - 60), int.MaxValue),
+            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+        return Math.Max(LogicalToDeviceUnits(38), LogicalToDeviceUnits(22) + h);
+    }
+    public void SetStatus(string? value)
+    {
+        if (_status == value) return;
+        _status = value;
+        AccessibleDescription = value ?? _description; DetailChanged?.Invoke(this, EventArgs.Empty);
+        Invalidate();
+    }
+    protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hovered = true; Invalidate(); }
+    protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hovered = false; Invalidate(); }
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
     private bool _showDescription = true;
     public event EventHandler? ValueChanged;
 
@@ -2999,7 +3040,7 @@ internal sealed class FeatureSwitch : Control
     {
         _title = title;
         _description = description;
-        _number = number;
+        AccessibleDescription = description;
         SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         BackColor = Color.Transparent;
         Cursor = Cursors.Hand;
@@ -3043,11 +3084,26 @@ internal sealed class FeatureSwitch : Control
 
         using var titleBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), 240, 239, 247));
         using var descBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), 156, 162, 180));
-        var titleY = _showDescription ? 0 : Math.Max(0, (Height - (int)Math.Ceiling(titleFont.GetHeight(e.Graphics))) / 2);
+        if (Enabled && (_hovered || Checked || Focused))
+        {
+            using var fill = new SolidBrush(Color.FromArgb(_hovered ? 32 : 18, AccentColor));
+            e.Graphics.FillRoundedRectangle(fill, ClientRectangle, 7);
+        }
+        if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, ClientRectangle, AccentColor, BackColor);
+        var showDetail = _showDescription || _status != null;
+        var titleY = showDetail ? 0 : Math.Max(0, (Height - (int)Math.Ceiling(titleFont.GetHeight(e.Graphics))) / 2);
         
-        TextRenderer.DrawText(e.Graphics, _title, titleFont, new Rectangle(0, titleY, Math.Max(1, Width - 54), Height - titleY), titleBrush.Color, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-        if (_showDescription)
-            TextRenderer.DrawText(e.Graphics, _description, descFont, new Rectangle(0, Height / 2, Math.Max(1, Width - 54), Height / 2), descBrush.Color, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(e.Graphics, _title, titleFont, new Rectangle(6, titleY, Math.Max(1, Width - 54), Height - titleY), titleBrush.Color, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        int hit = _query.Length == 0 ? -1 : System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(_title, _query,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace);
+        if (hit >= 0 && hit + _query.Length <= _title.Length)
+        {
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+            int left = 6 + TextRenderer.MeasureText(e.Graphics, _title[..hit], titleFont, Size.Empty, flags).Width;
+            TextRenderer.DrawText(e.Graphics, _title.Substring(hit, _query.Length), titleFont, new Point(left, titleY), AccentColor, flags);
+        }
+        if (showDetail)
+            TextRenderer.DrawText(e.Graphics, Detail, descFont, new Rectangle(6, LogicalToDeviceUnits(18), Math.Max(1, Width - 60), Math.Max(1, Height - LogicalToDeviceUnits(18))), Confirmed ? AccentColor : descBrush.Color, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
 
         var track = new Rectangle(Math.Max(0, Width - 43), Math.Max(0, (Height - 21) / 2), 40, 21);
         using var trackBrush = new SolidBrush(_checked

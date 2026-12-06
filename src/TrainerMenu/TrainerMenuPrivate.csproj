@@ -10,7 +10,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TrainerMenuPrivate</AssemblyName>
     <RootNamespace>TrainerMenuExternal</RootNamespace>
-    <Version>1.3.98</Version>
+    <Version>1.4.1</Version>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Data\Catalogs\PalPassiveCatalog.tsv" LogicalName="TrainerMenuExternal.PalPassiveCatalog.tsv" />
