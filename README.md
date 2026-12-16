@@ -4,105 +4,100 @@
 
 [Baixar o executável anterior (1.4.12-preview)](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.4.12-preview) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
 
-Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
+O TrainerMenu é um aplicativo Windows Forms para gerenciar o personagem, os Pals e o inventário em mundos solo de Palworld. É um projeto de fãs sem afiliação com a Pocketpair.
 
-A versão 1.5.3 padroniza as telas do trainer e inclui filtros de raridade, favoritos, histórico e kits personalizados. Use Ctrl+F para buscar no inventário ou no mapa. Para executar a 1.5.3, compile os projetos conforme as instruções abaixo.
+> **Para usar a versão 1.5.3**, compile o código da branch `main`. O pacote 1.4.12-preview é anterior às melhorias de interface e aos kits. Esse pacote exige o .NET Desktop Runtime 10 x64.
 
-> **Escopo:** o perfil incluído é para Palworld **Steam build 27199634** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
+## Primeiros passos
 
-O projeto é um trabalho de fãs, não oficial e sem afiliação ou endosso da Pocketpair.
+1. Faça uma cópia do save e carregue um mundo solo na build Steam 27199634.
+2. Abra `TrainerMenuPrivate.exe` na pasta de publicação. Mantenha a pasta `Assets` e a DLL de EXP junto ao executável.
+3. Clique em **Conectar ao jogo** e aguarde o indicador **Conectado**. Se o perfil recusar a build, consulte a [tabela de compatibilidade](COMPATIBILIDADE.md).
+4. Desconecte o trainer antes de sair do mundo ou trocar de personagem.
 
-## O que o Trainer oferece
+## Inventário e kits
+
+O catálogo reúne 1.384 itens. Use **Ctrl+F** para pesquisar pelo nome em português, pelo nome em inglês ou pelo ID interno. A busca aceita palavras sem acentos. **Limpar filtros** restaura a lista completa.
+
+| Controle | Como usar |
+| --- | --- |
+| Favoritar | Marque a estrela no item e selecione **Favoritos** na lista de filtros. |
+| Histórico | Consulte os 20 últimos itens distintos adicionados com sucesso, em ordem do mais recente. |
+| Raridade | Filtre pela raridade do ID catalogado. O filtro só altera a lista exibida. |
+| Quantidades rápidas | Escolha 1, 10, 50, 100 ou 999 para preencher a quantidade. Confira a operação antes de aplicar. |
+| Definir total | Informe a quantidade final desejada. Por exemplo, para passar de 8 para 10, use **Definir total** com 10 ou **Adicionar** com 2. |
+
+### Criar e aplicar um kit
+
+1. Abra **Meus kits**, selecione **Novo kit** e dê um nome à combinação.
+2. Escolha um item, ajuste a quantidade e clique em **Incluir / atualizar**. Repetir o mesmo item substitui a quantidade daquela linha.
+3. Use **Retirar do kit** para excluir uma linha da lista. Clique em **Salvar kit** para reutilizar a combinação.
+4. Com o personagem conectado, confira a lista e clique em **Adicionar ao inventário**. Confirme o total.
+
+**Se uma adição falhar**, a aplicação para. Os itens já adicionados permanecem na mochila. A lista de trabalho mostra o que ficou pendente. Confira o inventário antes de tentar novamente, pois reabrir o kit salvo recupera a lista completa.
+
+### Arquivos locais
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `%LOCALAPPDATA%\TrainerMenu\Inventory.json` | Favoritos, histórico e kits |
+| `%LOCALAPPDATA%\TrainerMenu\PalActiveSkillProfiles.json` | Perfis de ataques por Pal |
+| `Assets\InventoryIcons\<ID>.png` | Ícone opcional ao lado do executável. Por exemplo, use `Assets\InventoryIcons\Wood.png` e reinicie o trainer. Na ausência da imagem, aparece o símbolo da categoria. |
+
+## Recursos por área
 
 ### Personagem e progressão
 
 - Stamina infinita, invulnerabilidade, velocidade, pulo alto, saciedade e limite de peso.
 - Recuperação de vida e fome do personagem.
-- Multiplicadores de EXP separados para o personagem e para os Pals da equipe.
+- A taxa individual de EXP do personagem ou da equipe tem prioridade sobre a geral. **Máximo por ganho** respeita os limites do jogo.
 - Edição dos saldos de pontos de tecnologia e tecnologia antiga.
 
-### Construção, fabricação e inventário
+### Construção e fabricação
 
-- Construção sem materiais, construção instantânea e opção **Ignorar sobreposição** para o posicionamento de peças.
+- Construção sem materiais e construção instantânea. **Ignorar sobreposição** está bloqueado nesta build.
 - Fabricação sem ingredientes e fabricação instantânea.
-- Captura garantida em alvos válidos.
-- Busca e seleção de itens por categoria para adicionar ou remover do inventário.
 
 ### Exploração e ESP
 
 - Revelar o mapa e mostrar baús, incluindo a opção para ignorar chaves em baús comuns do mundo aberto.
-- ESP de recursos com filtro por tipo: carvão, minério de cobre, quartzo, pedra, enxofre, madeira, frutas vermelhas, cogumelos e frutas de habilidade.
+- ESP com filtros para carvão, minério de cobre, quartzo, pedra, enxofre, madeira, frutas vermelhas, cogumelos e frutas de habilidade.
 - Pal ESP para Pals selvagens, Lucky Pal e Pal Alpha.
 
 ### Pals
 
+- Ajuste temporário da chance de captura. O efeito em um arremesso ainda precisa de validação.
 - Recuperar fome e sanidade dos Pals da equipe e reviver Pals caídos.
 - Editar aptidões de trabalho e atributos do Pal, incluindo nível, EXP, potenciais e estrelas do condensador.
 - Consultar e substituir habilidades passivas.
-- Editar os três ataques ativos e salvar, aplicar ou excluir perfis por Pal. Os perfis ficam em `%LOCALAPPDATA%\TrainerMenu\PalActiveSkillProfiles.json`; alguns ataques podem não ser compatíveis com todas as espécies.
+- Editar os três ataques ativos e salvar, aplicar ou excluir perfis por Pal. Alguns ataques podem não ser compatíveis com todas as espécies.
 
 ### Mapa e viagem
 
-- Mapa local com zoom, arraste, busca e camadas para locais, colecionáveis, inimigos, NPCs, outros pontos e recursos.
-- Filtros para dungeons, viagem rápida, santuários selados, torres, baús, ovos, efígies, frutas de habilidade, cogumelos, anotações, Alphas, alvos de recompensa, mercadores, NPCs, petróleo e recursos.
-- Viagem pelos pontos oficiais ativos no jogo.
-- Teleporte para pontos do catálogo local e para nós de recursos carregados que passam pela validação do jogo.
+| Ação | Controle |
+| --- | --- |
+| Pesquisar no mapa | **Ctrl+F** e nome do ponto, recurso ou Pal |
+| Aproximar ou mover | Roda do mouse ou arraste com o botão esquerdo |
+| Alternar entre pontos próximos | Clique novamente no mesmo local |
+| Limpar a seleção | Botão direito |
+| Localizar o jogador ou o ponto selecionado | **Meu local** ou **Ver destino** |
+| Recuperar a visão geral | **Ajustar mapa** |
 
-O minimapa cobre Palpagos. Destinos oficiais usam a viagem rápida do jogo. Nós carregados são conferidos antes do teleporte. Os pontos do catálogo usam coordenadas de referência, que não confirmam a presença de um objeto dinâmico nem a segurança do terreno.
-
-## Requisitos
-
-### Para executar
-
-- Windows x64.
-- Palworld instalado pela Steam, na versão indicada acima.
-- Um mundo solo carregado. Abra o jogo antes de conectar o Trainer.
-- Permissão para abrir o processo do jogo. Execute o Trainer com o mesmo nível de privilégio do Palworld.
-
-### Para compilar
-
-- .NET 10 SDK para Windows.
-- Visual Studio 2022 ou posterior com a carga de trabalho **Desenvolvimento para desktop com C++** para compilar o bridge Native AOT de EXP. [Pré-requisitos do Native AOT para Windows](https://learn.microsoft.com/dotnet/core/deploying/native-aot/).
+Em **Viagem rápida**, atualize a lista para consultar destinos oficiais. No **Mapa do mundo**, ative uma camada e selecione um marcador. Os pontos do catálogo representam coordenadas de referência e podem estar distantes de objetos dinâmicos. Pontos sem altitude ficam disponíveis apenas para consulta. A distância exibida é horizontal.
 
 ## Compilar e publicar
 
-Abra o PowerShell na raiz do repositório.
+Use Windows x64, o SDK do .NET 10 e o Visual Studio com a carga de trabalho **Desenvolvimento para desktop com C++** para compilar o módulo Native AOT. [Pré-requisitos do Native AOT](https://learn.microsoft.com/dotnet/core/deploying/native-aot/)
 
-### Aplicativo
-
-```powershell
-dotnet restore .\src\TrainerMenu\TrainerMenuPrivate.csproj
-dotnet build .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release
-```
-
-Para gerar uma publicação Windows x64 autocontida:
-
-```powershell
-dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
-```
-
-O resultado fica em `src\TrainerMenu\bin\Release\net10.0-windows\win-x64\publish`. Execute `TrainerMenuPrivate.exe` a partir dessa pasta e mantenha junto dele os arquivos publicados, em especial `Assets\T_WorldMap.png` e `Assets\MapData\pois.json`, usados pelo mapa local.
-
-### Bridge nativo de EXP
-
-O bridge é necessário para a função de multiplicador de EXP. Compile-o antes de publicar o aplicativo para que o projeto principal possa incluí-lo:
+Abra o PowerShell na raiz do repositório. Publique primeiro o módulo de EXP para que a aplicação inclua a DLL. Estes comandos seguem o [workflow de Windows x64](.github/workflows/windows.yml).
 
 ```powershell
 dotnet publish .\src\TrainerExpBridge\TrainerExpBridge.csproj -c Release
-dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
+if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o módulo de EXP." }
+dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true -o .\artifacts\windows-x64
 ```
 
-O projeto Native AOT grava `TrainerExpBridge_1_4_11.dll` em `src\TrainerExpBridge\bin\x64\Release`. O projeto principal copia esse arquivo para a saída quando ele está disponível. Mantenha a DLL ao lado do executável. O trainer carrega o módulo ao ativar uma taxa acima de 1× ou **Máximo por ganho** em mundo solo.
-
-## Usar
-
-1. Inicie o Palworld pela Steam e carregue um mundo solo.
-2. Execute `TrainerMenuPrivate.exe`.
-3. Clique em **Conectar ao jogo** e aguarde o Trainer localizar o personagem.
-4. Ative os recursos desejados. Leia o estado exibido na tela: o Trainer informa quando o jogo, o personagem ou um destino ainda não estão prontos.
-5. Para usar o mapa, abra a seção do minimapa, atualize os destinos do jogo, ajuste as camadas e selecione um marcador. A ação disponível depende do tipo de marcador.
-
-Desconecte o Trainer ou feche-o antes de encerrar ou trocar de mundo. Ao perder a conexão, o aplicativo tenta restaurar valores temporários que acompanhou durante a sessão; isso não substitui um backup do save.
+A publicação autocontida fica em `artifacts\windows-x64`. Confirme a presença de `TrainerMenuPrivate.exe`, `TrainerExpBridge_1_4_11.dll`, `Assets\T_WorldMap.png` e `Assets\MapData\pois.json`. A versão 1.5.3 usa o módulo de EXP 1.4.11.
 
 ## Estrutura do código
 
@@ -115,11 +110,12 @@ Desconecte o Trainer ou feche-o antes de encerrar ou trocar de mundo. Ao perder 
 | `src/TrainerMenu/Assets` | Textura do mapa, pontos locais e avisos de licença |
 | `src/TrainerMenu/TrainerMenuPrivate.csproj` | Projeto Windows Forms principal |
 | `src/TrainerExpBridge` | Projeto e código do bridge Native AOT de EXP |
-| `artifacts/releases` | Pacotes locais de versões anteriores, separados do código-fonte |
+| `artifacts/windows-x64` | Saída local dos comandos de publicação acima |
 
 ## Dados, créditos e licenças
 
 - `Assets/MapData/pois.json` deriva de [Nifrendil/pal-atlas](https://github.com/Nifrendil/pal-atlas), sob a licença MIT incluída em `src/TrainerMenu/Assets/MapData/PAL-ATLAS-LICENSE.txt`. A calibração de `T_WorldMap.png` usa os limites e a orientação de eixos documentados pelo [PalMap](https://github.com/voidpossum/PalMap/blob/main/docs/TECHNICAL.md#coordinates).
+- Os nomes em português usam o [PalDB](https://paldb.cc/pt/Items) como referência, com traduções complementares. As raridades seguem os IDs das variantes do [PalSphere](https://palsphere.app), [dados da versão 1.0.5](https://github.com/palsphere/palsphere-data/tree/78033d70029edb10ec4c17f89d55d8c7f79819f4).
 - Os nomes de espécies e o catálogo de itens derivados de PalSphere têm condições próprias documentadas em `src/TrainerMenu/Data/Catalogs/PalSpeciesNames-LICENSE.md` e `src/TrainerMenu/Data/Catalogs/PalItemCatalog-LICENSE.md`.
 - `src/TrainerMenu/Data/Catalogs/PalWazaCatalog-LICENSE.md` descreve a origem do catálogo de ataques.
 - `src/TrainerMenu/Assets/T_WorldMap.png` é uma textura de Palworld. A inclusão no repositório não transfere direitos sobre o jogo ou seus assets; Palworld e seus assets pertencem aos respectivos titulares.
@@ -127,10 +123,8 @@ Desconecte o Trainer ou feche-o antes de encerrar ou trocar de mundo. Ao perder 
 
 ## Limitações e suporte
 
-O Trainer usa nomes de processo, estruturas e offsets internos do perfil de jogo. Uma atualização do Palworld pode invalidar esses dados; não force recursos quando o jogo não for reconhecido. Funções de teleporte verificam o destino antes de agir, mas podem falhar se o mundo mudar, o ator descarregar ou o jogo rejeitar a solicitação. Teleporte para coordenadas do catálogo não garante caminho livre nem posição segura em todo o terreno.
+O trainer depende das estruturas internas da build indicada. Se uma atualização impedir o reconhecimento do jogo, aguarde um perfil compatível. Funções de teleporte verificam o destino antes de agir, mas podem falhar se o mundo mudar, o ator descarregar ou o jogo rejeitar a solicitação. Teleporte para coordenadas do catálogo não garante caminho livre nem posição segura em todo o terreno.
 
 Use somente em mundo solo e faça cópia de segurança dos saves antes de usar ferramentas externas que alteram estado do jogo. O projeto não promete compatibilidade futura nem recuperação de save corrompido.
 
 Ao relatar um problema, informe a versão/build do Palworld, a versão do Trainer, a função usada e a mensagem de status ou erro. Não anexe saves ou logs com dados pessoais sem revisar seu conteúdo.
-
-Os nomes em português usam o [PalDB](https://paldb.cc/pt/Items) como referência, com traduções complementares. As raridades seguem os IDs das variantes do [PalSphere](https://palsphere.app), [dados da versão 1.0.5](https://github.com/palsphere/palsphere-data/tree/78033d70029edb10ec4c17f89d55d8c7f79819f4). Para usar ícones locais, coloque arquivos PNG em `Assets/InventoryIcons` com o ID do item como nome, por exemplo `Wood.png`.
