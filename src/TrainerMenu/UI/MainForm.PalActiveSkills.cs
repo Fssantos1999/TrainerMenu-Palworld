@@ -29,7 +29,7 @@ internal sealed partial class MainForm
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         page.Controls.Add(layout);
 
-        Add(MakeLabel("Perfis de ataques ativos", 23, FontStyle.Bold, TextMain), 56);
+        Add(PageHeading("EQUIPE", "Ataques ativos", "Escolha até três ataques e salve combinações para o Pal selecionado."), 88);
 
         var team = CardPanel();
         var picker = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Card };
@@ -69,7 +69,7 @@ internal sealed partial class MainForm
         for (var i = 0; i < _activeSkillSlots.Length; i++)
         {
             slotGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / _activeSkillSlots.Length));
-            var label = MakeLabel($"SLOT {i + 1}", 8, FontStyle.Bold, TextMuted);
+            var label = MakeLabel($"ATAQUE {i + 1}", 8, FontStyle.Bold, TextMuted);
             label.Dock = DockStyle.Fill;
             label.TextAlign = ContentAlignment.MiddleLeft;
             slotGrid.Controls.Add(label, 0, i);
@@ -83,7 +83,7 @@ internal sealed partial class MainForm
             combo.Font = new Font("Segoe UI", 9F);
             combo.MaxDropDownItems = 18;
             combo.Items.AddRange(PalWazaCatalog.GetCatalog().Cast<object>().ToArray());
-            combo.Dock = DockStyle.Fill;
+            combo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             combo.Margin = new Padding(0, 4, 0, 4);
             slotGrid.Controls.Add(combo, 1, i);
         }
@@ -94,9 +94,12 @@ internal sealed partial class MainForm
         profileHeading.Dock = DockStyle.Top;
         profileHeading.Height = 34;
         StyleList(_activeSkillProfiles);
+        _activeSkillProfiles.DrawMode = DrawMode.OwnerDrawFixed;
+        _activeSkillProfiles.ItemHeight = 34;
+        _activeSkillProfiles.DrawItem += DrawTeamListItem;
         profiles.Controls.Add(Field(_activeSkillProfiles, _emptyActiveProfiles, "Ainda não há perfis salvos."));
         profiles.Controls.Add(profileHeading);
-        Add(columns, 286);
+        Add(columns, 250);
 
         var actions = CardPanel();
         var actionGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 2, BackColor = Card };

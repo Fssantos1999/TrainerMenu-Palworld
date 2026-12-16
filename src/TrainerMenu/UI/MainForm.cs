@@ -158,6 +158,8 @@ internal sealed partial class MainForm : Form
     private readonly ComboBox _minimapResourceFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly PremiumButton _minimapRefresh = new();
     private readonly PremiumButton _minimapAction = new();
+    private readonly PremiumButton _focusPlayer = new();
+    private readonly PremiumButton _focusDestination = new();
     private readonly PremiumButton _minimapResetView = new();
     private readonly Label _minimapSelection = new();
     private readonly Label _minimapStatus = new();
@@ -184,6 +186,7 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _maximumExperience = new();
     private readonly CheckBox _maximumPlayerExperience = new();
     private readonly CheckBox _maximumPartyExperience = new();
+    private readonly Label _experienceSummary = new();
     private readonly Label _experienceMultiplierStatus = new();
     private Control? _overviewPage;
     private Control? _workEditorPage;
@@ -284,15 +287,13 @@ internal sealed partial class MainForm : Form
         _recoverPlayerNeedsButton.Click += (_, _) => RecoverPlayerNeeds();
         _timer.Tick += (_, _) =>
         {
-            var combinedExp = _experienceMultiplierSwitch.Checked
-                ? ExperienceRate(_experienceMultiplierInput, _maximumExperience) : 1f;
+            var (playerRate, teamRate) = GetExperienceRates();
             _session.Update(_staminaSwitch.Checked, _invulnerabilitySwitch.Checked,
                 _speedSwitch.Checked, (float)_speedInput.Value, _hungerSwitch.Checked,
                 _buildMaterialsSwitch.Checked, 0, 0, _captureSwitch.Checked,
                 _instantBuildSwitch.Checked, _freeCraftSwitch.Checked, _instantCraftSwitch.Checked,
                 _revealMapSwitch.Checked, _locateChestsSwitch.Checked, _ignoreChestKeysSwitch.Checked, _palCareSwitch.Checked,
-                _playerExperienceSwitch.Checked ? ExperienceRate(_playerExperienceInput, _maximumPlayerExperience) : combinedExp,
-                _partyExperienceSwitch.Checked ? ExperienceRate(_partyExperienceInput, _maximumPartyExperience) : combinedExp,
+                playerRate, teamRate,
                 _jumpSwitch.Checked ? (float)_jumpInput.Value : 1f,
                 _noWeightLimitSwitch.Checked, _locateResourcesSwitch.Checked, _palEspSwitch.Checked,
                 _luckyPalEspSwitch.Checked, _alphaPalEspSwitch.Checked,
@@ -458,25 +459,16 @@ internal sealed partial class MainForm : Form
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 500));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 512));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
 
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  INVENTÁRIO", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Itens do inventário", 23, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 21, 700, 35);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Pesquise no catálogo, escolha uma ação e ajuste a quantidade.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 59, 720, 18);
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) =>
+        scroll.ClientSizeChanged += (_, _) =>
         {
-            title.Width = Math.Max(1, heading.ClientSize.Width - title.Left);
-            subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
+            var height = Math.Max(512, scroll.ClientSize.Height - 136);
+            if (layout.RowStyles[1].Height != height) layout.RowStyles[1].Height = height;
         };
-        subtitle.AutoEllipsis = true;
+
+        var heading = PageHeading("INVENTÁRIO", "Inventário", "Ctrl+F para buscar por nome ou ID. Use os filtros para encontrar favoritos e itens recentes.");
         layout.Controls.Add(heading, 0, 0);
 
         var content = new TableLayoutPanel
@@ -493,35 +485,48 @@ internal sealed partial class MainForm : Form
             Dock = DockStyle.Fill, FillColor = Card, Radius = 15,
             Margin = new Padding(0, 0, 12, 0), Padding = Padding.Empty
         };
-        var catalogTitle = MakeLabel("CATÁLOGO DE ITENS", 9F, FontStyle.Bold, TextMuted);
-        catalogTitle.SetBounds(18, 15, 300, 18);
+        var catalogTitle = MakeLabel("CATÁLOGO", 9F, FontStyle.Bold, TextMuted);
+        catalogTitle.SetBounds(18, 14, 98, 19);
         catalogCard.Controls.Add(catalogTitle);
         _inventoryItemSearch.SetBounds(18, 40, 420, 32);
         _inventoryItemSearch.BackColor = CardRaised;
         _inventoryItemSearch.ForeColor = TextMain;
         _inventoryItemSearch.BorderStyle = BorderStyle.FixedSingle;
         _inventoryItemSearch.Font = new Font("Segoe UI", 9F);
-        _inventoryItemSearch.PlaceholderText = "Ex.: Pal Sphere, wood, Ore...";
+        _inventoryItemSearch.PlaceholderText = "Buscar item por nome ou ID";
         _inventoryItemSearch.AccessibleName = "Buscar item por nome ou ID";
         _inventoryItemSearch.MaxLength = 128;
-        var clearSearch = new PremiumButton { Text = "Limpar", Enabled = false };
+        var clearSearch = new PremiumButton { Text = "Limpar filtros" };
         StyleSecondaryButton(clearSearch);
-        clearSearch.SetBounds(0, 43, 74, 26);
+        clearSearch.SetBounds(0, 40, 100, 28);
         clearSearch.AccessibleName = "Limpar a busca do inventário";
         clearSearch.Click += (_, _) =>
         {
             _inventoryItemSearch.Clear();
+            _inventoryView.SelectedIndex = 0;
+            _rarityFilter.SelectedIndex = 0;
+            _inventoryItemCategoryFilter.SelectedIndex = 0;
             _inventoryItemSearch.Focus();
         };
-        _inventoryItemSearch.TextChanged += (_, _) => clearSearch.Enabled = _inventoryItemSearch.TextLength != 0;
+        _inventoryItemSearch.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Escape) _inventoryItemSearch.Clear();
+            else if (e.KeyCode == Keys.Down && _inventoryItemList.Items.Count > 0)
+            {
+                _inventoryItemList.Focus();
+                if (_inventoryItemList.SelectedIndex < 0) _inventoryItemList.SelectedIndex = 0;
+            }
+            else return;
+            e.SuppressKeyPress = true;
+        };
         catalogCard.SizeChanged += (_, _) =>
         {
             clearSearch.Left = catalogCard.ClientSize.Width - clearSearch.Width - 18;
             _inventoryItemSearch.Width = Math.Max(1, clearSearch.Left - _inventoryItemSearch.Left - 8);
             _inventoryItemCategoryFilter.Width = Math.Max(1, catalogCard.ClientSize.Width - 36);
-            _inventoryItemCatalogStatus.Width = Math.Max(1, catalogCard.ClientSize.Width - 36);
-            _inventoryItemList.SetBounds(18, 151, Math.Max(1, catalogCard.ClientSize.Width - 36),
-                Math.Max(1, catalogCard.ClientSize.Height - 169));
+            _inventoryItemCatalogStatus.Width = Math.Max(1, catalogCard.ClientSize.Width - 132);
+            _inventoryItemList.SetBounds(18, 147, Math.Max(1, catalogCard.ClientSize.Width - 36),
+                Math.Max(1, catalogCard.ClientSize.Height - 165));
         };
         catalogCard.Controls.Add(_inventoryItemSearch);
         catalogCard.Controls.Add(clearSearch);
@@ -549,44 +554,45 @@ internal sealed partial class MainForm : Form
         _inventoryItemCatalogStatus.Font = new Font("Segoe UI", 8F);
         _inventoryItemCatalogStatus.ForeColor = TextMuted;
         _inventoryItemCatalogStatus.AutoEllipsis = true;
-        _inventoryItemCatalogStatus.SetBounds(18, 120, 420, 18);
+        _inventoryItemCatalogStatus.TextAlign = ContentAlignment.MiddleRight;
+        _inventoryItemCatalogStatus.SetBounds(114, 14, 300, 19);
         catalogCard.Controls.Add(_inventoryItemCatalogStatus);
 
-        _inventoryItemList.SetBounds(18, 151, 420, 330);
+        _inventoryItemList.SetBounds(18, 147, 420, 330);
         _inventoryItemList.BackColor = CardRaised;
         _inventoryItemList.ForeColor = TextMain;
         _inventoryItemList.AccessibleName = "Resultados da busca de itens";
         _inventoryItemList.BorderStyle = BorderStyle.None;
         _inventoryItemList.Font = new Font("Segoe UI", 9F);
-        _inventoryItemList.ItemHeight = 46;
+        _inventoryItemList.ItemHeight = 52;
+        _inventoryItemList.IntegralHeight = false;
         _inventoryItemList.DrawItem += DrawInventoryItemRow;
         catalogCard.Controls.Add(_inventoryItemList);
-        FilterInventoryItems();
-
         var actionCard = new RoundedPanel
         {
             Dock = DockStyle.Fill, FillColor = Card, Radius = 15,
             Margin = Padding.Empty, Padding = Padding.Empty
         };
         var selectedTitle = MakeLabel("ITEM SELECIONADO", 8F, FontStyle.Bold, TextMuted);
-        selectedTitle.SetBounds(18, 16, 260, 16);
+        selectedTitle.SetBounds(18, 15, 139, 18);
         actionCard.Controls.Add(selectedTitle);
         _inventoryItemSelected.Text = "Selecione um item";
-        _inventoryItemSelected.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+        _inventoryItemSelected.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         _inventoryItemSelected.ForeColor = TextMain;
         _inventoryItemSelected.AutoEllipsis = true;
-        _inventoryItemSelected.SetBounds(18, 42, 260, 42);
-        _inventoryItemSelectedCategory.Text = "Categoria";
+        _inventoryItemSelected.TextAlign = ContentAlignment.MiddleLeft;
+        _inventoryItemSelected.SetBounds(18, 45, 260, 43);
+        _inventoryItemSelectedCategory.Text = "—";
         _inventoryItemSelectedCategory.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         _inventoryItemSelectedCategory.ForeColor = Accent;
         _inventoryItemSelectedCategory.BackColor = AccentSoft;
         _inventoryItemSelectedCategory.TextAlign = ContentAlignment.MiddleCenter;
-        _inventoryItemSelectedCategory.SetBounds(18, 88, 126, 24);
-        _inventoryItemSelectedId.Text = "ID interno  —";
+        _inventoryItemSelectedCategory.SetBounds(18, 94, 126, 24);
+        _inventoryItemSelectedId.Text = "Escolha um item no catálogo";
         _inventoryItemSelectedId.Font = new Font("Segoe UI", 8F);
         _inventoryItemSelectedId.ForeColor = TextMuted;
         _inventoryItemSelectedId.AutoEllipsis = true;
-        _inventoryItemSelectedId.SetBounds(18, 119, 260, 20);
+        _inventoryItemSelectedId.SetBounds(18, 124, 260, 20);
         actionCard.Controls.AddRange([_inventoryItemSelected, _inventoryItemSelectedCategory, _inventoryItemSelectedId]);
 
         var divider = new Panel { Bounds = new Rectangle(18, 151, 260, 1), BackColor = Border };
@@ -612,13 +618,14 @@ internal sealed partial class MainForm : Form
         actionCard.Controls.Add(_inventoryItemCountInput);
 
         UpdateInventoryItemOperation();
-        _addInventoryItemButton.SetBounds(18, 380, 260, 42);
+        _addInventoryItemButton.SetBounds(18, 403, 260, 40);
         StylePrimaryButton(_addInventoryItemButton);
         actionCard.Controls.Add(_addInventoryItemButton);
         actionCard.SizeChanged += (_, _) =>
         {
             var width = Math.Max(150, actionCard.ClientSize.Width - 36);
             _inventoryItemSelected.Width = width;
+            _inventoryItemSelectedCategory.Width = Math.Max(96, width - 108);
             _inventoryItemSelectedId.Width = width;
             divider.Width = width;
             operationTitle.Width = width;
@@ -629,6 +636,8 @@ internal sealed partial class MainForm : Form
                 option.Width = width;
         };
 
+        BuildInventoryExtras(catalogCard, actionCard);
+        FilterInventoryItems();
         content.Controls.Add(catalogCard, 0, 0);
         content.Controls.Add(actionCard, 1, 0);
         layout.Controls.Add(content, 0, 1);
@@ -654,8 +663,12 @@ internal sealed partial class MainForm : Form
             : null;
         var matches = PalItemCatalog.Items.Where(item => item.Category != "structure" &&
             (selectedCategory is null || string.Equals(item.Category, selectedCategory, StringComparison.OrdinalIgnoreCase)) &&
-            (query.Length == 0 || item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-             item.Id.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+            (_inventoryView.SelectedIndex != 1 || _library.Favorites.Contains(item.Id)) &&
+            (_inventoryView.SelectedIndex != 2 || _library.Recent.Contains(item.Id)) &&
+            (_rarityFilter.SelectedIndex <= 0 || Rarities.GetValueOrDefault(item.Id, 5) == _rarityFilter.SelectedIndex - 1) &&
+            InventoryNames.Matches(item, query))
+            .OrderBy(item => _inventoryView.SelectedIndex == 2 ? _library.Recent.IndexOf(item.Id) : 0)
+            .ThenBy(InventoryNames.Display, InventoryNames.SortOrder).ToArray();
 
         _inventoryItemList.BeginUpdate();
         try
@@ -681,27 +694,41 @@ internal sealed partial class MainForm : Form
 
         var catalogCount = PalItemCatalog.Items.Count(item => item.Category != "structure");
         _inventoryItemCatalogStatus.Text = matches.Length == 0
-            ? "Nenhum item encontrado. Tente outra busca ou categoria."
-            : $"{matches.Length:N0} {(matches.Length == 1 ? "item" : "itens")} exibidos · {catalogCount:N0} no catálogo";
+            ? _inventoryView.SelectedIndex == 1 && _library.Favorites.Count == 0 ? "Sem favoritos" :
+              _inventoryView.SelectedIndex == 2 && _library.Recent.Count == 0 ? "Histórico vazio" : "Sem resultados"
+            : $"{matches.Length:N0} de {catalogCount:N0} itens";
         _inventoryItemCatalogStatus.ForeColor = matches.Length == 0 ? Warning : TextMuted;
+        _inventoryEmpty.Visible = matches.Length == 0;
+        if (matches.Length == 0)
+            _inventoryEmpty.Text = _inventoryView.SelectedIndex switch
+            {
+                1 when _library.Favorites.Count == 0 => "Selecione um item no catálogo e clique em Favoritar.",
+                2 when _library.Recent.Count == 0 => "Os últimos itens adicionados aparecerão aqui.",
+                _ => "Nenhum item corresponde à busca.\nTente outro nome ou clique em Limpar filtros."
+            };
         UpdateInventoryItemSelection();
     }
 
     private void UpdateInventoryItemSelection()
     {
+        _inventoryRarity.Text = _inventoryItemList.SelectedItem is PalItem shown ? RarityNames[Rarities.GetValueOrDefault(shown.Id, 5)] : "";
+        _inventoryRarity.ForeColor = _inventoryItemList.SelectedItem is PalItem picked ? RarityColors[Rarities.GetValueOrDefault(picked.Id, 5)] : TextMuted;
+        _favoriteItem.Enabled = _inventoryItemList.SelectedItem is PalItem;
+        _favoriteItem.Text = _inventoryItemList.SelectedItem is PalItem current && _library.Favorites.Contains(current.Id)
+            ? "★ Favorito" : "☆ Favoritar";
         if (_inventoryItemList.SelectedItem is PalItem item)
         {
-            _inventoryItemSelected.Text = item.Name;
+            _inventoryItemSelected.Text = InventoryNames.Display(item);
             _inventoryItemSelected.ForeColor = TextMain;
             _inventoryItemSelectedCategory.Text = PalItemCatalog.CategoryLabel(item.Category);
-            _inventoryItemSelectedId.Text = $"ID interno  {item.Id}";
+            _inventoryItemSelectedId.Text = $"ID  {item.Id}";
         }
         else
         {
             _inventoryItemSelected.Text = "Selecione um item";
             _inventoryItemSelected.ForeColor = TextMain;
-            _inventoryItemSelectedCategory.Text = "Categoria";
-            _inventoryItemSelectedId.Text = "ID interno  —";
+            _inventoryItemSelectedCategory.Text = "—";
+            _inventoryItemSelectedId.Text = "Escolha um item no catálogo";
         }
 
         _addInventoryItemButton.Enabled = _session.IsAttached && _session.RegistryAvailable &&
@@ -747,30 +774,51 @@ internal sealed partial class MainForm : Form
         option.FlatAppearance.MouseDownBackColor = AccentSoft;
     }
 
-    private static void DrawInventoryItemRow(object? sender, DrawItemEventArgs e)
+    private void DrawInventoryItemRow(object? sender, DrawItemEventArgs e)
     {
         if (sender is not ListBox list || e.Index < 0 || e.Index >= list.Items.Count ||
             list.Items[e.Index] is not PalItem item)
             return;
 
         var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-        using var background = new SolidBrush(selected ? AccentSoft : CardRaised);
+        using var background = new SolidBrush(selected ? Color.FromArgb(52, 44, 82) : Card);
         e.Graphics.FillRectangle(background, e.Bounds);
-        var categoryWidth = Math.Min(112, Math.Max(82, e.Bounds.Width / 3));
-        var name = new Rectangle(e.Bounds.Left + 12, e.Bounds.Top + 4,
-            Math.Max(60, e.Bounds.Width - categoryWidth - 32), 19);
+        if (selected)
+        {
+            using var stripe = new SolidBrush(Accent);
+            e.Graphics.FillRectangle(stripe, e.Bounds.Left, e.Bounds.Top + 4, 3, e.Bounds.Height - 8);
+        }
+        const int categoryWidth = 88;
+        var rarity = Rarities.GetValueOrDefault(item.Id, 5);
+        if (GetInventoryIcon(item.Id) is { } icon)
+        {
+            e.Graphics.DrawImageUnscaled(icon, e.Bounds.Left + 21 - icon.Width / 2,
+                e.Bounds.Top + (e.Bounds.Height - icon.Height) / 2);
+        }
+        else
+        {
+            using var glyph = new Font("Segoe UI Symbol", 15);
+            TextRenderer.DrawText(e.Graphics, CategoryIcon(item.Category), glyph,
+                new Rectangle(e.Bounds.Left + 3, e.Bounds.Top, 36, e.Bounds.Height), RarityColors[rarity],
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+        var name = new Rectangle(e.Bounds.Left + 44, e.Bounds.Top + 6,
+            Math.Max(60, e.Bounds.Width - categoryWidth - 54), 19);
         var category = new Rectangle(e.Bounds.Right - categoryWidth - 10, e.Bounds.Top + 5,
             categoryWidth, 17);
-        var id = new Rectangle(e.Bounds.Left + 12, e.Bounds.Top + 25,
-            Math.Max(60, e.Bounds.Width - 24), 16);
+        var id = new Rectangle(e.Bounds.Left + 44, e.Bounds.Top + 28,
+            Math.Max(60, e.Bounds.Width - 58), 16);
         using var nameFont = new Font("Segoe UI", 9F, FontStyle.Bold);
         using var detailFont = new Font("Segoe UI", 8F, FontStyle.Regular);
         const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix |
             TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter;
-        TextRenderer.DrawText(e.Graphics, item.Name, nameFont, name, TextMain, flags);
-        TextRenderer.DrawText(e.Graphics, PalItemCatalog.CategoryLabel(item.Category), detailFont,
-            category, selected ? Accent : TextMuted, flags | TextFormatFlags.Right);
-        TextRenderer.DrawText(e.Graphics, item.Id, detailFont, id, TextMuted, flags);
+        TextRenderer.DrawText(e.Graphics, (_library.Favorites.Contains(item.Id) ? "★ " : "") + InventoryNames.Display(item), nameFont, name, TextMain, flags);
+        TextRenderer.DrawText(e.Graphics, $"{PalItemCatalog.CategoryLabel(item.Category)}  ·  {item.Id}", detailFont, id, TextMuted, flags);
+        category.Y = e.Bounds.Top + 14;
+        category.Height = 24;
+        using var badge = new SolidBrush(Color.FromArgb(25, RarityColors[rarity]));
+        e.Graphics.FillRoundedRectangle(badge, category, 9);
+        TextRenderer.DrawText(e.Graphics, RarityNames[rarity], detailFont, category, RarityColors[rarity], flags | TextFormatFlags.HorizontalCenter);
         using var separator = new Pen(Color.FromArgb(36, 49, 57, 75));
         e.Graphics.DrawLine(separator, e.Bounds.Left + 10, e.Bounds.Bottom - 1, e.Bounds.Right - 10, e.Bounds.Bottom - 1);
         e.DrawFocusRectangle();
@@ -798,10 +846,32 @@ internal sealed partial class MainForm : Form
             : _session.AddInventoryItem(selectedItem.Id, count);
         _inventoryItemStatus.Text = _session.InventoryItemStatus;
         _inventoryItemStatus.ForeColor = succeeded ? Success : Warning;
+        if (succeeded && _inventoryAddOperation.Checked && count > 0)
+        {
+            RememberAddition(selectedItem.Id);
+            SaveInventoryLibrary();
+            if (_inventoryView.SelectedIndex == 2) FilterInventoryItems();
+        }
     }
 
     private static float ExperienceRate(NumberStepper input, CheckBox maximum) =>
         maximum.Checked ? float.PositiveInfinity : (float)input.Value;
+
+    private (float Player, float Team) GetExperienceRates()
+    {
+        var combinedExp = _experienceMultiplierSwitch.Checked
+            ? ExperienceRate(_experienceMultiplierInput, _maximumExperience) : 1f;
+        var playerRate = _playerExperienceSwitch.Checked ? ExperienceRate(_playerExperienceInput, _maximumPlayerExperience) : combinedExp;
+        var teamRate = _partyExperienceSwitch.Checked ? ExperienceRate(_partyExperienceInput, _maximumPartyExperience) : combinedExp;
+        return (playerRate, teamRate);
+    }
+
+    private string DescribeRate(float value, bool individual)
+    {
+        if (!individual && !_experienceMultiplierSwitch.Checked) return "1× (padrão)";
+        var rate = float.IsPositiveInfinity(value) ? "máximo" : $"{value:N2}×";
+        return individual ? $"{rate} (individual)" : $"{rate} (geral)";
+    }
 
     private Control BuildExperienceMultiplierPage()
     {
@@ -813,23 +883,14 @@ internal sealed partial class MainForm : Form
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  PROGRESSÃO", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Multiplicador de EXP", 23, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 21, 600, 35);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Em mundo solo, cada opção individual tem prioridade sobre a taxa geral.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 60, 600, 22);
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) =>
-        {
-            title.Width = Math.Max(1, heading.ClientSize.Width - title.Left);
-            subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
-        };
-        subtitle.AutoEllipsis = true;
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
+        var heading = PageHeading("PROGRESSÃO", "Multiplicador de EXP", "A taxa individual substitui a taxa geral para o personagem ou a equipe.");
+        _experienceSummary.SetBounds(2, 81, 600, 22);
+        _experienceSummary.ForeColor = Accent;
+        _experienceSummary.TextAlign = ContentAlignment.MiddleLeft;
+        _experienceSummary.AutoEllipsis = true;
+        heading.SizeChanged += (_, _) => _experienceSummary.Width = Math.Max(1, heading.ClientSize.Width - 4);
+        heading.Controls.Add(_experienceSummary);
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
         layout.Controls.Add(heading, 0, 0);
 
         AddRateCard(1, _experienceMultiplierSwitch, _experienceMultiplierInput, _maximumExperience);
@@ -857,7 +918,7 @@ internal sealed partial class MainForm : Form
             card.Controls.Add(toggle);
             input.SetBounds(22, 64, 190, 34);
             card.Controls.Add(input);
-            var suffix = MakeLabel("x EXP", 9, FontStyle.Bold, TextMuted);
+            var suffix = MakeLabel("× EXP", 9, FontStyle.Bold, TextMuted);
             suffix.SetBounds(222, 70, 55, 22);
             card.Controls.Add(suffix);
             maximum.Text = "Máximo por ganho";
@@ -887,23 +948,15 @@ internal sealed partial class MainForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 208));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 208));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  TELEPORTE NATIVO", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Viagem rápida", 23, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 21, 600, 35);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Atualize os destinos exibidos nos ícones do mapa e solicite a viagem pelo jogo.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 60, 860, 18);
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) =>
+        layout.ClientSizeChanged += (_, _) =>
         {
-            title.Width = Math.Max(1, heading.ClientSize.Width - title.Left);
-            subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
+            var height = Math.Max(208, (layout.ClientSize.Height - 88) / 2);
+            if (layout.RowStyles[1].Height == height) return;
+            layout.RowStyles[1].Height = height;
+            layout.RowStyles[2].Height = height;
         };
-        subtitle.AutoEllipsis = true;
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var heading = PageHeading("EXPLORAÇÃO", "Viagem rápida", "Atualize a lista e escolha um destino oficial ou um Pal selvagem próximo.");
         layout.Controls.Add(heading, 0, 0);
 
         layout.Controls.Add(BuildTravelCard("Destinos do mapa", _fastTravelSelector,
@@ -925,18 +978,7 @@ internal sealed partial class MainForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  CARTOGRAFIA LOCAL", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Mapa do mundo", 22, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 18, 600, 34);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Mapa local com filtros, pesquisa, zoom e pontos válidos para viagem ou teleporte.", 8.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 52, 880, 18);
-        subtitle.AutoEllipsis = true;
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) => subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
+        var heading = PageHeading("EXPLORAÇÃO", "Mapa do mundo", "Ative as camadas, selecione um marcador e confira o destino antes de viajar.");
         layout.Controls.Add(heading, 0, 0);
 
         var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
@@ -961,6 +1003,7 @@ internal sealed partial class MainForm : Form
         var filtersTitle = MakeLabel("FILTROS DO MAPA", 9, FontStyle.Bold, TextMuted);
         filtersTitle.Dock = DockStyle.Fill;
         panel.Controls.Add(filtersTitle, 0, 0);
+        _minimapSearch.AccessibleName = "Buscar ponto, minério ou Pal (Ctrl+F)";
         _minimapSearch.Dock = DockStyle.Fill;
         _minimapSearch.BackColor = CardRaised;
         _minimapSearch.ForeColor = TextMain;
@@ -968,7 +1011,7 @@ internal sealed partial class MainForm : Form
         _minimapSearch.Font = new Font("Segoe UI", 9F);
         panel.Controls.Add(_minimapSearch, 0, 1);
 
-        var hint = MakeLabel("Escolha as camadas que quer ver", 7.8F, FontStyle.Regular, TextMuted);
+        var hint = MakeLabel("Camadas do mapa", 8.5F, FontStyle.Bold, TextMain);
         hint.Dock = DockStyle.Fill;
         panel.Controls.Add(hint, 0, 2);
 
@@ -1016,7 +1059,7 @@ internal sealed partial class MainForm : Form
                 loadedHeader.Margin = new Padding(0, 8, 0, 1);
                 layerList.Controls.Add(loadedHeader);
                 StyleMinimapCheckBox(_minimapResourceFilterEnabled);
-                _minimapResourceFilterEnabled.Text = "Nós carregados (teleporte validado)";
+                _minimapResourceFilterEnabled.Text = "Recursos carregados";
                 _minimapResourceFilterEnabled.Height = 25;
                 _minimapResourceFilterEnabled.Margin = new Padding(0, 0, 0, 1);
                 layerList.Controls.Add(_minimapResourceFilterEnabled);
@@ -1043,6 +1086,7 @@ internal sealed partial class MainForm : Form
         panel.Controls.Add(layerList, 0, 3);
 
         _minimapRefresh.Text = "Atualizar destinos do jogo";
+        _minimapRefresh.Enabled = false;
         StyleSecondaryButton(_minimapRefresh);
         _minimapRefresh.Dock = DockStyle.Fill;
         panel.Controls.Add(_minimapRefresh, 0, 4);
@@ -1055,6 +1099,7 @@ internal sealed partial class MainForm : Form
         panel.Controls.Add(_minimapSelection, 0, 5);
 
         _minimapAction.Text = "Selecione um destino";
+        _minimapAction.Enabled = false;
         StylePrimaryButton(_minimapAction);
         _minimapAction.Dock = DockStyle.Fill;
         panel.Controls.Add(_minimapAction, 0, 6);
@@ -1075,7 +1120,34 @@ internal sealed partial class MainForm : Form
         StyleSecondaryButton(_minimapResetView);
         _minimapResetView.SetBounds(0, 3, 118, 32);
         mapToolbar.Controls.Add(_minimapResetView);
-        mapToolbar.SizeChanged += (_, _) => _minimapResetView.Left = Math.Max(220, mapToolbar.ClientSize.Width - _minimapResetView.Width - 4);
+        _focusPlayer.Text = "Meu local";
+        _focusDestination.Text = "Ver destino";
+        foreach (var button in new[] { _focusPlayer, _focusDestination })
+        {
+            StyleSecondaryButton(button);
+            button.SetBounds(0, 3, 96, 32);
+            button.Enabled = false;
+            mapToolbar.Controls.Add(button);
+        }
+        _focusPlayer.Click += (_, _) =>
+        {
+            if (_lastMinimapPlayer is { } player) _minimapSurface.FocusPosition(player);
+        };
+        _focusDestination.Click += (_, _) =>
+        {
+            if (_minimapSurface.SelectedTarget is { } selected) _minimapSurface.FocusPosition(selected.Position);
+        };
+        mapToolbar.SizeChanged += (_, _) =>
+        {
+            var width = Math.Min(112, Math.Max(80, (mapToolbar.ClientSize.Width - 16) / 3));
+            var right = mapToolbar.ClientSize.Width - 4;
+            foreach (var button in new[] { _minimapResetView, _focusDestination, _focusPlayer })
+            {
+                button.SetBounds(right - width, 3, width, 32);
+                right -= width + 4;
+            }
+            mapLabel.Visible = right >= mapLabel.Right;
+        };
         mapLayout.Controls.Add(mapToolbar, 0, 0);
         mapLayout.Controls.Add(_minimapSurface, 0, 1);
         mapCard.Controls.Add(mapLayout);
@@ -1097,7 +1169,8 @@ internal sealed partial class MainForm : Form
             check.BackColor = Card;
             check.Font = new Font("Segoe UI", 8.5F);
             check.UseVisualStyleBackColor = false;
-            check.Dock = DockStyle.Fill;
+            check.AutoSize = false;
+            check.AutoEllipsis = true;
         }
 
         static void StyleMinimapCombo(ComboBox combo)
@@ -1108,6 +1181,13 @@ internal sealed partial class MainForm : Form
             combo.Dock = DockStyle.Fill;
             combo.Margin = new Padding(0, 2, 0, 4);
         }
+    }
+
+    private readonly List<Action> _travelListUpdates = [];
+
+    private void RefreshTravelLists()
+    {
+        foreach (var update in _travelListUpdates) update();
     }
 
     private Control BuildTravelCard(string title, ListBox items, PremiumButton refresh,
@@ -1134,11 +1214,32 @@ internal sealed partial class MainForm : Form
         items.ForeColor = TextMain;
         items.BorderStyle = BorderStyle.None;
         items.DrawMode = DrawMode.OwnerDrawFixed;
-        items.ItemHeight = 28;
+        items.ItemHeight = 36;
         items.DrawItem += DrawTravelRow;
         items.Margin = new Padding(3, 0, 10, 0);
-        grid.Controls.Add(items, 0, 1);
-        grid.SetRowSpan(items, 2);
+        var listArea = new Panel { Dock = DockStyle.Fill, BackColor = CardRaised, Margin = items.Margin };
+        var empty = MakeLabel("", 9, FontStyle.Regular, TextMuted);
+        empty.Dock = DockStyle.Fill;
+        empty.TextAlign = ContentAlignment.MiddleCenter;
+        listArea.Controls.AddRange([empty, items]);
+        int lastCount = -1;
+        bool lastEnabled = false;
+        void UpdateListState()
+        {
+            var count = items.Items.Count;
+            if (lastCount == count && lastEnabled == refresh.Enabled) return;
+            lastCount = count;
+            lastEnabled = refresh.Enabled;
+            items.Visible = count > 0;
+            empty.Visible = count == 0;
+            label.Text = count == 0 ? title : $"{title}   ·   {count:N0}";
+            empty.Text = refresh.Enabled ? $"Use “{refreshText}” para carregar a lista."
+                : items == _fastTravelSelector ? "Nenhum destino carregado." : "Nenhum Pal carregado.";
+        }
+        _travelListUpdates.Add(UpdateListState);
+        UpdateListState();
+        grid.Controls.Add(listArea, 0, 1);
+        grid.SetRowSpan(listArea, 2);
 
         refresh.Text = refreshText;
         travel.Text = travelText;
@@ -1188,11 +1289,14 @@ internal sealed partial class MainForm : Form
         var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
             TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
         bounds.Inflate(-10, 0);
-        var detailWidth = Math.Min(bounds.Width / 2, TextRenderer.MeasureText(detail, list.Font).Width);
+        var detailWidth = Math.Min(bounds.Width / 2, TextRenderer.MeasureText(detail, list.Font).Width + 18);
         var meta = new Rectangle(bounds.Right - detailWidth, bounds.Y, detailWidth, bounds.Height);
         bounds.Width = Math.Max(0, bounds.Width - detailWidth - 8);
         TextRenderer.DrawText(e.Graphics, name, list.Font, bounds, list.Enabled ? TextMain : TextMuted, flags);
-        TextRenderer.DrawText(e.Graphics, detail, list.Font, meta, TextMuted, flags | TextFormatFlags.Right);
+        meta.Inflate(0, -6);
+        using var badge = new SolidBrush(Color.FromArgb(28, Accent));
+        e.Graphics.FillRoundedRectangle(badge, meta, 9);
+        TextRenderer.DrawText(e.Graphics, detail, list.Font, meta, TextMain, flags | TextFormatFlags.HorizontalCenter);
         e.DrawFocusRectangle();
     }
     private void UpdatePalTravelControls()
@@ -1201,6 +1305,7 @@ internal sealed partial class MainForm : Form
         _refreshPalTravel.Enabled = ready;
         _palTravelList.Enabled = ready && _palTravelList.Items.Count > 0;
         _teleportToPal.Enabled = ready && _palTravelList.SelectedItem is PalTravelTarget;
+        RefreshTravelLists();
     }
 
     private async void RefreshPalTravel()
@@ -1342,26 +1447,11 @@ internal sealed partial class MainForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 420));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
 
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  EDIÇÃO DA EQUIPE", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Atributos dos Pals", 23, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 21, 600, 35);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Edite nível, EXP, potenciais e estrelas dos Pals da equipe.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 60, 720, 18);
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) =>
-        {
-            title.Width = Math.Max(1, heading.ClientSize.Width - title.Left);
-            subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
-        };
-        subtitle.AutoEllipsis = true;
+        var heading = PageHeading("EQUIPE", "Atributos dos Pals", "Compare os valores atuais com os novos antes de aplicar as alterações.");
         layout.Controls.Add(heading, 0, 0);
 
         var picker = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 15, Margin = new Padding(0, 0, 0, 10) };
-        var palLabel = MakeLabel("PAL DA EQUIPE", 7.5F, FontStyle.Bold, TextMuted);
+        var palLabel = MakeLabel("PAL DA EQUIPE", 8, FontStyle.Bold, Accent);
         palLabel.SetBounds(18, 10, 180, 17);
         picker.Controls.Add(palLabel);
         _attributePalSelector.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -1422,8 +1512,8 @@ internal sealed partial class MainForm : Form
         AddAttributeRow(1, "Nível", $"1–{PalAttributeEditor.MaximumPalLevel}", _palLevelCurrent, _palLevelInput);
         AddAttributeRow(2, "Experiência", "EXP acumulada", _palExperienceCurrent, _palExperienceInput);
         AddAttributeRow(3, "Potencial de HP", "0–100", _palHpTalentCurrent, _palHpTalentInput);
-        AddAttributeRow(4, "Potencial de ataque corpo a corpo", "Talent_Melee · 0–100", _palMeleeTalentCurrent, _palMeleeTalentInput);
-        AddAttributeRow(5, "Potencial de ataque à distância", "Talent_Shot · 0–100", _palShotTalentCurrent, _palShotTalentInput);
+        AddAttributeRow(4, "Potencial de ataque corpo a corpo", "0–100", _palMeleeTalentCurrent, _palMeleeTalentInput);
+        AddAttributeRow(5, "Potencial de ataque à distância", "0–100", _palShotTalentCurrent, _palShotTalentInput);
         AddAttributeRow(6, "Potencial de defesa", "0–100", _palDefenseTalentCurrent, _palDefenseTalentInput);
         AddAttributeRow(7, "Estrelas do condensador", $"0–{PalAttributeEditor.MaximumStars} estrelas", _palStarsCurrent, _palStarsInput);
         editor.Controls.Add(rows);
@@ -1454,7 +1544,7 @@ internal sealed partial class MainForm : Form
 
         void AddAttributeRow(int rowIndex, string name, string detail, Label current, NumberStepper input)
         {
-            var row = new Panel { Dock = DockStyle.Fill, BackColor = rowIndex % 2 == 0 ? Card : Color.FromArgb(25, 28, 39), Margin = Padding.Empty };
+            var row = new Panel { Dock = DockStyle.Fill, BackColor = rowIndex % 2 == 0 ? Card : Color.FromArgb(29, 33, 46), Margin = Padding.Empty };
             var label = MakeLabel(name, 9, FontStyle.Bold, TextMain);
             label.SetBounds(12, 8, 260, 20);
             row.Controls.Add(label);
@@ -1489,26 +1579,11 @@ internal sealed partial class MainForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 124));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var heading = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("PALWORLD  /  EDITOR DA EQUIPE", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 0, 420, 18);
-        heading.Controls.Add(eyebrow);
-        var title = MakeLabel("Aptidões de trabalho", 23, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 21, 600, 35);
-        heading.Controls.Add(title);
-        var subtitle = MakeLabel("Escolha um Pal do grupo e personalize cada tarefa.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 60, 640, 18);
-        heading.Controls.Add(subtitle);
-        heading.SizeChanged += (_, _) =>
-        {
-            title.Width = Math.Max(1, heading.ClientSize.Width - title.Left);
-            subtitle.Width = Math.Max(1, heading.ClientSize.Width - subtitle.Left);
-        };
-        subtitle.AutoEllipsis = true;
+        var heading = PageHeading("EQUIPE", "Aptidões de trabalho", "Escolha um Pal e ajuste o nível de cada tarefa.");
         layout.Controls.Add(heading, 0, 0);
 
         var picker = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 15, Margin = new Padding(0, 0, 0, 12) };
-        var palLabel = MakeLabel("MEMBROS DO GRUPO", 7.5F, FontStyle.Bold, TextMuted);
+        var palLabel = MakeLabel("PAL DA EQUIPE", 8, FontStyle.Bold, Accent);
         palLabel.SetBounds(18, 12, 180, 17);
         picker.Controls.Add(palLabel);
         _palSelector.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -1526,7 +1601,7 @@ internal sealed partial class MainForm : Form
             {
                 using var emptyBrush = new SolidBrush(CardRaised);
                 e.Graphics.FillRectangle(emptyBrush, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, "Selecione um Pal do grupo", _palSelector.Font, e.Bounds, TextMuted,
+                TextRenderer.DrawText(e.Graphics, "Selecione um Pal da equipe", _palSelector.Font, e.Bounds, TextMuted,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 return;
             }
@@ -1577,7 +1652,7 @@ internal sealed partial class MainForm : Form
         for (var i = 0; i < WorkSuitabilityCatalog.Items.Count; i++)
         {
             rows.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            var row = new Panel { Dock = DockStyle.Fill, BackColor = i % 2 == 0 ? Card : Color.FromArgb(25, 28, 39), Margin = Padding.Empty };
+            var row = new Panel { Dock = DockStyle.Fill, BackColor = i % 2 == 0 ? Card : Color.FromArgb(29, 33, 46), Margin = Padding.Empty };
             var label = MakeLabel(WorkSuitabilityCatalog.Items[i].Name, 9, FontStyle.Bold, TextMain);
             label.SetBounds(12, 10, 330, 21);
             row.Controls.Add(label);
@@ -1642,19 +1717,28 @@ internal sealed partial class MainForm : Form
         button.Cursor = Cursors.Hand;
     }
 
-    private Control BuildHeader()
+    private static Panel PageHeading(string section, string title, string description, int reserved = 0)
     {
         var panel = new Panel { Dock = DockStyle.Fill, BackColor = Background };
-        var eyebrow = MakeLabel("TRAINERMENU  /  PALWORLD", 8, FontStyle.Bold, Accent);
-        eyebrow.SetBounds(0, 1, 420, 18);
-        panel.Controls.Add(eyebrow);
-        var title = MakeLabel("Visão geral", 24, FontStyle.Bold, TextMain);
-        title.SetBounds(0, 16, 520, 36);
-        panel.Controls.Add(title);
-        var subtitle = MakeLabel("Ajuste sua sessão e os recursos da equipe.", 9.5F, FontStyle.Regular, TextMuted);
-        subtitle.SetBounds(2, 52, 540, 22);
-        panel.Controls.Add(subtitle);
+        var category = MakeLabel($"PALWORLD  /  {section}", 8, FontStyle.Bold, Accent);
+        var heading = MakeLabel(title, 23, FontStyle.Bold, TextMain);
+        var hint = MakeLabel(description, 9.5F, FontStyle.Regular, TextMuted);
+        category.SetBounds(0, 0, 180, 18);
+        heading.SetBounds(0, 20, 180, 37);
+        hint.SetBounds(2, 59, 180, 21);
+        panel.Controls.AddRange([category, heading, hint]);
+        panel.SizeChanged += (_, _) =>
+        {
+            int width = Math.Max(1, panel.ClientSize.Width - reserved);
+            category.Width = heading.Width = width;
+            hint.Width = Math.Max(1, width - 2);
+        };
+        return panel;
+    }
 
+    private Control BuildHeader()
+    {
+        var panel = PageHeading("SESSÃO", "Visão geral", "Ajuste os recursos do personagem, da equipe e do mundo.", 180);
         var status = new RoundedPanel { Size = new Size(168, 40), FillColor = Card, Radius = 20, Anchor = AnchorStyles.Top | AnchorStyles.Right };
         status.Location = new Point(panel.ClientSize.Width - status.Width, 22);
         panel.SizeChanged += (_, _) => status.Left = Math.Max(0, panel.ClientSize.Width - status.Width);
@@ -1803,10 +1887,10 @@ internal sealed partial class MainForm : Form
         var icon = BuildIcon(glyph);
         icon.SetBounds(16, 15, 40, 40);
         card.Controls.Add(icon);
-        var name = MakeLabel(title, 10, FontStyle.Bold, TextMain);
+        var name = MakeLabel(title, 10.5F, FontStyle.Bold, TextMain);
         name.SetBounds(68, 16, 350, 21);
         card.Controls.Add(name);
-        var detail = MakeLabel(subtitle, 8.2F, FontStyle.Regular, TextMuted);
+        var detail = MakeLabel(subtitle, 8.5F, FontStyle.Regular, TextMuted);
         detail.SetBounds(68, 38, 350, 18);
         card.Controls.Add(detail);
         var divider = new Panel { Bounds = new Rectangle(16, 62, 400, 1), BackColor = Border };
@@ -2186,13 +2270,14 @@ internal sealed partial class MainForm : Form
         }
 
         RefreshBuildControls();
-        _inventoryItemCountInput.Enabled = _session.RegistryAvailable && enabled;
+        var canEditInventory = _session.RegistryAvailable && enabled;
+        _inventoryItemCountInput.Enabled = canEditInventory;
         _addInventoryItemButton.Enabled = _session.RegistryAvailable && enabled && _inventoryItemList.SelectedItem is PalItem;
-        if (!enabled)
+        if (!canEditInventory)
         {
-            _inventoryItemStatus.Text = attached
-                ? "Aguardando o personagem local carregar."
-                : "Catálogo para consulta. Edição indisponível nesta prévia.";
+            _inventoryItemStatus.Text = !attached
+                ? "Conecte ao Palworld em mundo solo para editar o inventário."
+                : !enabled ? "Aguardando o personagem local carregar." : "Catálogo disponível. A edição requer uma versão compatível do jogo.";
             _inventoryItemStatus.ForeColor = TextMuted;
         }
         else if (!_inventoryEditingAvailable)
@@ -2200,7 +2285,7 @@ internal sealed partial class MainForm : Form
             _inventoryItemStatus.Text = "Escolha um item, uma operação e a quantidade.";
             _inventoryItemStatus.ForeColor = TextMuted;
         }
-        _inventoryEditingAvailable = enabled;
+        _inventoryEditingAvailable = canEditInventory;
         _captureSwitch.Enabled = _session.RegistryAvailable && enabled;
         _freeCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
         _instantCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
@@ -2273,26 +2358,36 @@ internal sealed partial class MainForm : Form
                 : "Conecte ao Palworld em um mundo solo para listar os destinos.";
             _fastTravelStatus.ForeColor = TextMuted;
         }
+        RefreshTravelLists();
         _mapStatus.Text = string.Join("  ·  ", new[] { _session.ChestKeyStatus, _session.ChestLocatorStatus,
             _session.WorldEspStatus, _session.MapRevealStatus }.Where(status => !string.IsNullOrWhiteSpace(status)));
         _captureStatus.Text = _session.CaptureStatus ?? "Disponível em mundo solo";
         _readTechnologyPointsButton.Enabled = _session.ProfileAvailable && enabled;
-        _experienceMultiplierStatus.Text = _session.ExperienceMultiplierStatus;
-        _experienceMultiplierStatus.ForeColor = _experienceMultiplierStatus.Text.StartsWith("Última EXP ajustada", StringComparison.Ordinal)
+        var experienceStatus = attached
+            ? _session.ExperienceMultiplierStatus
+            : "Conecte ao Palworld em mundo solo para ativar.";
+        var experienceColor = experienceStatus.StartsWith("Última EXP ajustada", StringComparison.Ordinal)
             ? Success
-            : _session.ExperienceMultiplierStatus.Contains("não", StringComparison.OrdinalIgnoreCase) ||
-              _session.ExperienceMultiplierStatus.Contains("somente", StringComparison.OrdinalIgnoreCase)
+            : experienceStatus.Contains("não", StringComparison.OrdinalIgnoreCase) ||
+              experienceStatus.Contains("somente", StringComparison.OrdinalIgnoreCase)
                 ? Warning
                 : TextMuted;
+        if (_experienceMultiplierStatus.Text != experienceStatus)
+            _experienceMultiplierStatus.Text = experienceStatus;
+        if (_experienceMultiplierStatus.ForeColor != experienceColor)
+            _experienceMultiplierStatus.ForeColor = experienceColor;
+
+        var summary = "Taxas padrão até conectar ao personagem";
+        if (enabled)
+        {
+            var (playerRate, teamRate) = GetExperienceRates();
+            summary = $"Personagem {DescribeRate(playerRate, _playerExperienceSwitch.Checked)}   ·   Equipe {DescribeRate(teamRate, _partyExperienceSwitch.Checked)}";
+        }
+        if (_experienceSummary.Text != summary)
+            _experienceSummary.Text = summary;
+
         if (!enabled)
         {
-            _experienceMultiplierSwitch.Checked = false;
-            _experienceMultiplierInput.Enabled = _session.RegistryAvailable && attached;
-            if (!attached)
-            {
-                _experienceMultiplierStatus.Text = "Conecte ao Palworld em mundo solo para ativar.";
-                _experienceMultiplierStatus.ForeColor = TextMuted;
-            }
             _technologyPointsLoaded = false;
             _technologyPointsInput.Enabled = false;
             _ancientTechnologyPointsInput.Enabled = false;
@@ -2420,6 +2515,7 @@ internal sealed partial class MainForm : Form
             _connectButton.Enabled = true;
             UpdatePalTravelControls();
             _refreshFastTravelButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
+            RefreshTravelLists();
             _fastTravelSelector.Enabled = _fastTravelSelector.Items.Count > 0 && _session.HasPlayer;
             _travelButton.Enabled = _fastTravelSelector.SelectedItem is FastTravelDestination && _session.HasPlayer;
         }
@@ -2531,12 +2627,20 @@ internal sealed partial class MainForm : Form
     private void UpdateMinimapSelection()
     {
         var target = _minimapSurface.SelectedTarget;
+        _focusPlayer.Enabled = _lastMinimapPlayer is { } local && MinimapSurface.IsValidPosition(local);
+        _focusDestination.Enabled = target is not null;
         _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable && !_readingMinimap;
-        _minimapSelection.Text = target is null
-            ? "Clique em um marcador no mapa."
-            : target.Kind == MinimapTargetKind.CatalogPoi
-                ? $"{target.Label}  ·  {(target.Position.Z == 0 ? "Sem altitude no catálogo" : "Referência do catálogo")}"
-                : target.Label;
+        _minimapSelection.Text = "Clique em um marcador. Clique de novo para alternar pontos próximos.";
+        if (target is not null)
+        {
+            var position = target.Position;
+            var distance = _lastMinimapPlayer is { } origin && MinimapSurface.IsValidPosition(origin)
+                ? $" · {Vector2.Distance(new(origin.X, origin.Y), new(position.X, position.Y)) / 100:N0} m"
+                : "";
+            var altitude = target.Kind == MinimapTargetKind.CatalogPoi && position.Z == 0
+                ? "sem altitude" : $"Z {position.Z / 100:N1} m";
+            _minimapSelection.Text = $"{target.Label}{distance}\nX {position.X / 100:N0} · Y {position.Y / 100:N0} · {altitude}";
+        }
         _minimapAction.Enabled = (target?.Kind is MinimapTargetKind.FastTravel or MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi) &&
             (target.Kind != MinimapTargetKind.CatalogPoi || (target.World != 0 && target.Position.Z != 0)) &&
             _session.IsAttached && _session.RegistryAvailable && !_readingMinimap &&
@@ -2545,6 +2649,8 @@ internal sealed partial class MainForm : Form
         {
             MinimapTargetKind.FastTravel => "Viajar pelo jogo",
             MinimapTargetKind.Resource => "Teleportar ao recurso",
+            MinimapTargetKind.Pal => "Apenas localização",
+            MinimapTargetKind.CatalogPoi when target.Position.Z == 0 => "Sem altitude para teleporte",
             MinimapTargetKind.CatalogPoi => "Teleportar ao ponto do catálogo",
             _ => "Selecione um destino"
         };
@@ -2608,6 +2714,7 @@ internal sealed partial class MainForm : Form
         _minimapAction.Enabled = false;
         _connectButton.Enabled = false;
         _timer.Stop();
+        _minimapSurface.Enabled = false;
         _minimapStatus.Text = $"Validando o destino {target.Label}...";
         _minimapStatus.ForeColor = TextMuted;
         var marker = new EspMarker(target.Position, target.Label, target.Color,
@@ -2636,6 +2743,8 @@ internal sealed partial class MainForm : Form
             _connectButton.Enabled = true;
             _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable;
             if (_session.IsAttached) _timer.Start();
+            _minimapSurface.Enabled = true;
+            RefreshMinimapFrame(force: false);
             UpdateMinimapSelection();
         }
     }
@@ -3114,8 +3223,13 @@ internal sealed class FeatureSwitch : Control
         using var descBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), 156, 162, 180));
         if (Enabled && (_hovered || Checked || Focused))
         {
-            using var fill = new SolidBrush(Color.FromArgb(_hovered ? 32 : 18, AccentColor));
+            using var fill = new SolidBrush(Color.FromArgb(_hovered ? 40 : 24, AccentColor));
             e.Graphics.FillRoundedRectangle(fill, ClientRectangle, 7);
+        }
+        if (Checked && Enabled)
+        {
+            using var indicator = new SolidBrush(AccentColor);
+            e.Graphics.FillRectangle(indicator, 0, 4, 3, Math.Max(1, Height - 8));
         }
         if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, ClientRectangle, AccentColor, BackColor);
         var showDetail = _showDescription || _status != null;
@@ -3178,6 +3292,13 @@ internal sealed class PremiumButton : Button
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (!Enabled && _navigationGlyph is null)
+        {
+            e.Graphics.Clear(Color.FromArgb(38, 43, 57));
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Color.FromArgb(165, 174, 193),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            return;
+        }
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 

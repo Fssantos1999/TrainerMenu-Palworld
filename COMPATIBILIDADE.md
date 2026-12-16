@@ -1,4 +1,4 @@
-# Compatibilidade — TrainerMenu 1.4.12-preview
+# Compatibilidade — TrainerMenu 1.5.3
 
 Perfil para Palworld Steam build **27199634**, Windows x64, em **mundo solo**. O perfil confere tamanho e timestamp PE do executável e interrompe alterações se a build não corresponder.
 
@@ -39,4 +39,4 @@ O bridge agora identifica o banco de EXP pelo campo `PalGameInstance.ExpDatabase
 
 ## Limites
 
-A versão foi compilada em Release sem avisos nem erros. O usuário já confirmou em gameplay construção/fabricação e pontos de tecnologia; inventário e viagem rápida ainda precisam ser testados em mundo solo. Ignorar sobreposição continua bloqueado até ser encontrado e validado o ponto de código correto.
+A versão 1.5.3 compilou em Release sem avisos ou erros. A navegação e os filtros foram testados localmente. A aplicação de kits e a interface com o jogo conectado ainda precisam de validação.

@@ -119,14 +119,28 @@ internal sealed class MinimapSurface : Control
 
     public void ClearSelection()
     {
+        _lastClick = null;
         if (_selected is null) return;
         _selected = null;
         Invalidate();
         SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public void FocusPosition(Vector3 position)
+    {
+        if (!IsValidPosition(position)) return;
+        _lastClick = null;
+        _zoom = Math.Max(4f, _zoom);
+        _pan = PointF.Empty;
+        var point = WorldToScreen(position, GetMapBounds());
+        _pan = new PointF(ClientSize.Width / 2f - point.X, ClientSize.Height / 2f - point.Y);
+        ClampPan();
+        Invalidate();
+    }
+
     public void ResetView()
     {
+        _lastClick = null;
         _zoom = 1f;
         _pan = PointF.Empty;
         Invalidate();
@@ -167,8 +181,10 @@ internal sealed class MinimapSurface : Control
         using var outlineSelected = new Pen(Color.White, 2.5F);
         try
         {
-            foreach (var target in _targets)
+            for (var i = 0; i <= _targets.Length; i++)
             {
+                var target = i == _targets.Length ? _selected : _targets[i];
+                if (target is null || (i < _targets.Length && target.Key == _selected?.Key)) continue;
                 var point = WorldToScreen(target.Position, mapBounds);
                 if (!ClientRectangle.Contains(Point.Round(point))) continue;
                 var selected = _selected?.Key == target.Key;
@@ -224,7 +240,7 @@ internal sealed class MinimapSurface : Control
 
         using var footerFill = new SolidBrush(Color.FromArgb(218, 10, 15, 22));
         using var footerFont = new Font("Segoe UI", 8F, FontStyle.Bold);
-        var footer = $"ZOOM {_zoom:P0}   ·   {_targets.Length} marcador(es)   ·   roda do mouse: zoom   ·   arraste: mover";
+        var footer = $"ZOOM {_zoom:P0}   ·   {_targets.Length} marcador(es)   ·   roda: zoom   ·   arraste: mover   ·   botão direito: limpar";
         var footerBounds = new Rectangle(12, Math.Max(8, ClientSize.Height - 34), Math.Max(80, ClientSize.Width - 24), 24);
         graphics.FillRectangle(footerFill, footerBounds);
         TextRenderer.DrawText(graphics, footer, footerFont, footerBounds, TextMuted,
@@ -235,6 +251,7 @@ internal sealed class MinimapSurface : Control
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
+        _lastClick = null;
         var oldBounds = GetMapBounds();
         var anchorX = (e.X - oldBounds.Left) / oldBounds.Width;
         var anchorY = (e.Y - oldBounds.Top) / oldBounds.Height;
@@ -249,37 +266,17 @@ internal sealed class MinimapSurface : Control
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Button != MouseButtons.Left) return;
-        MinimapTarget? selected = null;
-        var bestDistance = 15f * 15f;
-        if (_mapImage is not null)
+        if (e.Button == MouseButtons.Right)
         {
-            var bounds = GetMapBounds();
-            foreach (var target in _targets)
-            {
-                var point = WorldToScreen(target.Position, bounds);
-                if (!ClientRectangle.Contains(Point.Round(point))) continue;
-                var distance = DistanceSquared(point, e.Location);
-                if (distance > bestDistance) continue;
-                bestDistance = distance;
-                selected = target;
-            }
-        }
-        if (selected is not null)
-        {
-            _selected = selected;
-            _dragging = false;
-            Invalidate();
-            SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
+            ClearSelection();
             return;
         }
-        _selected = null;
+        if (e.Button != MouseButtons.Left) return;
         _dragging = true;
         _dragMoved = false;
         _dragOrigin = e.Location;
         _panOrigin = _pan;
         Cursor = Cursors.SizeAll;
-        SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -289,6 +286,8 @@ internal sealed class MinimapSurface : Control
         var dx = e.X - _dragOrigin.X;
         var dy = e.Y - _dragOrigin.Y;
         _dragMoved |= Math.Abs(dx) + Math.Abs(dy) > 2;
+        if (!_dragMoved) return;
+        _lastClick = null;
         _pan = new PointF(_panOrigin.X + dx, _panOrigin.Y + dy);
         ClampPan();
         Invalidate();
@@ -297,10 +296,40 @@ internal sealed class MinimapSurface : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        if (e.Button != MouseButtons.Left) return;
+        if (e.Button != MouseButtons.Left || !_dragging) return;
         _dragging = false;
         Cursor = Cursors.Hand;
-        if (!_dragMoved) Invalidate();
+        if (!_dragMoved && _mapImage is not null) SelectAt(e.Location);
+    }
+
+    private Point? _lastClick;
+
+    private void SelectAt(Point location)
+    {
+        if (_lastClick is { } anchor && DistanceSquared(anchor, location) <= 9)
+            location = anchor;
+        var bounds = GetMapBounds();
+        var hits = new List<(MinimapTarget Target, float Distance)>();
+        foreach (var target in _targets)
+        {
+            var point = WorldToScreen(target.Position, bounds);
+            var distance = DistanceSquared(point, location);
+            if (distance <= 15 * 15 && ClientRectangle.Contains(Point.Round(point)))
+                hits.Add((target, distance));
+        }
+
+        var ordered = hits.OrderBy(hit => hit.Distance)
+            .ThenBy(hit => hit.Target.Key, StringComparer.Ordinal).ToArray();
+        var index = 0;
+        if (_lastClick is { } previous && DistanceSquared(previous, location) <= 9 && ordered.Length > 1)
+        {
+            var current = Array.FindIndex(ordered, hit => hit.Target.Key == _selected?.Key);
+            index = (current + 1) % ordered.Length;
+        }
+        _lastClick = location;
+        _selected = ordered.Length == 0 ? null : ordered[index].Target;
+        Invalidate();
+        SelectedTargetChanged?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnMouseLeave(EventArgs e)

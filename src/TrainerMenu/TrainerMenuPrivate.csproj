@@ -10,16 +10,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TrainerMenuPrivate</AssemblyName>
     <RootNamespace>TrainerMenuExternal</RootNamespace>
-    <Version>1.4.12-preview</Version>
+    <Version>1.5.3</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Data\Catalogs\PalPassiveCatalog.tsv" LogicalName="TrainerMenuExternal.PalPassiveCatalog.tsv" />
+    <EmbeddedResource Include="Data\Catalogs\PalItemNames.pt-BR.tsv" WithCulture="false" LogicalName="TrainerMenuExternal.PalItemNames.pt-BR.tsv" />
+    <EmbeddedResource Include="Data\Catalogs\InventoryRarity.tsv" LogicalName="TrainerMenuExternal.InventoryRarity.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalItemCatalog.tsv" LogicalName="TrainerMenuExternal.PalItemCatalog.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalSpeciesNames.tsv" LogicalName="TrainerMenuExternal.PalSpeciesNames.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalWazaCatalog.tsv" LogicalName="TrainerMenuExternal.PalWazaCatalog.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalNameIndexFallback.tsv" LogicalName="TrainerMenuExternal.PalNameIndexFallback.tsv" />
+    <Content Include="Assets\InventoryIcons\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\T_WorldMap.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\pois.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\PAL-ATLAS-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

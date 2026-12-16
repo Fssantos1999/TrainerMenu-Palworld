@@ -1,6 +1,7 @@
 # TrainerMenu — contexto ativo
 
-- Versão fonte: 1.4.12-preview para Palworld Steam build 27199634.
+- 1.5.3 atualiza as nove abas e o mapa. O catálogo inclui 1.384 itens com nomes em português e raridades por ID. A validação dos kits com o jogo conectado está pendente.
+- Versão fonte: 1.5.3 para Palworld Steam build 27199634.
 - Escopo: mundo solo; perfil interrompe alterações em builds diferentes.
 - O usuário confirmou que os recursos recentes de construção e fabricação estão funcionando.
 - `GUObjectArray` foi confirmado pelo UE4SS Debugging Tools no RVA `0x9193D40`; leitura ao vivo mostrou 328.707 objetos em seis blocos.

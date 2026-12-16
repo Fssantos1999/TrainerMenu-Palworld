@@ -1,12 +1,12 @@
 # TrainerMenu — Palworld
 
-**Palworld Steam build 27199634 · Windows x64 · Mundo solo**
+**Código-fonte 1.5.3 · Palworld Steam build 27199634 · Windows x64 · Mundo solo**
 
-[Baixar a prévia 1.4.12](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.4.12-preview) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
+[Baixar o executável anterior (1.4.12-preview)](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.4.12-preview) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
-A versão 1.4.12 atualiza o teleporte do catálogo no mapa e inclui a correção de EXP da DLL 1.4.11. A adição de itens, a viagem rápida e a edição de aptidões dos Pals foram confirmadas pelo usuário em jogo.
+A versão 1.5.3 padroniza as telas do trainer e inclui filtros de raridade, favoritos, histórico e kits personalizados. Use Ctrl+F para buscar no inventário ou no mapa. Para executar a 1.5.3, compile os projetos conforme as instruções abaixo.
 
 > **Escopo:** o perfil incluído é para Palworld **Steam build 27199634** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
 
@@ -132,3 +132,5 @@ O Trainer usa nomes de processo, estruturas e offsets internos do perfil de jogo
 Use somente em mundo solo e faça cópia de segurança dos saves antes de usar ferramentas externas que alteram estado do jogo. O projeto não promete compatibilidade futura nem recuperação de save corrompido.
 
 Ao relatar um problema, informe a versão/build do Palworld, a versão do Trainer, a função usada e a mensagem de status ou erro. Não anexe saves ou logs com dados pessoais sem revisar seu conteúdo.
+
+Os nomes em português usam o [PalDB](https://paldb.cc/pt/Items) como referência, com traduções complementares. As raridades seguem os IDs das variantes do [PalSphere](https://palsphere.app), [dados da versão 1.0.5](https://github.com/palsphere/palsphere-data/tree/78033d70029edb10ec4c17f89d55d8c7f79819f4). Para usar ícones locais, coloque arquivos PNG em `Assets/InventoryIcons` com o ID do item como nome, por exemplo `Wood.png`.

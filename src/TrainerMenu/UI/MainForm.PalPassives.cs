@@ -22,6 +22,23 @@ internal sealed partial class MainForm
     private PremiumButton? _palPassivesNavigation;
     private PalPassiveSnapshot? _passiveSnapshot;
 
+    private static void DrawTeamListItem(object? sender, DrawItemEventArgs e)
+    {
+        if (sender is not ListBox list || e.Index < 0 || e.Index >= list.Items.Count) return;
+        var selected = e.State.HasFlag(DrawItemState.Selected);
+        using var fill = new SolidBrush(selected ? AccentSoft : CardRaised);
+        e.Graphics.FillRectangle(fill, e.Bounds);
+        if (selected)
+        {
+            using var accent = new SolidBrush(Accent);
+            e.Graphics.FillRectangle(accent, e.Bounds.Left, e.Bounds.Top + 4, 3, e.Bounds.Height - 8);
+        }
+        TextRenderer.DrawText(e.Graphics, list.GetItemText(list.Items[e.Index]), list.Font,
+            Rectangle.Inflate(e.Bounds, -10, 0), TextMain, TextFormatFlags.VerticalCenter |
+            TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        e.DrawFocusRectangle();
+    }
+
     private Control BuildPalPassivesPage()
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Background };
@@ -32,7 +49,7 @@ internal sealed partial class MainForm
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        Add(MakeLabel("Passivas dos Pals", 23, FontStyle.Bold, TextMain), 56);
+        Add(PageHeading("EQUIPE", "Passivas dos Pals", "Selecione uma passiva equipada e confira o efeito da substituta."), 88);
 
         var team = CardPanel();
         var picker = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Card };
@@ -68,18 +85,8 @@ internal sealed partial class MainForm
         _currentPassives.BackColor = CardRaised;
         _currentPassives.ForeColor = TextMain;
         _currentPassives.DrawMode = DrawMode.OwnerDrawFixed;
-        _currentPassives.ItemHeight = 31;
-        _currentPassives.DrawItem += (_, e) =>
-        {
-            if (e.Index < 0) return;
-            var selected = e.State.HasFlag(DrawItemState.Selected);
-            using var brush = new SolidBrush(selected ? AccentSoft : CardRaised);
-            e.Graphics.FillRectangle(brush, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, _currentPassives.Items[e.Index].ToString(), e.Font,
-                Rectangle.Inflate(e.Bounds, -8, 0), selected ? Accent : TextMain,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
-            e.DrawFocusRectangle();
-        };
+        _currentPassives.ItemHeight = 34;
+        _currentPassives.DrawItem += DrawTeamListItem;
         equipped.Controls.Add(Field(_currentPassives, _emptyPassives, "Selecione um Pal da equipe."));
         _passiveCount.Dock = DockStyle.Bottom;
         _passiveCount.Height = 46;
