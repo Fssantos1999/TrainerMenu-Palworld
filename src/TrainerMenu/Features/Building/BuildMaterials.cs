@@ -2,12 +2,16 @@ namespace TrainerMenuExternal;
 
 internal sealed class BuildMaterials(bool instant = false)
 {
-    // Steam 1.0.5: the world map stores the row inline. The composite table stores a row pointer.
+    // The SDK confirms the row fields. Container layouts remain the original trainer's UE container model.
     private readonly record struct MapLayout(ulong Offset, int Stride, bool Inline);
     private static readonly MapLayout WorldLayout = new(0x28, 0xA8, true);
     private static readonly MapLayout TableLayout = new(0x30, 0x18, false);
-    private static readonly int[] CountOffsets = [0x3C, 0x48, 0x54, 0x60];
-    private const int WorkAmountOffset = 0x24; // FPalBuildObjectData.RequiredBuildWorkAmount
+    private static readonly int[] CountOffsets =
+    [
+        checked((int)GameProfile.BuildObjectMaterial1Count), checked((int)GameProfile.BuildObjectMaterial2Count),
+        checked((int)GameProfile.BuildObjectMaterial3Count), checked((int)GameProfile.BuildObjectMaterial4Count)
+    ];
+    private const int WorkAmountOffset = checked((int)GameProfile.BuildObjectRequiredWork);
     private const int RowPrefixSize = 0x64;
     private const int MaxRows = 8192;
 

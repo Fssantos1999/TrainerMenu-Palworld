@@ -2,28 +2,33 @@ namespace TrainerMenuExternal;
 
 internal sealed class InstantCrafting
 {
-    // Steam 1.0.5. Use the station's existing automatic-work mechanism.
-    private const ulong ConverterVtable = 0x75B8118;
-    private const ulong ModelVtable = 0x757C0B8;
-    private const ulong WorkVtable = 0x78847B8;
+    // Steam build 27199634. Vtables were read from the loaded UE4SS objects;
+    // member offsets are from this build's UE4SS SDK headers.
+    private const ulong MapObjectModelVtable = 0x71EEE40;
+    private const ulong ConvertItemModelVtable = 0x71A28D0;
+    private const ulong WorkeeModuleVtable = 0x7232698;
+    private const ulong WorkProgressVtable = 0x74CFDA0;
+
     private const ulong Outer = 0x20;
-    private const ulong ConverterRate = 0xE8;
-    private const ulong ActorModel = 0x390;
     private const ulong ConcreteModel = 0x238;
-    private const ulong WorkeeModule = 0x210;
+    private const ulong WorkeeModuleCache = 0x210;
     private const ulong TargetWork = 0x40;
-    private const ulong WorkOwner = 0x390;
-    private const ulong WorkRate = 0x3F8;
-    private const ulong PendingProducts = 0x29C;
-    private const ulong IsWorkable = 0x2A0;
+    private const ulong PendingProducts = 0x2B0;
+    private const ulong IsWorkable = 0x2E8;
+    private const ulong WorkSpeedAdditionalRate = 0x300;
+    private const ulong AutoWorkSelfAmountBySec = 0x408;
+    private const ulong CachedOwnerMapObjectConcreteModel = 0x3A0;
     private const float FastRate = 1_000_000f;
     private const long ScanIntervalMs = 5_000;
 
     private readonly record struct GameObject(ulong Address, ulong Vtable, int Index);
-    private readonly record struct Station(GameObject Component, ulong Actor, float OriginalRate);
-    private readonly record struct Work(GameObject Progress, ulong Model, float OriginalRate);
+    private readonly record struct Station(GameObject Model, GameObject Converter, GameObject Workee,
+        GameObject WorkProgress, ulong Manager, float OriginalConverterRate, float OriginalAutoWorkRate);
+    private readonly record struct StationState(GameObject Model, GameObject Converter, GameObject Workee,
+        GameObject WorkProgress, ulong Manager, float ConverterRate, float AutoWorkRate,
+        int PendingProducts, byte IsWorkable);
+
     private readonly Dictionary<ulong, Station> _stations = new();
-    private readonly Dictionary<ulong, Work> _work = new();
     private readonly FreeCrafting _recipes = new(fast: true);
     private ulong _world;
     private long _nextScan;
@@ -40,8 +45,7 @@ internal sealed class InstantCrafting
         }
 
         _requested = true;
-        if (!memory.TryRead(worldStorage, out ulong world) || !Addressing.IsPlausible(world) ||
-            !memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) || driver != 0)
+        if (!IsSolo(memory, worldStorage, out var world))
         {
             Reset(memory);
             Status ??= "Fabricação instantânea requer mundo solo.";
@@ -69,50 +73,53 @@ internal sealed class InstantCrafting
         var failed = 0;
         foreach (var (address, saved) in _stations.ToArray())
         {
-            if (!SameObject(memory, saved.Component))
+            if (!SameObject(memory, saved.Model) ||
+                !TryReadStation(memory, saved.Model, world, out var current) ||
+                current.Converter != saved.Converter)
             {
                 _stations.Remove(address);
                 continue;
             }
 
-            if (!TryReadStation(memory, saved.Component, world, out var actor, out var work, out var model) ||
-                !memory.TryRead(saved.Component.Address + ConverterRate, out float currentRate) ||
-                !IsRate(currentRate))
-                continue;
+            var station = saved;
+            if (current.WorkProgress != station.WorkProgress || current.Workee != station.Workee)
+            {
+                station = station with
+                {
+                    Workee = current.Workee,
+                    WorkProgress = current.WorkProgress,
+                    OriginalAutoWorkRate = current.AutoWorkRate
+                };
+                _stations[address] = station;
+            }
 
             found++;
-            if (currentRate != FastRate)
+            if (current.ConverterRate != FastRate)
             {
-                if (!memory.TryWrite(saved.Component.Address + ConverterRate, FastRate))
+                if (!IsRate(current.ConverterRate) ||
+                    !memory.TryWrite(station.Converter.Address + WorkSpeedAdditionalRate, FastRate))
                 {
                     failed++;
                     continue;
                 }
-                _stations[address] = new Station(saved.Component, actor, currentRate);
             }
 
-            if (!memory.TryRead(model + PendingProducts, out int remaining) || remaining <= 0 ||
-                !memory.TryRead(model + IsWorkable, out byte workable) || workable != 1 ||
-                !memory.TryRead(work.Address + WorkRate, out float actual) || !IsRate(actual))
+            if (current.PendingProducts <= 0 || current.IsWorkable != 1)
                 continue;
 
-            if (_work.TryGetValue(work.Address, out var recorded) && recorded.Progress != work)
-                _work.Remove(work.Address);
-
-            if (actual == FastRate)
+            if (current.AutoWorkRate != FastRate)
             {
-                _work.TryAdd(work.Address, new Work(work, model, _stations[address].OriginalRate));
-                continue;
+                if (!IsRate(current.AutoWorkRate) ||
+                    !memory.TryWrite(station.WorkProgress.Address + AutoWorkSelfAmountBySec, FastRate))
+                {
+                    failed++;
+                    continue;
+                }
             }
-
-            if (memory.TryWrite(work.Address + WorkRate, FastRate))
-                _work[work.Address] = new Work(work, model, actual);
-            else
-                failed++;
         }
 
         Status = failed > 0 ? "Não foi possível acelerar todas as bancadas." :
-            found > 0 ? $"Fabricação automática ativa em {found} estações." :
+            found > 0 ? $"Fabricação instantânea ativa em {found} estações." :
             "Aguardando uma bancada de fabricação carregada.";
     }
 
@@ -123,26 +130,25 @@ internal sealed class InstantCrafting
         {
             foreach (var station in _stations.Values)
             {
-                if (!SameObject(memory, station.Component) ||
-                    !memory.TryRead(station.Component.Address + Outer, out ulong actor) || actor != station.Actor)
+                if (!SameObject(memory, station.Model) || !SameObject(memory, station.Converter) ||
+                    !TryReadStation(memory, station.Model, _world, out var current) ||
+                    current.Converter != station.Converter)
                     continue;
 
-                restored &= RestoreRate(memory, station.Component.Address + ConverterRate, station.OriginalRate);
-                if (TryReadStation(memory, station.Component, _world, out _, out var work, out _) &&
-                    !_work.ContainsKey(work.Address))
-                    restored &= RestoreRate(memory, work.Address + WorkRate, station.OriginalRate);
+                restored &= RestoreRate(memory, station.Converter.Address + WorkSpeedAdditionalRate,
+                    station.OriginalConverterRate);
+                if (current.WorkProgress == station.WorkProgress &&
+                    SameObject(memory, station.WorkProgress) &&
+                    memory.TryRead(station.WorkProgress.Address + CachedOwnerMapObjectConcreteModel, out ulong owner) &&
+                    owner == station.Converter.Address)
+                    restored &= RestoreRate(memory, station.WorkProgress.Address + AutoWorkSelfAmountBySec,
+                        station.OriginalAutoWorkRate);
             }
-
-            foreach (var work in _work.Values)
-                if (SameObject(memory, work.Progress) &&
-                    memory.TryRead(work.Progress.Address + WorkOwner, out ulong owner) && owner == work.Model)
-                    restored &= RestoreRate(memory, work.Progress.Address + WorkRate, work.OriginalRate);
         }
 
         _recipes.Reset(memory);
-        Status = restored ? _recipes.Status : "Reinicie o Palworld para restaurar a velocidade original.";
+        Status = !restored ? "Reinicie o Palworld para restaurar a velocidade original." : _recipes.Status;
         _stations.Clear();
-        _work.Clear();
         _world = 0;
         _nextScan = 0;
         _requested = false;
@@ -150,48 +156,59 @@ internal sealed class InstantCrafting
 
     private void DiscoverStations(MemoryReader memory, ulong world)
     {
-        if (!GameObjectRegistry.TryFind(memory, ConverterVtable, 0, out var candidates, out _))
+        if (!GameObjectRegistry.TryFind(memory, MapObjectModelVtable, 0, out var candidates, out _))
             return;
 
         foreach (var address in candidates)
-            if (TryReadObject(memory, address, ConverterVtable, out var component) &&
-                TryReadStation(memory, component, world, out var actor, out _, out _) &&
-                memory.TryRead(address + ConverterRate, out float rate) && IsRate(rate) && rate != FastRate &&
-                (!_stations.TryGetValue(address, out var station) || station.Component != component))
-                _stations[address] = new Station(component, actor, rate);
-
-        foreach (var (address, work) in _work.ToArray())
-            if (!SameObject(memory, work.Progress))
-                _work.Remove(address);
-    }
-
-    private static bool TryReadStation(MemoryReader memory, GameObject component, ulong world, out ulong actor,
-        out GameObject work, out ulong model)
-    {
-        actor = model = 0;
-        work = default;
-        return memory.TryRead(component.Address + Outer, out actor) && BelongsToWorld(memory, actor, world) &&
-            memory.TryRead(actor + ActorModel, out ulong mapObject) && Addressing.IsPlausible(mapObject) &&
-            memory.TryRead(mapObject + ConcreteModel, out model) &&
-            TryReadObject(memory, model, ModelVtable, out _) &&
-            memory.TryRead(model + WorkeeModule, out ulong module) && Addressing.IsPlausible(module) &&
-            memory.TryRead(module + TargetWork, out ulong progress) &&
-            TryReadObject(memory, progress, WorkVtable, out work) &&
-            memory.TryRead(progress + WorkOwner, out ulong owner) && owner == model;
-    }
-
-    private static bool BelongsToWorld(MemoryReader memory, ulong actor, ulong world)
-    {
-        var owner = actor;
-        for (var depth = 0; depth < 8; depth++)
         {
-            if (owner == world)
-                return true;
-            if (!Addressing.IsPlausible(owner) || !memory.TryRead(owner + Outer, out owner))
-                return false;
+            if (!TryReadObject(memory, address, MapObjectModelVtable, out var model) ||
+                !TryReadStation(memory, model, world, out var current))
+                continue;
+
+            if (_stations.TryGetValue(current.Converter.Address, out var previous) &&
+                SameObject(memory, previous.Converter) && previous.WorkProgress == current.WorkProgress &&
+                previous.Workee == current.Workee)
+                continue;
+
+            _stations[current.Converter.Address] = new Station(current.Model, current.Converter, current.Workee,
+                current.WorkProgress, current.Manager, current.ConverterRate, current.AutoWorkRate);
         }
-        return false;
+
+        foreach (var (address, station) in _stations.ToArray())
+            if (!SameObject(memory, station.Model) || !SameObject(memory, station.Converter))
+                _stations.Remove(address);
     }
+
+    private static bool TryReadStation(MemoryReader memory, GameObject model, ulong world, out StationState state)
+    {
+        state = default;
+        if (!SameObject(memory, model) ||
+            !memory.TryRead(model.Address + Outer, out ulong manager) || !Addressing.IsPlausible(manager) ||
+            !memory.TryRead(manager + Outer, out ulong managerWorld) || managerWorld != world ||
+            !memory.TryRead(model.Address + ConcreteModel, out ulong converterAddress) ||
+            !TryReadObject(memory, converterAddress, ConvertItemModelVtable, out var converter) ||
+            !memory.TryRead(converterAddress + Outer, out ulong converterManager) || converterManager != manager ||
+            !memory.TryRead(converterAddress + WorkeeModuleCache, out ulong workeeAddress) ||
+            !TryReadObject(memory, workeeAddress, WorkeeModuleVtable, out var workee) ||
+            !memory.TryRead(workeeAddress + TargetWork, out ulong workAddress) ||
+            !TryReadObject(memory, workAddress, WorkProgressVtable, out var workProgress) ||
+            !memory.TryRead(workAddress + CachedOwnerMapObjectConcreteModel, out ulong workOwner) ||
+            workOwner != converterAddress ||
+            !memory.TryRead(converterAddress + WorkSpeedAdditionalRate, out float converterRate) ||
+            !IsRate(converterRate) ||
+            !memory.TryRead(converterAddress + PendingProducts, out int pendingProducts) || pendingProducts < 0 ||
+            !memory.TryRead(converterAddress + IsWorkable, out byte isWorkable) || isWorkable > 1 ||
+            !memory.TryRead(workAddress + AutoWorkSelfAmountBySec, out float autoWorkRate) || !IsRate(autoWorkRate))
+            return false;
+
+        state = new StationState(model, converter, workee, workProgress, manager, converterRate,
+            autoWorkRate, pendingProducts, isWorkable);
+        return true;
+    }
+
+    private static bool IsSolo(MemoryReader memory, ulong storage, out ulong world) =>
+        memory.TryRead(storage, out world) && Addressing.IsPlausible(world) &&
+        memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) && driver == 0;
 
     private static bool TryReadObject(MemoryReader memory, ulong address, ulong vtableOffset, out GameObject obj)
     {

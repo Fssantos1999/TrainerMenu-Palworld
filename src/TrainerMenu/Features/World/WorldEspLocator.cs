@@ -48,7 +48,7 @@ internal sealed class WorldEspLocator
     private const ulong SaveRarePal = 0x50;
     private const ulong SaveCharacterClass = 0x18;
     private const ulong SaveHealth = 0x78;
-    private const ulong IndividualInstanceGuid = 0x330;
+    private const ulong IndividualInstanceGuid = GameProfile.IndividualInstanceGuid;
     private const ulong MapSpawnerBaseObjectName = 0x18;
     private const long RefreshIntervalMs = 1500;
     private static readonly Color PalColor = Color.FromArgb(192, 167, 255);

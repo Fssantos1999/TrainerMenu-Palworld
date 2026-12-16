@@ -1,19 +1,18 @@
 using System.Numerics;
-using System.Text;
 
 namespace TrainerMenuExternal;
 
 internal sealed class WorldChests
 {
-    // Steam 1.0.5. APalMapObjectManager and its world-owned model registry.
-    private const ulong ManagerVtable = 0x75B72A0;
-    private const ulong ChestVtable = 0x75F5570;
+    // Steam build 27199634. Vtables confirmed on the loaded world.
+    private const ulong ManagerVtable = 0x71DEF90;
+    private const ulong ChestVtable = 0x7220690;
     private const ulong ModelMap = 0x2D0;
-    private const ulong CommonKeyMap = 0x8B0;
-    private const ulong StageId = 0x394;
+    private const ulong CommonKeyMap = 0x900;
+    private const int StageId = 0x39C;
+    private const int StageValid = StageId + 0x10;
     private const int MapEntrySize = 32;
     private const int KeyEntrySize = 20;
-    private const ulong NamePool = 0x9481280;
     private static readonly byte[] KeyGrades = [1, 3, 5];
 
     private ulong _manager;
@@ -48,7 +47,7 @@ internal sealed class WorldChests
         {
             Markers = [];
             LocatorStatus = null;
-            KeyStatus = null;
+            RestoreKeys(memory);
             return;
         }
 
@@ -94,9 +93,9 @@ internal sealed class WorldChests
 
         if (_keyEdits.Count == KeyGrades.Length)
         {
-            if (!TryReadKeyMap(memory, out var data) || data != _keyData)
-                RestoreKeys(memory);
-            return;
+            if (TryReadKeyMap(memory, out var data) && data == _keyData &&
+                _keyEdits.All(edit => memory.TryRead(data + (ulong)(edit.Slot * KeyEntrySize + 4), out ulong name) && name == 0))
+                return;
         }
 
         if (!RestoreKeys(memory))
@@ -178,7 +177,7 @@ internal sealed class WorldChests
     {
         var address = _manager + ModelMap;
         var header = new byte[0x38];
-        if (!memory.TryReadBlock(address, header))
+        if (!NamePoolLocator.TryGetPool(memory, out var pool) || !memory.TryReadBlock(address, header))
             return [];
 
         var data = BitConverter.ToUInt64(header, 0);
@@ -200,7 +199,8 @@ internal sealed class WorldChests
             return [];
 
         var results = new List<Vector3>();
-        var modelData = new byte[0x16C];
+        const int modelSliceStart = 0x238;
+        var modelData = new byte[StageValid - modelSliceStart + 1];
         for (var slot = 0; slot < count; slot++)
         {
             if ((flags[slot / 8] & (1 << (slot % 8))) == 0)
@@ -211,12 +211,14 @@ internal sealed class WorldChests
                 !memory.TryRead(chest, out ulong vtable) || vtable != memory.ModuleBase + ChestVtable ||
                 !memory.TryRead(chest + 0xC0, out byte disposed) || disposed != 0 ||
                 !memory.TryRead(chest + 0x248, out ushort gradeAndType) || gradeAndType > 5 ||
-                !memory.TryRead(model + 0x15C, out uint itemName) || !HasName(memory, itemName, "TreasureBox") ||
+                !memory.TryRead(model + 0x15C, out uint itemName) ||
+                !NamePoolLocator.TryReadEntry(memory, pool, itemName, out var name) || name != "TreasureBox" ||
                 !memory.TryRead(chest + 0x270, out byte opened) || opened != 0 ||
                 !memory.TryReadBlock(model + 0x238, modelData) ||
                 BitConverter.ToUInt64(modelData) != chest ||
-                new Guid(modelData.AsSpan((int)StageId - 0x238, 16)) != Guid.Empty ||
-                !TryReadVector(modelData, 0x2B0 - 0x238, out var position))
+                new Guid(modelData.AsSpan(StageId - modelSliceStart, 16)) != Guid.Empty ||
+                modelData[StageValid - modelSliceStart] != 0 ||
+                !TryReadVector(modelData, 0x2B0 - modelSliceStart, out var position))
                 continue;
 
             results.Add(position);
@@ -226,7 +228,7 @@ internal sealed class WorldChests
 
     private bool TryDisableKeys(MemoryReader memory)
     {
-        if (!TryReadKeyMap(memory, out var data))
+        if (!NamePoolLocator.TryGetPool(memory, out var pool) || !TryReadKeyMap(memory, out var data))
             return false;
 
         var original = new ulong[KeyGrades.Length];
@@ -235,7 +237,8 @@ internal sealed class WorldChests
             var slot = data + (ulong)(i * KeyEntrySize);
             if (!memory.TryRead(slot, out byte grade) || grade != KeyGrades[i] ||
                 !memory.TryRead(slot + 4, out original[i]) || original[i] > uint.MaxValue ||
-                !HasName(memory, (uint)original[i], $"TreasureBoxKey0{i + 1}"))
+                !NamePoolLocator.TryReadEntry(memory, pool, (uint)original[i], out var name) ||
+                name != $"TreasureBoxKey0{i + 1}")
                 return false;
         }
 
@@ -251,6 +254,11 @@ internal sealed class WorldChests
                 return false;
             }
             _keyEdits.Add((i, original[i]));
+            if (!memory.TryRead(keyAddress, out ulong applied) || applied != 0)
+            {
+                RestoreKeys(memory);
+                return false;
+            }
         }
         return true;
     }
@@ -266,8 +274,13 @@ internal sealed class WorldChests
 
     private bool RestoreKeys(MemoryReader memory)
     {
-        if (_keyEdits.Count != 0 && !memory.HasExited && TryReadKeyMap(memory, out var data) && data == _keyData)
+        if (_keyEdits.Count != 0 && !memory.HasExited)
         {
+            if (!TryReadKeyMap(memory, out var data) || data != _keyData)
+            {
+                KeyStatus = "Não foi possível reconfirmar a tabela de chaves para restaurá-la.";
+                return false;
+            }
             for (var i = _keyEdits.Count - 1; i >= 0; i--)
             {
                 var edit = _keyEdits[i];
@@ -287,22 +300,6 @@ internal sealed class WorldChests
         _keyData = 0;
         KeyStatus = null;
         return true;
-    }
-
-    private static bool HasName(MemoryReader memory, uint id, string expected)
-    {
-        var pool = memory.ModuleBase + NamePool;
-        var block = id >> 16;
-        if (block >= 8192 || !memory.TryRead(pool + 8, out uint lastBlock) || block > lastBlock ||
-            !memory.TryRead(pool + 0x10 + block * 8, out ulong data) || !Addressing.IsPlausible(data))
-            return false;
-
-        var entry = data + (id & 0xFFFF) * 2;
-        if (!memory.TryRead(entry, out ushort header) || (header & 1) != 0 || (header >> 6) != expected.Length)
-            return false;
-
-        var bytes = new byte[expected.Length];
-        return memory.TryReadBlock(entry + 2, bytes) && Encoding.ASCII.GetString(bytes) == expected;
     }
 
     private static bool TryReadVector(byte[] data, int offset, out Vector3 vector)

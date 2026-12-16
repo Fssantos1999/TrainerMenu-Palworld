@@ -2,21 +2,17 @@ namespace TrainerMenuExternal;
 
 internal sealed class FreeCrafting(bool fast = false)
 {
-    private const ulong MasterDataTables = 0x4C8; // PalGameInstance
-    private const ulong MasterRecipeTable = 0x38;
-    private const ulong MasterRecipeAccess = 0x40;
-    private const ulong AccessDataTable = 0x28;
-    private const ulong MasterVtable = 0x7606758; // Steam 1.0.5
-    private const ulong AccessVtable = 0x76059C0;
-    private const ulong CompositeVtable = 0x80DD048;
-    private const ulong DataTableVtable = 0x68B80C8;
-    private const ulong RowStruct = 0x28;
-    private const ulong RowMap = 0x30;
-    private const ulong ParentTables = 0xB0;
+    private const ulong MasterDataTables = GameProfile.PalGameInstanceMasterDataTables;
+    private const ulong MasterRecipeTable = GameProfile.PalMasterDataTablesItemRecipeData;
+    private const ulong MasterRecipeAccess = GameProfile.PalMasterDataTablesItemRecipeAccess;
+    private const ulong AccessDataTable = GameProfile.PalMasterDataTableAccessDataTable;
+    private const ulong RowStruct = GameProfile.DataTableRowStruct;
+    private const ulong RowMap = 0x30; // Layout antigo, isolado pela checagem de build suportada.
+    private const ulong ParentTables = GameProfile.CompositeDataTableParents;
     private const int SlotSize = 24; // FName, row pointer and TSet hash links
     private const int MaxSlots = 8192;
-    private const ulong IngredientOffset = 0x24; // FPalItemRecipe.Material1_Id
-    private const ulong WorkOffset = 0x14; // FPalItemRecipe.WorkAmount
+    private const ulong IngredientOffset = GameProfile.RecipeMaterials;
+    private const ulong WorkOffset = GameProfile.RecipeWorkAmount;
     private const int IngredientSize = 12; // FName followed by int32 amount
     private const int IngredientCount = 5;
     private static readonly byte[] NoIngredients = new byte[IngredientSize * IngredientCount];
@@ -26,8 +22,7 @@ internal sealed class FreeCrafting(bool fast = false)
     private byte[] ActiveValue => fast ? MinimalWork : NoIngredients;
     private string FeatureName => fast ? "Fabricação instantânea" : "Fabricação livre";
 
-    private readonly record struct Table(ulong Owner, ulong Vtable, int Index, ulong RowType,
-        ulong SlotsAddress, int Slots, int Holes);
+    private readonly record struct Table(ulong Owner, ulong RowType, ulong SlotsAddress, int Slots, int Holes);
     private readonly record struct Recipe(Table Source, ulong Entry, ulong Key, ulong Row, ulong Product,
         byte[] Original);
 
@@ -144,9 +139,9 @@ internal sealed class FreeCrafting(bool fast = false)
         count = 0;
         if (!GameObjectRegistry.IsSupportedExecutable(memory) ||
             !memory.TryRead(world + GameProfile.WorldGameInstance, out ulong instance) || !Addressing.IsPlausible(instance) ||
-            !memory.TryRead(instance + MasterDataTables, out ulong master) || !HasVtable(memory, master, MasterVtable) ||
-            !memory.TryRead(master + MasterRecipeTable, out ulong composite) || !HasVtable(memory, composite, CompositeVtable) ||
-            !memory.TryRead(master + MasterRecipeAccess, out ulong access) || !HasVtable(memory, access, AccessVtable) ||
+            !memory.TryRead(instance + MasterDataTables, out ulong master) || !Addressing.IsPlausible(master) ||
+            !memory.TryRead(master + MasterRecipeTable, out ulong composite) || !Addressing.IsPlausible(composite) ||
+            !memory.TryRead(master + MasterRecipeAccess, out ulong access) || !Addressing.IsPlausible(access) ||
             !memory.TryRead(access + AccessDataTable, out ulong activeTable) || composite != activeTable ||
             !memory.TryRead(composite + RowStruct, out ulong rowType) || !Addressing.IsPlausible(rowType) ||
             !memory.TryRead(composite + ParentTables, out ulong parentList) || !Addressing.IsPlausible(parentList) ||
@@ -155,24 +150,23 @@ internal sealed class FreeCrafting(bool fast = false)
 
         _tables = [];
         var seen = new HashSet<ulong>();
-        if (!TryReadTable(memory, composite, rowType, CompositeVtable, seen, recipes, out count))
+        if (!TryReadTable(memory, composite, rowType, seen, recipes, out count))
             return false;
 
         for (var i = 0; i < parentCount; i++)
         {
             if (!memory.TryRead(parentList + (ulong)i * 8, out ulong parent) ||
-                !TryReadTable(memory, parent, rowType, DataTableVtable, seen, recipes, out _))
+                !TryReadTable(memory, parent, rowType, seen, recipes, out _))
                 return false;
         }
         return true;
     }
 
-    private bool TryReadTable(MemoryReader memory, ulong owner, ulong rowType, ulong vtableOffset,
+    private bool TryReadTable(MemoryReader memory, ulong owner, ulong rowType,
         HashSet<ulong> seen, List<Recipe> recipes, out int count)
     {
         count = 0;
-        if (!HasVtable(memory, owner, vtableOffset) ||
-            !memory.TryRead(owner + 12, out int index) ||
+        if (!Addressing.IsPlausible(owner) ||
             !memory.TryRead(owner + RowStruct, out ulong type) || type != rowType)
             return false;
 
@@ -198,7 +192,7 @@ internal sealed class FreeCrafting(bool fast = false)
         if (!memory.TryReadBlock(data, entries))
             return false;
 
-        var table = new Table(owner, memory.ModuleBase + vtableOffset, index, rowType, data, slots, holes);
+        var table = new Table(owner, rowType, data, slots, holes);
         var keys = new HashSet<ulong>();
         for (var i = 0; i < slots; i++)
         {
@@ -248,13 +242,8 @@ internal sealed class FreeCrafting(bool fast = false)
         memory.TryRead(storage, out world) && Addressing.IsPlausible(world) &&
         memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) && driver == 0;
 
-    private static bool HasVtable(MemoryReader memory, ulong address, ulong offset) =>
-        Addressing.IsPlausible(address) && memory.TryRead(address, out ulong actual) &&
-        actual == memory.ModuleBase + offset;
-
     private static bool SameTable(MemoryReader memory, Table table) =>
-        memory.TryRead(table.Owner, out ulong vtable) && vtable == table.Vtable &&
-        memory.TryRead(table.Owner + 12, out int index) && index == table.Index &&
+        Addressing.IsPlausible(table.Owner) &&
         memory.TryRead(table.Owner + RowStruct, out ulong rowType) && rowType == table.RowType &&
         memory.TryRead(table.Owner + RowMap, out ulong data) && data == table.SlotsAddress &&
         memory.TryRead(table.Owner + RowMap + 8, out int slots) && slots == table.Slots &&

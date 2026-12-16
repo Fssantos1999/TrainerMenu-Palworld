@@ -360,7 +360,7 @@ internal sealed partial class MainForm
 
     private void UpdateActiveSkillButtons()
     {
-        var connected = _session.IsAttached && _session.HasPlayer;
+        var connected = _session.IsAttached && _session.RegistryAvailable;
         var hasPal = connected && _activeSkillPalSelector.SelectedItem is ActiveSkillPal;
         var hasSnapshot = hasPal && _activeSkillSnapshot is { Current.Length: > 0 };
         var hasSelection = hasSnapshot && TryGetSelectedSkillValues(_activeSkillSnapshot!, out _);

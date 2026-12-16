@@ -27,7 +27,7 @@ internal sealed class PalCare
     private const ulong OtomoContainerId = 0x28;
 
     // PalIndividualCharacterSaveParameter (offsets dentro do SaveParameter).
-    private const ulong SaveParameter = GameProfile.IndividualSaveParameter; // 0x3D0
+    private const ulong SaveParameter = GameProfile.IndividualSaveParameter;
     private const ulong FullStomach = GameProfile.SaveFullStomach;           // 0x84
     private const ulong MaxFullStomach = GameProfile.SaveMaxFullStomach;     // 0x16C
     private const ulong SanityValue = 0x12C;

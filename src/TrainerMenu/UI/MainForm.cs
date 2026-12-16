@@ -179,8 +179,11 @@ internal sealed partial class MainForm : Form
     private readonly NumberStepper _experienceMultiplierInput = new("EXP geral", 1, 900000, 2, 0.25M, 2) { Enabled = false };
     private readonly FeatureSwitch _playerExperienceSwitch = new("Somente personagem", "Substitui a taxa geral para o personagem", "15");
     private readonly FeatureSwitch _partyExperienceSwitch = new("Somente Pals da equipe", "Substitui a taxa geral para os Pals da equipe", "16");
-    private readonly NumberStepper _playerExperienceInput = new("EXP do personagem", 1, 500, 2, 0.25M, 2) { Enabled = false };
-    private readonly NumberStepper _partyExperienceInput = new("EXP da equipe", 1, 500, 2, 0.25M, 2) { Enabled = false };
+    private readonly NumberStepper _playerExperienceInput = new("EXP do personagem", 1, 900000, 2, 0.25M, 2) { Enabled = false };
+    private readonly NumberStepper _partyExperienceInput = new("EXP da equipe", 1, 900000, 2, 0.25M, 2) { Enabled = false };
+    private readonly CheckBox _maximumExperience = new();
+    private readonly CheckBox _maximumPlayerExperience = new();
+    private readonly CheckBox _maximumPartyExperience = new();
     private readonly Label _experienceMultiplierStatus = new();
     private Control? _overviewPage;
     private Control? _workEditorPage;
@@ -199,7 +202,7 @@ internal sealed partial class MainForm : Form
 
     public MainForm()
     {
-        Text = "TrainerMenu Private | Palworld";
+        Text = "TrainerMenu | Palworld 27199634 | Prévia com recursos limitados";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96F, 96F);
         ClientSize = new Size(1320, 840);
@@ -281,14 +284,16 @@ internal sealed partial class MainForm : Form
         _recoverPlayerNeedsButton.Click += (_, _) => RecoverPlayerNeeds();
         _timer.Tick += (_, _) =>
         {
-            var combinedExp = _experienceMultiplierSwitch.Checked ? (float)_experienceMultiplierInput.Value : 1f;
+            var combinedExp = _experienceMultiplierSwitch.Checked
+                ? ExperienceRate(_experienceMultiplierInput, _maximumExperience) : 1f;
             _session.Update(_staminaSwitch.Checked, _invulnerabilitySwitch.Checked,
                 _speedSwitch.Checked, (float)_speedInput.Value, _hungerSwitch.Checked,
                 _buildMaterialsSwitch.Checked, 0, 0, _captureSwitch.Checked,
                 _instantBuildSwitch.Checked, _freeCraftSwitch.Checked, _instantCraftSwitch.Checked,
                 _revealMapSwitch.Checked, _locateChestsSwitch.Checked, _ignoreChestKeysSwitch.Checked, _palCareSwitch.Checked,
-                _playerExperienceSwitch.Checked ? (float)_playerExperienceInput.Value : combinedExp,
-                _partyExperienceSwitch.Checked ? (float)_partyExperienceInput.Value : combinedExp, _jumpSwitch.Checked ? (float)_jumpInput.Value : 1f,
+                _playerExperienceSwitch.Checked ? ExperienceRate(_playerExperienceInput, _maximumPlayerExperience) : combinedExp,
+                _partyExperienceSwitch.Checked ? ExperienceRate(_partyExperienceInput, _maximumPartyExperience) : combinedExp,
+                _jumpSwitch.Checked ? (float)_jumpInput.Value : 1f,
                 _noWeightLimitSwitch.Checked, _locateResourcesSwitch.Checked, _palEspSwitch.Checked,
                 _luckyPalEspSwitch.Checked, _alphaPalEspSwitch.Checked,
                 _resourceEspFilter.SelectedItem as string ?? ResourceEspCatalog.All,
@@ -361,7 +366,7 @@ internal sealed partial class MainForm : Form
         var brand = MakeLabel("TRAINERMENU", 10.5F, FontStyle.Bold, TextMain);
         brand.SetBounds(80, 24, 150, 23);
         brandHeader.Controls.Add(brand);
-        var edition = MakeLabel("PALWORLD  ·  STEAM 1.0.5", 7.6F, FontStyle.Bold, Accent);
+        var edition = MakeLabel("PALWORLD  ·  STEAM 27199634", 7.6F, FontStyle.Bold, Accent);
         edition.SetBounds(81, 49, 148, 18);
         brandHeader.Controls.Add(edition);
         AddSeparator(brandHeader, 85);
@@ -699,7 +704,7 @@ internal sealed partial class MainForm : Form
             _inventoryItemSelectedId.Text = "ID interno  —";
         }
 
-        _addInventoryItemButton.Enabled = _session.IsAttached && _session.HasPlayer &&
+        _addInventoryItemButton.Enabled = _session.IsAttached && _session.RegistryAvailable &&
             _inventoryItemList.SelectedItem is PalItem;
     }
 
@@ -795,6 +800,9 @@ internal sealed partial class MainForm : Form
         _inventoryItemStatus.ForeColor = succeeded ? Success : Warning;
     }
 
+    private static float ExperienceRate(NumberStepper input, CheckBox maximum) =>
+        maximum.Checked ? float.PositiveInfinity : (float)input.Value;
+
     private Control BuildExperienceMultiplierPage()
     {
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Background };
@@ -824,9 +832,9 @@ internal sealed partial class MainForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
         layout.Controls.Add(heading, 0, 0);
 
-        AddRateCard(1, _experienceMultiplierSwitch, _experienceMultiplierInput);
-        AddRateCard(2, _playerExperienceSwitch, _playerExperienceInput);
-        AddRateCard(3, _partyExperienceSwitch, _partyExperienceInput);
+        AddRateCard(1, _experienceMultiplierSwitch, _experienceMultiplierInput, _maximumExperience);
+        AddRateCard(2, _playerExperienceSwitch, _playerExperienceInput, _maximumPlayerExperience);
+        AddRateCard(3, _partyExperienceSwitch, _partyExperienceInput, _maximumPartyExperience);
 
         _experienceMultiplierStatus.Text = "Conecte ao Palworld em mundo solo para ativar.";
         _experienceMultiplierStatus.Font = new Font("Segoe UI", 8.5F);
@@ -838,7 +846,7 @@ internal sealed partial class MainForm : Form
         scroll.Controls.Add(layout);
         return scroll;
 
-        void AddRateCard(int row, FeatureSwitch toggle, NumberStepper input)
+        void AddRateCard(int row, FeatureSwitch toggle, NumberStepper input, CheckBox maximum)
         {
             var card = new RoundedPanel
             {
@@ -850,8 +858,20 @@ internal sealed partial class MainForm : Form
             input.SetBounds(22, 64, 190, 34);
             card.Controls.Add(input);
             var suffix = MakeLabel("x EXP", 9, FontStyle.Bold, TextMuted);
-            suffix.SetBounds(222, 70, 100, 22);
+            suffix.SetBounds(222, 70, 55, 22);
             card.Controls.Add(suffix);
+            maximum.Text = "Máximo por ganho";
+            maximum.AccessibleName = $"EXP máxima: {toggle.AccessibleName ?? input.AccessibleName}";
+            maximum.SetBounds(282, 64, 155, 34);
+            maximum.ForeColor = TextMain;
+            maximum.Font = new Font("Segoe UI", 9F);
+            maximum.CheckedChanged += (_, _) =>
+            {
+                if (maximum.Checked && toggle.Enabled)
+                    toggle.Checked = true;
+                input.Enabled = toggle.Enabled && !maximum.Checked;
+            };
+            card.Controls.Add(maximum);
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
             layout.Controls.Add(card, 0, row);
         }
@@ -1177,7 +1197,7 @@ internal sealed partial class MainForm : Form
     }
     private void UpdatePalTravelControls()
     {
-        var ready = !_readingPalTravel && _connectButton.Enabled && _session.IsAttached && _session.HasPlayer;
+        var ready = !_readingPalTravel && _connectButton.Enabled && _session.IsAttached && _session.RegistryAvailable;
         _refreshPalTravel.Enabled = ready;
         _palTravelList.Enabled = ready && _palTravelList.Items.Count > 0;
         _teleportToPal.Enabled = ready && _palTravelList.SelectedItem is PalTravelTarget;
@@ -2118,17 +2138,17 @@ internal sealed partial class MainForm : Form
 
     private void RefreshBuildControls()
     {
-        var ready = _session.IsAttached && _session.HasPlayer;
+        var ready = _session.IsAttached && _session.RegistryAvailable;
         if (!ready)
         {
             _buildMaterialsSwitch.Checked = false;
             _instantBuildSwitch.Checked = false;
-            _ignoreBuildOverlapSwitch.Checked = false;
         }
 
+        _ignoreBuildOverlapSwitch.Checked = false;
         _buildMaterialsSwitch.Enabled = ready;
         _instantBuildSwitch.Enabled = _buildMaterialsSwitch.Enabled;
-        _ignoreBuildOverlapSwitch.Enabled = ready;
+        _ignoreBuildOverlapSwitch.Enabled = false;
     }
 
     private void RefreshState()
@@ -2143,13 +2163,13 @@ internal sealed partial class MainForm : Form
         _invulnerabilitySwitch.Enabled = enabled;
         _speedSwitch.Enabled = enabled;
         _jumpSwitch.Enabled = enabled;
-        _noWeightLimitSwitch.Enabled = enabled;
+        _noWeightLimitSwitch.Enabled = _session.ProfileAvailable && enabled;
         _speedInput.Enabled = enabled;
         _jumpInput.Enabled = enabled;
         _hungerSwitch.Enabled = enabled;
-        _recoverPlayerNeedsButton.Enabled = enabled;
-        _palCareSwitch.Enabled = enabled;
-        _reviveDownedPalsButton.Enabled = enabled;
+        _recoverPlayerNeedsButton.Enabled = _session.RegistryAvailable && enabled;
+        _palCareSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _reviveDownedPalsButton.Enabled = _session.RegistryAvailable && enabled;
 
         if (!attached)
         {
@@ -2166,13 +2186,13 @@ internal sealed partial class MainForm : Form
         }
 
         RefreshBuildControls();
-        _inventoryItemCountInput.Enabled = enabled;
-        _addInventoryItemButton.Enabled = enabled && _inventoryItemList.SelectedItem is PalItem;
+        _inventoryItemCountInput.Enabled = _session.RegistryAvailable && enabled;
+        _addInventoryItemButton.Enabled = _session.RegistryAvailable && enabled && _inventoryItemList.SelectedItem is PalItem;
         if (!enabled)
         {
             _inventoryItemStatus.Text = attached
                 ? "Aguardando o personagem local carregar."
-                : "Você pode consultar o catálogo. Conecte ao jogo para alterar o inventário.";
+                : "Catálogo para consulta. Edição indisponível nesta prévia.";
             _inventoryItemStatus.ForeColor = TextMuted;
         }
         else if (!_inventoryEditingAvailable)
@@ -2181,23 +2201,26 @@ internal sealed partial class MainForm : Form
             _inventoryItemStatus.ForeColor = TextMuted;
         }
         _inventoryEditingAvailable = enabled;
-        _captureSwitch.Enabled = enabled;
-        _freeCraftSwitch.Enabled = enabled;
-        _instantCraftSwitch.Enabled = enabled;
-        _revealMapSwitch.Enabled = enabled;
-        _locateChestsSwitch.Enabled = enabled;
-        _ignoreChestKeysSwitch.Enabled = enabled;
-        _locateResourcesSwitch.Enabled = enabled;
-        _resourceEspFilter.Enabled = enabled;
-        _palEspSwitch.Enabled = enabled;
-        _luckyPalEspSwitch.Enabled = enabled;
-        _alphaPalEspSwitch.Enabled = enabled;
-        _experienceMultiplierSwitch.Enabled = enabled;
-        _playerExperienceSwitch.Enabled = enabled;
-        _partyExperienceSwitch.Enabled = enabled;
-        _playerExperienceInput.Enabled = attached;
-        _partyExperienceInput.Enabled = attached;
-        _experienceMultiplierInput.Enabled = attached;
+        _captureSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _freeCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _instantCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _revealMapSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _locateChestsSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _ignoreChestKeysSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _locateResourcesSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _resourceEspFilter.Enabled = _session.RegistryAvailable && enabled;
+        _palEspSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _luckyPalEspSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _alphaPalEspSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _experienceMultiplierSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _playerExperienceSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _partyExperienceSwitch.Enabled = _session.RegistryAvailable && enabled;
+        _maximumExperience.Enabled = _experienceMultiplierSwitch.Enabled;
+        _maximumPlayerExperience.Enabled = _playerExperienceSwitch.Enabled;
+        _maximumPartyExperience.Enabled = _partyExperienceSwitch.Enabled;
+        _playerExperienceInput.Enabled = _session.RegistryAvailable && attached && !_maximumPlayerExperience.Checked;
+        _partyExperienceInput.Enabled = _session.RegistryAvailable && attached && !_maximumPartyExperience.Checked;
+        _experienceMultiplierInput.Enabled = _session.RegistryAvailable && attached && !_maximumExperience.Checked;
         if (!enabled && _palTravelList.Items.Count > 0)
         {
             _palTravelList.Items.Clear();
@@ -2205,7 +2228,7 @@ internal sealed partial class MainForm : Form
             _palTravelStatus.ForeColor = TextMuted;
         }
         UpdatePalTravelControls();
-        _refreshFastTravelButton.Enabled = enabled;
+        _refreshFastTravelButton.Enabled = _session.RegistryAvailable && enabled;
         if (!enabled && _passivePal.Items.Count > 0)
         {
             _passivePal.Items.Clear();
@@ -2220,8 +2243,8 @@ internal sealed partial class MainForm : Form
             _activeSkillStatus.Text = "Conecte em um mundo solo e atualize a equipe.";
         }
         UpdateActiveSkillButtons();
-        _fastTravelSelector.Enabled = enabled && _fastTravelSelector.Items.Count > 0;
-        _travelButton.Enabled = enabled && _fastTravelSelector.SelectedItem is FastTravelDestination;
+        _fastTravelSelector.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.Items.Count > 0;
+        _travelButton.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.SelectedItem is FastTravelDestination;
         if (!enabled)
         {
             _captureSwitch.Checked = false;
@@ -2240,6 +2263,9 @@ internal sealed partial class MainForm : Form
             _playerExperienceSwitch.Checked = false;
             _partyExperienceSwitch.Checked = false;
             _experienceMultiplierSwitch.Checked = false;
+            _maximumExperience.Checked = false;
+            _maximumPlayerExperience.Checked = false;
+            _maximumPartyExperience.Checked = false;
             if (_fastTravelSelector.Items.Count > 0)
                 _fastTravelSelector.Items.Clear();
             _fastTravelStatus.Text = attached
@@ -2250,7 +2276,7 @@ internal sealed partial class MainForm : Form
         _mapStatus.Text = string.Join("  ·  ", new[] { _session.ChestKeyStatus, _session.ChestLocatorStatus,
             _session.WorldEspStatus, _session.MapRevealStatus }.Where(status => !string.IsNullOrWhiteSpace(status)));
         _captureStatus.Text = _session.CaptureStatus ?? "Disponível em mundo solo";
-        _readTechnologyPointsButton.Enabled = enabled;
+        _readTechnologyPointsButton.Enabled = _session.ProfileAvailable && enabled;
         _experienceMultiplierStatus.Text = _session.ExperienceMultiplierStatus;
         _experienceMultiplierStatus.ForeColor = _experienceMultiplierStatus.Text.StartsWith("Última EXP ajustada", StringComparison.Ordinal)
             ? Success
@@ -2261,7 +2287,7 @@ internal sealed partial class MainForm : Form
         if (!enabled)
         {
             _experienceMultiplierSwitch.Checked = false;
-            _experienceMultiplierInput.Enabled = attached;
+            _experienceMultiplierInput.Enabled = _session.RegistryAvailable && attached;
             if (!attached)
             {
                 _experienceMultiplierStatus.Text = "Conecte ao Palworld em mundo solo para ativar.";
@@ -2283,12 +2309,14 @@ internal sealed partial class MainForm : Form
 
         _connectionTitle.Text = enabled ? "●  Personagem conectado" : attached ? "Aguardando personagem" :
             _connectionFailed ? "Falha ao conectar ao Palworld" : "Palworld desconectado";
-        _connectionDetails.Text = enabled ? "Os recursos do trainer estão disponíveis." : attached
+        _connectionDetails.Text = enabled ? "Prévia solo 27199634. Energia, invulnerabilidade, velocidade, pulo e saciedade." : attached
             ? "Carregue seu personagem em um mundo solo."
             : "Abra um mundo solo no Palworld e clique no botão ao lado.";
         _buildMaterialsSwitch.SetStatus(_session.BuildMaterialsStatus ?? (_buildMaterialsSwitch.Checked ? "Aplicando…" : null));
         _instantBuildSwitch.SetStatus(_session.InstantBuildStatus ?? (_instantBuildSwitch.Checked ? "Aplicando…" : null));
-        _ignoreBuildOverlapSwitch.SetStatus(_session.BuildOverlapStatus ?? (_ignoreBuildOverlapSwitch.Checked ? "Aplicando…" : null));
+        _ignoreBuildOverlapSwitch.SetStatus(_session.BuildOverlapStatus ??
+            (!_ignoreBuildOverlapSwitch.Enabled ? "Indisponível nesta build: ponto de código não validado." :
+                _ignoreBuildOverlapSwitch.Checked ? "Aplicando…" : null));
         _freeCraftSwitch.SetStatus(_session.CraftingStatus);
         _instantCraftSwitch.SetStatus(_session.InstantCraftingStatus);
         var notices = new[] { _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
@@ -2298,7 +2326,7 @@ internal sealed partial class MainForm : Form
                 ? _session.Status : string.Empty;
         _footerStatus.ForeColor = _connectionFailed ? Warning : TextMuted;
 
-        _refreshPalsButton.Enabled = enabled;
+        _refreshPalsButton.Enabled = _session.RegistryAvailable && enabled;
         if (!enabled && (_selectedWorkPal is not null || _palSelector.Items.Count > 0))
         {
             _palSelector.Items.Clear();
@@ -2309,7 +2337,7 @@ internal sealed partial class MainForm : Form
         }
         UpdateWorkApplyButton();
         _workEditorStatus.ForeColor = enabled ? TextMuted : Color.FromArgb(255, 197, 112);
-        _refreshAttributePalsButton.Enabled = enabled;
+        _refreshAttributePalsButton.Enabled = _session.RegistryAvailable && enabled;
         if (!enabled && (_selectedAttributePal is not null || _attributePalSelector.Items.Count > 0))
         {
             _attributePalSelector.Items.Clear();
@@ -2391,7 +2419,7 @@ internal sealed partial class MainForm : Form
                 _timer.Start();
             _connectButton.Enabled = true;
             UpdatePalTravelControls();
-            _refreshFastTravelButton.Enabled = _session.IsAttached && _session.HasPlayer;
+            _refreshFastTravelButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
             _fastTravelSelector.Enabled = _fastTravelSelector.Items.Count > 0 && _session.HasPlayer;
             _travelButton.Enabled = _fastTravelSelector.SelectedItem is FastTravelDestination && _session.HasPlayer;
         }
@@ -2495,7 +2523,7 @@ internal sealed partial class MainForm : Form
                         target.Kind == MinimapTargetKind.FastTravel && Vector3.DistanceSquared(target.Position, poi.Position) < 22500))
                     continue;
                 targets.Add(new MinimapTarget($"poi:{poi.Id}", poi.Name, poi.Position, layer.Color,
-                    MinimapTargetKind.CatalogPoi, LayerId: poi.LayerId, Details: poi.Notes));
+                    MinimapTargetKind.CatalogPoi, World: world, LayerId: poi.LayerId, Details: poi.Notes));
             }
         }
     }
@@ -2503,14 +2531,15 @@ internal sealed partial class MainForm : Form
     private void UpdateMinimapSelection()
     {
         var target = _minimapSurface.SelectedTarget;
-        _minimapRefresh.Enabled = _session.IsAttached && _session.HasPlayer && !_readingMinimap;
+        _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable && !_readingMinimap;
         _minimapSelection.Text = target is null
             ? "Clique em um marcador no mapa."
             : target.Kind == MinimapTargetKind.CatalogPoi
-                ? $"{target.Label}  ·  Referência do catálogo"
+                ? $"{target.Label}  ·  {(target.Position.Z == 0 ? "Sem altitude no catálogo" : "Referência do catálogo")}"
                 : target.Label;
         _minimapAction.Enabled = (target?.Kind is MinimapTargetKind.FastTravel or MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi) &&
-            _session.IsAttached && _session.HasPlayer && !_readingMinimap &&
+            (target.Kind != MinimapTargetKind.CatalogPoi || (target.World != 0 && target.Position.Z != 0)) &&
+            _session.IsAttached && _session.RegistryAvailable && !_readingMinimap &&
             _lastMinimapPlayer is { } player && MinimapSurface.IsValidPosition(player);
         _minimapAction.Text = target?.Kind switch
         {
@@ -2563,7 +2592,7 @@ internal sealed partial class MainForm : Form
         {
             _readingMinimap = false;
             _connectButton.Enabled = true;
-            _minimapRefresh.Enabled = _session.IsAttached && _session.HasPlayer;
+            _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable;
             if (_session.IsAttached) _timer.Start();
             UpdateMinimapSelection();
         }
@@ -2581,7 +2610,6 @@ internal sealed partial class MainForm : Form
         _timer.Stop();
         _minimapStatus.Text = $"Validando o destino {target.Label}...";
         _minimapStatus.ForeColor = TextMuted;
-        var selectedWorld = _lastMinimapWorld;
         var marker = new EspMarker(target.Position, target.Label, target.Color,
             EspMarkerKind.Resource, target.Actor, target.World, VisibleOnOverlay: false, VisibleOnMap: true);
         try
@@ -2590,7 +2618,7 @@ internal sealed partial class MainForm : Form
             {
                 MinimapTargetKind.FastTravel when target.Destination is { } destination => _session.RequestFastTravel(destination),
                 MinimapTargetKind.Resource => _session.TeleportToResource(marker),
-                MinimapTargetKind.CatalogPoi => _session.TeleportToMapPoint(target.Position, target.Label, selectedWorld),
+                MinimapTargetKind.CatalogPoi => _session.TeleportToMapPoint(target.Position, target.Label, target.World),
                 _ => false
             });
             _minimapStatus.Text = target.Kind == MinimapTargetKind.FastTravel
@@ -2606,7 +2634,7 @@ internal sealed partial class MainForm : Form
         {
             _readingMinimap = false;
             _connectButton.Enabled = true;
-            _minimapRefresh.Enabled = _session.IsAttached && _session.HasPlayer;
+            _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable;
             if (_session.IsAttached) _timer.Start();
             UpdateMinimapSelection();
         }
@@ -2696,7 +2724,7 @@ internal sealed partial class MainForm : Form
         }
         finally
         {
-            _refreshPalsButton.Enabled = _session.IsAttached && _session.HasPlayer;
+            _refreshPalsButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
         }
     }
 
@@ -2740,7 +2768,7 @@ internal sealed partial class MainForm : Form
         finally
         {
             UpdateWorkApplyButton();
-            _refreshPalsButton.Enabled = _session.IsAttached && _session.HasPlayer;
+            _refreshPalsButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
         }
     }
 
@@ -2791,7 +2819,7 @@ internal sealed partial class MainForm : Form
         }
         finally
         {
-            _refreshAttributePalsButton.Enabled = _session.IsAttached && _session.HasPlayer;
+            _refreshAttributePalsButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
         }
     }
 
@@ -2878,13 +2906,13 @@ internal sealed partial class MainForm : Form
 
     private void SetPalAttributeInputsEnabled(bool enabled)
     {
-        _palLevelInput.Enabled = enabled;
-        _palExperienceInput.Enabled = enabled;
-        _palHpTalentInput.Enabled = enabled;
-        _palMeleeTalentInput.Enabled = enabled;
-        _palShotTalentInput.Enabled = enabled;
-        _palDefenseTalentInput.Enabled = enabled;
-        _palStarsInput.Enabled = enabled;
+        _palLevelInput.Enabled = _session.RegistryAvailable && enabled;
+        _palExperienceInput.Enabled = _session.RegistryAvailable && enabled;
+        _palHpTalentInput.Enabled = _session.RegistryAvailable && enabled;
+        _palMeleeTalentInput.Enabled = _session.RegistryAvailable && enabled;
+        _palShotTalentInput.Enabled = _session.RegistryAvailable && enabled;
+        _palDefenseTalentInput.Enabled = _session.RegistryAvailable && enabled;
+        _palStarsInput.Enabled = _session.RegistryAvailable && enabled;
     }
 
     private void SetPalAttributeCurrentLabels(PalAttributeValues? values)
@@ -2906,8 +2934,8 @@ internal sealed partial class MainForm : Form
 
     private void UpdatePalAttributesApplyButton()
     {
-        var enabled = _session.IsAttached && _session.HasPlayer && _selectedAttributePal is not null && _palAttributeValuesLoaded;
-        _applyPalAttributesButton.Enabled = enabled;
+        var enabled = _session.IsAttached && _session.RegistryAvailable && _selectedAttributePal is not null && _palAttributeValuesLoaded;
+        _applyPalAttributesButton.Enabled = _session.RegistryAvailable && enabled;
         _applyPalAttributesButton.BackColor = enabled ? Accent : CardRaised;
         _applyPalAttributesButton.ForeColor = enabled ? Background : TextMuted;
         _applyPalAttributesButton.BorderColor = enabled ? Accent : Border;
@@ -2950,7 +2978,7 @@ internal sealed partial class MainForm : Form
 
     private void UpdateWorkApplyButton()
     {
-        var canApply = _session.IsAttached && _session.HasPlayer && _selectedWorkPal is not null;
+        var canApply = _session.IsAttached && _session.RegistryAvailable && _selectedWorkPal is not null;
         _applyWorkButton.Enabled = canApply;
         _applyWorkButton.BackColor = canApply ? Accent : CardRaised;
         _applyWorkButton.ForeColor = canApply ? Background : TextMuted;

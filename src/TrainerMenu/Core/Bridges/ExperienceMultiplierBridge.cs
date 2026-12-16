@@ -4,6 +4,8 @@ namespace TrainerMenuExternal;
 
 internal sealed class ExperienceMultiplierBridge : IDisposable
 {
+    internal const string ModuleFileName = "TrainerExpBridge_1_4_11.dll";
+    private const ulong AwardEntryRva = 0x2F49600;
     private const int SharedSize = 48;
     private const int Magic = 0x54504558;
     private const int Version = 6;
@@ -26,7 +28,29 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
 
     public static ExperienceMultiplierBridge Create(MemoryReader memory)
     {
+        if (!GameObjectRegistry.IsSupportedExecutable(memory))
+            return new(null, null, "EXP indisponível nesta build. Biblioteca antiga bloqueada.", false);
         var name = $"Local\\TrainerMenuPrivateExp6_{memory.ProcessId}_{Environment.ProcessId}";
+        var entry = new byte[13];
+        if (!memory.TryReadBlock(memory.ModuleBase + AwardEntryRva, entry))
+            return new(null, null, "Não foi possível ler a rotina de EXP. Reconecte o trainer.", false);
+
+        ReadOnlySpan<byte> expected = [0x4D, 0x85, 0xC0, 0x0F, 0x84, 0xAE, 0x02, 0, 0, 0x48, 0x8B, 0xC4, 0x48];
+        if (!entry.AsSpan().SequenceEqual(expected))
+        {
+            var alreadyPatched = entry[0] == 0xE9 && entry.AsSpan(5).SequenceEqual(expected[5..]);
+            if (alreadyPatched && TryReconnect(memory, name) is { } current)
+                return current;
+            var reason = alreadyPatched
+                ? "Não foi possível iniciar a EXP. Outro interceptador já está ativo. Salve e reinicie o Palworld."
+                : "A rotina de EXP diverge do perfil desta build. O multiplicador está indisponível.";
+            return new(null, null, reason, false);
+        }
+
+        var modulePath = Path.Combine(AppContext.BaseDirectory, ModuleFileName);
+        if (!File.Exists(modulePath))
+            return new(null, null, $"Módulo nativo não encontrado: {ModuleFileName}. Extraia o ZIP inteiro.", false);
+
         MemoryMappedFile? mapping = null;
         MemoryMappedViewAccessor? view = null;
         try
@@ -43,7 +67,6 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
                 view.Write(0, Magic);
             }
 
-            var modulePath = Path.Combine(AppContext.BaseDirectory, "TrainerExpBridge_1_3_67.dll");
             if (!memory.TryInjectDll(modulePath, out var status))
                 return new ExperienceMultiplierBridge(mapping, view, status, false);
             return new ExperienceMultiplierBridge(mapping, view, status, true);
@@ -53,6 +76,40 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
             view?.Dispose();
             mapping?.Dispose();
             return new ExperienceMultiplierBridge(null, null, $"Não foi possível inicializar o controle nativo: {ex.Message}", false);
+        }
+    }
+
+    private static ExperienceMultiplierBridge? TryReconnect(MemoryReader memory, string name)
+    {
+        MemoryMappedFile? mapping = null;
+        MemoryMappedViewAccessor? view = null;
+        try
+        {
+            mapping = MemoryMappedFile.OpenExisting(name, MemoryMappedFileRights.ReadWrite);
+            view = mapping.CreateViewAccessor(0, SharedSize, MemoryMappedFileAccess.ReadWrite);
+            if (view.ReadInt32(0) == Magic && view.ReadInt32(4) == Version &&
+                view.ReadInt32(20) == memory.ProcessId && view.ReadInt32(24) == Environment.ProcessId &&
+                view.ReadInt32(StatusOffset) is 2 or 6)
+            {
+                var bridge = new ExperienceMultiplierBridge(mapping, view, "Bridge de EXP reconectado.", true);
+                mapping = null;
+                view = null;
+                return bridge;
+            }
+            return null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+        finally
+        {
+            view?.Dispose();
+            mapping?.Dispose();
         }
     }
 
@@ -114,7 +171,8 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
         }
     }
 
-    private static uint EncodeRate(float multiplier) => multiplier is > 1 and <= 900_000
+    private static uint EncodeRate(float multiplier) => (multiplier is > 1 and <= 900_000 ||
+        float.IsPositiveInfinity(multiplier))
         ? (uint)BitConverter.SingleToInt32Bits(multiplier) : 0;
 
     public void Dispose()

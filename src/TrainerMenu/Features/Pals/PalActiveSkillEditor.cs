@@ -69,7 +69,7 @@ internal static class PalWazaCatalog
 internal sealed class PalActiveSkillEditor
 {
     private const ulong EquipWazaOffset = GameProfile.IndividualSaveParameter + 0x58;
-    private const ulong InstanceIdOffset = 0x330;
+    private const ulong InstanceIdOffset = GameProfile.IndividualInstanceGuid;
     private const int MaximumSkills = 3;
     private const int MaximumProfilesPerPal = 24;
     private const int MaximumArrayCapacity = 64;

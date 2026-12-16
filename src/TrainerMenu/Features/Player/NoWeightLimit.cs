@@ -2,9 +2,9 @@ namespace TrainerMenuExternal;
 
 internal sealed class NoWeightLimit
 {
-    private const ulong CurrentWeight = 0x184;
-    private const ulong MaximumWeight = 0x188;
-    private const ulong CachedMaximumWeight = 0x18C;
+    private const ulong CurrentWeight = GameProfile.PlayerInventoryCurrentWeight;
+    private const ulong MaximumWeight = GameProfile.PlayerInventoryMaximumWeight;
+    private const ulong CachedMaximumWeight = GameProfile.PlayerInventoryCachedMaximumWeight;
     private const float UnboundedWeight = 1_000_000f;
 
     private ulong _inventoryData;
@@ -19,7 +19,7 @@ internal sealed class NoWeightLimit
 
     public void Update(MemoryReader memory, ulong worldStorage, ulong controller, bool enabled)
     {
-        var solo = GameObjectRegistry.IsSupportedExecutable(memory) &&
+        var solo = GameProfile.MatchesBuild(memory) &&
             memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
             memory.TryRead(world + GameProfile.WorldNetDriver, out ulong netDriver) && netDriver == 0;
         if (!enabled)
@@ -36,11 +36,11 @@ internal sealed class NoWeightLimit
             Status = "Peso ilimitado só está disponível em mundo solo.";
             return;
         }
-        if (!InventoryItemEditor.TryGetInventoryData(memory, controller, out var inventory, out var error))
+        if (!TryGetInventoryData(memory, controller, out var inventory))
         {
             if (!Restore(memory))
                 return;
-            Status = error;
+            Status = "O inventário local não corresponde à estrutura confirmada pelo SDK.";
             return;
         }
 
@@ -156,5 +156,15 @@ internal sealed class NoWeightLimit
             memory.TryRead(inventory + CurrentWeight, out weight) && float.IsFinite(weight) && weight is >= 0 and <= 1_000_000_000 &&
             memory.TryRead(inventory + MaximumWeight, out maximum) && float.IsFinite(maximum) && maximum is >= 1 and <= 1_000_000_000 &&
             memory.TryRead(inventory + CachedMaximumWeight, out cachedMaximum) && float.IsFinite(cachedMaximum) && cachedMaximum is >= 1 and <= 1_000_000_000;
+    }
+
+    private static bool TryGetInventoryData(MemoryReader memory, ulong controller, out ulong inventory)
+    {
+        inventory = 0;
+        return Addressing.IsPlausible(controller) &&
+            memory.TryRead(controller + GameProfile.ControllerPlayerState, out ulong playerState) &&
+            Addressing.IsPlausible(playerState) &&
+            memory.TryRead(playerState + GameProfile.PlayerStateInventoryData, out inventory) &&
+            Addressing.IsPlausible(inventory);
     }
 }

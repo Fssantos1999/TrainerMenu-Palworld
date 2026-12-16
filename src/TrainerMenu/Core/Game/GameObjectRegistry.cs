@@ -2,13 +2,32 @@ namespace TrainerMenuExternal;
 
 internal static class GameObjectRegistry
 {
-    // Palworld Steam 1.0.5 executable, relative to the loaded module.
-    private const uint ExecutableTimestamp = 0x6AA377C1;
-    private const int ExecutableSize = 0xA011000;
-    private const ulong ObjectRegistryOffset = 0x9520980;
-    private const int SlotsPerChunk = 65536;
-    private const int SlotSize = 24;
-    private const int MaximumChunks = 32;
+    // Palworld Steam build 27199634, confirmed against UE4SS's live GUObjectArray address.
+    internal const ulong ObjectRegistryOffset = 0x9193D40;
+    internal const int SlotsPerChunk = 65536;
+    internal const int SlotSize = 24;
+    internal const int MaximumChunks = 32;
+
+    internal static bool TryGetRegistry(MemoryReader memory, out ulong chunkList, out int count, out int chunks)
+    {
+        chunkList = 0;
+        count = chunks = 0;
+        if (!IsSupportedExecutable(memory))
+            return false;
+
+        var registry = memory.ModuleBase + ObjectRegistryOffset;
+        if (!memory.TryRead(registry + 0x10, out chunkList) || !Addressing.IsPlausible(chunkList) ||
+            !memory.TryRead(registry + 0x24, out count) || !memory.TryRead(registry + 0x2C, out chunks) ||
+            count is <= 0 or > SlotsPerChunk * MaximumChunks ||
+            chunks != (count + SlotsPerChunk - 1) / SlotsPerChunk)
+        {
+            chunkList = 0;
+            count = chunks = 0;
+            return false;
+        }
+
+        return true;
+    }
 
     public static bool TryFind(MemoryReader memory, ulong vtableOffset, ulong otherVtableOffset,
         out List<ulong> matches, out List<ulong> otherMatches)
@@ -18,12 +37,7 @@ internal static class GameObjectRegistry
         if (!IsSupportedExecutable(memory))
             return false;
 
-        var registry = memory.ModuleBase + ObjectRegistryOffset;
-        if (!memory.TryRead(registry + 0x10, out ulong chunkList) ||
-            !memory.TryRead(registry + 0x24, out int count) ||
-            !memory.TryRead(registry + 0x2C, out int chunks) ||
-            count <= 0 || count > SlotsPerChunk * MaximumChunks ||
-            chunks < (count + SlotsPerChunk - 1) / SlotsPerChunk || chunks > MaximumChunks)
+        if (!TryGetRegistry(memory, out var chunkList, out var count, out _))
             return false;
 
         var fullChunk = new byte[SlotsPerChunk * SlotSize];
@@ -55,10 +69,5 @@ internal static class GameObjectRegistry
     }
 
     public static bool IsSupportedExecutable(MemoryReader memory) =>
-        memory.ModuleSize == ExecutableSize &&
-        memory.TryRead(memory.ModuleBase + 0x3C, out int peOffset) &&
-        peOffset is >= 0x40 and <= 0x1000 &&
-        memory.TryRead(memory.ModuleBase + (ulong)peOffset, out uint signature) && signature == 0x00004550 &&
-        memory.TryRead(memory.ModuleBase + (ulong)peOffset + 8, out uint timestamp) &&
-        timestamp == ExecutableTimestamp;
+        GameProfile.MatchesBuild(memory);
 }
