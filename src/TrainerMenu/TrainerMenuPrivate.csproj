@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TrainerMenuPrivate</AssemblyName>
     <RootNamespace>TrainerMenuExternal</RootNamespace>
-    <Version>1.4.1</Version>
+    <Version>1.4.12-preview</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
@@ -19,22 +19,15 @@
     <EmbeddedResource Include="Data\Catalogs\PalItemCatalog.tsv" LogicalName="TrainerMenuExternal.PalItemCatalog.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalSpeciesNames.tsv" LogicalName="TrainerMenuExternal.PalSpeciesNames.tsv" />
     <EmbeddedResource Include="Data\Catalogs\PalWazaCatalog.tsv" LogicalName="TrainerMenuExternal.PalWazaCatalog.tsv" />
+    <EmbeddedResource Include="Data\Catalogs\PalNameIndexFallback.tsv" LogicalName="TrainerMenuExternal.PalNameIndexFallback.tsv" />
     <Content Include="Assets\T_WorldMap.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\pois.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\PAL-ATLAS-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\TrainerExpBridge\bin\x64\$(Configuration)\TrainerExpBridge_1_4_11.dll"
+             Condition="Exists('..\TrainerExpBridge\bin\x64\$(Configuration)\TrainerExpBridge_1_4_11.dll')"
+             Link="TrainerExpBridge_1_4_11.dll" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
-  <Target Name="CopyNativeBridges" AfterTargets="Build">
-    <PropertyGroup>
-      <NativeExperienceBridge>$(MSBuildProjectDirectory)\..\TrainerExpBridge\bin\x64\$(Configuration)\TrainerExpBridge_1_3_67.dll</NativeExperienceBridge>
-    </PropertyGroup>
-    <Copy SourceFiles="$(NativeExperienceBridge)" DestinationFolder="$(OutDir)" Condition="Exists('$(NativeExperienceBridge)')" />
-  </Target>
-  <Target Name="CopyNativeBridgesToPublish" AfterTargets="Publish">
-    <PropertyGroup>
-      <NativeExperienceBridge>$(MSBuildProjectDirectory)\..\TrainerExpBridge\bin\x64\$(Configuration)\TrainerExpBridge_1_3_67.dll</NativeExperienceBridge>
-    </PropertyGroup>
-    <Copy SourceFiles="$(NativeExperienceBridge)" DestinationFolder="$(PublishDir)" Condition="Exists('$(NativeExperienceBridge)')" />
-  </Target>
 </Project>
 

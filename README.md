@@ -1,10 +1,12 @@
+> **Prévia 1.4.12 para Palworld Steam build 27199634.** Consulte [compatibilidade e limitações](COMPATIBILIDADE.md).
+
 # TrainerMenu — Palworld
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
-**Versão do aplicativo:** 1.4.1. Se usou a opção de sobreposição da 1.3.95, feche o Trainer e reinicie o Palworld antes de usar esta versão.
+A versão 1.4.12 atualiza o teleporte do catálogo no mapa e inclui a correção de EXP da DLL 1.4.11. A adição de itens, a viagem rápida e a edição de aptidões dos Pals foram confirmadas pelo usuário em jogo.
 
-> **Escopo:** o perfil incluído é para Palworld **Steam 1.0.5 (Build 25246127)** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
+> **Escopo:** o perfil incluído é para Palworld **Steam build 27199634** e uso em **mundo solo**. As funções dependem de estruturas internas dessa versão. Não há suporte declarado para multiplayer, outras versões, outras plataformas ou servidores dedicados.
 
 O projeto é um trabalho de fãs, não oficial e sem afiliação ou endosso da Pocketpair.
 
@@ -88,7 +90,7 @@ dotnet publish .\src\TrainerExpBridge\TrainerExpBridge.csproj -c Release
 dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true
 ```
 
-O projeto Native AOT grava `TrainerExpBridge_1_3_67.dll` em `src\TrainerExpBridge\bin\x64\Release`; o projeto principal copia esse arquivo para a saída de publicação quando ele está disponível. Sem o bridge, o aplicativo ainda pode ser compilado, mas o multiplicador de EXP não será inicializado.
+O projeto Native AOT grava `TrainerExpBridge_1_4_11.dll` em `src\TrainerExpBridge\bin\x64\Release`. O projeto principal copia esse arquivo para a saída quando ele está disponível. Mantenha a DLL ao lado do executável. O trainer carrega o módulo ao ativar uma taxa acima de 1× ou **Máximo por ganho** em mundo solo.
 
 ## Usar
 
@@ -128,3 +130,4 @@ O Trainer usa nomes de processo, estruturas e offsets internos do perfil de jogo
 Use somente em mundo solo e faça cópia de segurança dos saves antes de usar ferramentas externas que alteram estado do jogo. O projeto não promete compatibilidade futura nem recuperação de save corrompido.
 
 Ao relatar um problema, informe a versão/build do Palworld, a versão do Trainer, a função usada e a mensagem de status ou erro. Não anexe saves ou logs com dados pessoais sem revisar seu conteúdo.
+

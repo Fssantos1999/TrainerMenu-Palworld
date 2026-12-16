@@ -4,14 +4,15 @@ internal static class GameProfile
 {
     // Offsets copied from the UE4SS SDK generated from the user's Palworld build.
     public const ulong WorldGameInstance = 0x1B8;          // Script/Engine/World.hpp
-    public const ulong GameInstanceLocalPlayers = 0x38;    // Script/Pal/GameInstance.hpp
+    public const ulong GameInstanceLocalPlayers = 0x38;    // Script/Engine/GameInstance.hpp
     public const ulong PalGameInstanceCharacterDatabase = 0x5A0; // Script/Pal/PalGameInstance.hpp
     public const ulong LocalPlayerController = 0x30;       // Script/Engine/Player.hpp
     public const ulong ControllerAcknowledgedPawn = 0x338; // Script/Engine/PlayerController.hpp
     public const ulong CharacterMovement = 0x320;          // Script/Engine/Character.hpp
-    public const ulong CharacterParameterComponent = 0x630;// Script/Pal/PalCharacter.hpp
+    public const ulong CharacterParameterComponent = 0x638;// Script/Pal/PalCharacter.hpp
     public const ulong ParameterIndividualParameter = 0x178; // Script/Pal/PalCharacterParameterComponent.hpp
-    public const ulong IndividualSaveParameter = 0x3D0;       // Script/Pal/PalIndividualCharacterParameter.hpp
+    public const ulong IndividualSaveParameter = 0x3E0;       // Script/Pal/PalIndividualCharacterParameter.hpp
+    public const ulong SaveIsPlayer = 0xB0;
     public const ulong SaveLevel = 0x20;                      // Script/Pal/PalIndividualCharacterSaveParameter.hpp
     public const ulong SaveCondenserRank = 0x21;              // Rank, 1 for a Pal with zero stars
     public const ulong SaveExperience = 0x28;                  // Script/Pal/PalIndividualCharacterSaveParameter.hpp
@@ -26,8 +27,44 @@ internal static class GameProfile
     public const ulong ParameterInvulnerable = 0xA2;       // Script/Pal/PalCharacterParameterComponent.hpp
     public const ulong ParameterInfiniteStamina = 0xC8;    // Script/Pal/PalCharacterParameterComponent.hpp
     public const ulong WorldNetDriver = 0x38; // Script/Engine/World.hpp
+    public const ulong ControllerPlayerState = 0x298; // Script/Engine/Controller.hpp
+    public const ulong PlayerStateOtomoData = 0x628; // Script/Pal/PalPlayerState.hpp
+    public const ulong PlayerStateInventoryData = 0x638; // Script/Pal/PalPlayerState.hpp
+    public const ulong PlayerStateTechnologyData = 0x648; // Script/Pal/PalPlayerState.hpp
+    public const ulong PlayerInventoryCurrentWeight = 0x184; // Script/Pal/PalPlayerInventoryData.hpp
+    public const ulong PlayerInventoryMaximumWeight = 0x188; // Script/Pal/PalPlayerInventoryData.hpp
+    public const ulong PlayerInventoryCachedMaximumWeight = 0x18C; // Script/Pal/PalPlayerInventoryData.hpp
+    public const ulong TechnologyPoint = 0x150; // Script/Pal/PalTechnologyData.hpp
+    public const ulong AncientTechnologyPoint = 0x154; // Script/Pal/PalTechnologyData.hpp
+    public const ulong PalGameInstanceMasterDataTables = 0x4C8; // Script/Pal/PalGameInstance.hpp
+    public const ulong PalMasterDataTablesItemRecipeAccess = 0x40; // Script/Pal/PalMasterDataTables.hpp
+    public const ulong PalMasterDataTablesItemRecipeData = 0x38; // Script/Pal/PalMasterDataTables.hpp
+    public const ulong PalMasterDataTableAccessDataTable = 0x28; // Script/Pal/PalMasterDataTableAccessBase.hpp
+    public const ulong PalMapObjectManagerBuildOperator = 0x2B0; // Script/Pal/PalMapObjectManager.hpp
+    public const ulong PalBuildOperatorDataMap = 0xA8; // Script/Pal/PalBuildOperator.hpp
+    public const ulong BuildObjectDataMapRows = 0x28; // Script/Pal/PalBuildObjectDataMap.hpp
+    public const ulong BuildObjectRequiredWork = 0x24; // Script/Pal/PalBuildObjectData.hpp
+    public const ulong BuildObjectMaterial1Count = 0x3C; // Script/Pal/PalBuildObjectData.hpp
+    public const ulong BuildObjectMaterial2Count = 0x48; // Script/Pal/PalBuildObjectData.hpp
+    public const ulong BuildObjectMaterial3Count = 0x54; // Script/Pal/PalBuildObjectData.hpp
+    public const ulong BuildObjectMaterial4Count = 0x60; // Script/Pal/PalBuildObjectData.hpp
+    public const ulong RecipeWorkAmount = 0x14; // Script/Pal/PalItemRecipe.hpp
+    public const ulong RecipeMaterials = 0x24; // Script/Pal/PalItemRecipe.hpp
+    public const ulong DataTableRowStruct = 0x28; // Script/Engine/DataTable.hpp
+    public const ulong CompositeDataTableParents = 0xB0; // Script/Engine/CompositeDataTable.hpp
 
-    // Candidate signature for the Steam 1.0.5 / Build 25246127 profile.
+    public const ulong IndividualInstanceGuid = 0x330 + 0x10; // IndividualId.InstanceId
+    public const ulong IndividualActor = 0x328;
+    public const ulong SaveAddedRanks = 0x2E0;
+    public const ulong CaptureSphereLevelMap = 0x14D0;
+
+    // Steam 27199634. PE metadata from the installed Shipping executable.
+    public static bool MatchesBuild(MemoryReader memory) =>
+        memory.ModuleSize == 0x9C96000 &&
+        memory.TryRead(memory.ModuleBase + 0x3C, out int pe) && pe is >= 0x40 and <= 0x1000 &&
+        memory.TryRead(memory.ModuleBase + (ulong)pe, out uint signature) && signature == 0x4550 &&
+        memory.TryRead(memory.ModuleBase + (ulong)pe + 8, out uint stamp) && stamp == 0x6B1669F9;
+
     // The runtime scanner requires exactly one match before enabling controls.
     public static readonly int?[] GWorldSignature =
     [
@@ -43,6 +80,11 @@ internal static class GWorldResolver
     public static bool TryResolve(MemoryReader memory, out ulong storageAddress, out string status)
     {
         storageAddress = 0;
+        if (!GameProfile.MatchesBuild(memory))
+        {
+            status = "Este perfil exige Palworld Steam build 27199634.";
+            return false;
+        }
         if (!memory.TryReadModule(out var image) || image is null)
         {
             status = "Nao foi possivel ler o modulo do jogo para procurar GWorld.";

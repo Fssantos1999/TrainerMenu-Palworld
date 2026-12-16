@@ -1,0 +1,14 @@
+INSTALACAO CORRETA
+
+1. Feche o UE4SS Debugging Tools e o Palworld.
+2. Extraia a pasta TrainerAddressProbe deste ZIP diretamente em:
+   Pal\Binaries\Win64\ue4ss\Mods\
+   O caminho final precisa ser:
+   ue4ss\Mods\TrainerAddressProbe\Scripts\main.lua
+3. No arquivo ue4ss\Mods\mods.txt, adicione ou altere para:
+   TrainerAddressProbe : 1
+   Preserve as demais entradas. O log deve mostrar `Starting Lua mod 'TrainerAddressProbe'` ao iniciar.
+4. Inicie Palworld 27199634, carregue um mundo solo, aguarde o evento de início.
+5. Na aba Console do debugger, copie e envie as linhas iniciadas por `[TrainerAddressProbe]`.
+
+O probe só lê objetos e offsets refletidos. Não altera dados do jogo. Para desativar depois, defina TrainerAddressProbe : 0 em mods.txt.

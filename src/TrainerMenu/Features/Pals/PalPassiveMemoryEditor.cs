@@ -35,7 +35,7 @@ internal sealed record PalPassiveSnapshot(ulong Data, int Capacity, PalPassive[]
 internal sealed class PalPassiveMemoryEditor
 {
     private const ulong PassiveArrayOffset = GameProfile.IndividualSaveParameter + 0x90;
-    private const ulong InstanceIdOffset = 0x330;
+    private const ulong InstanceIdOffset = GameProfile.IndividualInstanceGuid;
     private const int PassiveSlots = 4;
     private readonly PalCare _party = new();
     private MemoryReader? _catalogMemory;

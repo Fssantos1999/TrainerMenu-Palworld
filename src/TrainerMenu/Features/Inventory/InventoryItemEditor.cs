@@ -4,14 +4,12 @@ namespace TrainerMenuExternal;
 
 internal sealed class InventoryItemEditor
 {
-    private const ulong ControllerPlayerState = 0x298;
-    private const ulong PlayerStateInventoryData = 0x638;
+    private const ulong ControllerPlayerState = GameProfile.ControllerPlayerState;
+    private const ulong PlayerStateInventoryData = GameProfile.PlayerStateInventoryData;
     private const ulong ClassSuperStruct = 0x40;
     private const int MaximumItemCount = 9999;
-    private const ulong ObjectRegistryOffset = 0x9520980;
-    private const int SlotsPerChunk = 65536;
-    private const int SlotSize = 24;
-    private const int MaximumChunks = 32;
+    private const int SlotsPerChunk = GameObjectRegistry.SlotsPerChunk;
+    private const int SlotSize = GameObjectRegistry.SlotSize;
     private readonly Dictionary<(int ProcessId, ulong ModuleBase), InventoryFunctions> _functions = [];
 
     private readonly record struct InventoryFunctions(ulong AddItem, ulong CountItem, ulong GetContainer,
@@ -36,7 +34,7 @@ internal sealed class InventoryItemEditor
 
         if (!IsSupportedSoloWorld(memory, worldStorage))
         {
-            Status = "Adicionar itens está disponível somente no Palworld Steam 1.0.5, em mundo solo.";
+            Status = "Adicionar itens está disponível somente no Palworld Steam build 27199634, em mundo solo.";
             return false;
         }
 
@@ -46,9 +44,9 @@ internal sealed class InventoryItemEditor
             return false;
         }
 
-        if (!FNameReader.TryResolveFName(memory, itemId, out var itemNameId, out var itemNameNumber))
+        if (!FNameReader.TryResolveFName(memory, itemId, out var itemNameId, out var itemNameNumber, out var nameError))
         {
-            Status = "Esse ID não foi encontrado nos nomes carregados do jogo. Confira a grafia e tente novamente.";
+            Status = nameError;
             return false;
         }
 
@@ -226,7 +224,7 @@ internal sealed class InventoryItemEditor
         }
         if (!IsSupportedSoloWorld(memory, worldStorage))
         {
-            Status = "A alteração de itens está disponível somente no Palworld Steam 1.0.5, em mundo solo.";
+            Status = "A alteração de itens está disponível somente no Palworld Steam build 27199634, em mundo solo.";
             return false;
         }
         if (!TryGetInventoryData(memory, controller, out inventoryData, out var componentError))
@@ -234,9 +232,9 @@ internal sealed class InventoryItemEditor
             Status = componentError;
             return false;
         }
-        if (!FNameReader.TryResolveFName(memory, itemId, out itemNameId, out itemNameNumber))
+        if (!FNameReader.TryResolveFName(memory, itemId, out itemNameId, out itemNameNumber, out var nameError))
         {
-            Status = "Esse ID não foi encontrado nos nomes carregados do jogo. Confira a grafia e a versão do catálogo.";
+            Status = nameError;
             return false;
         }
         if (!TryGetInventoryFunctions(memory, out functions))
@@ -345,7 +343,7 @@ internal sealed class InventoryItemEditor
         if (!FNameReader.TryFindNameIndices(memory,
                 ["PalPlayerController", "PalPlayerState", "PalPlayerInventoryData"], out var names))
         {
-            error = "Não foi possível localizar as classes locais do inventário na memória.";
+            error = "Não foi possível resolver os nomes das classes do inventário para esta build.";
             return false;
         }
 

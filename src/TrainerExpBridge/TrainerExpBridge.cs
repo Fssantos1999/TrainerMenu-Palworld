@@ -9,8 +9,8 @@ internal static unsafe class NativeEntry
     private const uint Magic = 0x54504558;
     private const uint ProtocolVersion = 6;
     private const int SharedSize = 48;
-    private const uint ImageTimestamp = 0x6AA377C1;
-    private const uint ImageSize = 0x0A011000;
+    private const uint ImageTimestamp = 0x6B1669F9;
+    private const uint ImageSize = 0x09C96000;
     private const int StatusWaiting = 1;
     private const int StatusReady = 2;
     private const int StatusUnsupported = 3;
@@ -109,11 +109,14 @@ internal static unsafe class NativeEntry
         }
     }
 
-    private const int AwardRva = 0x2ECCB20;
-    private const int WorldStorageRva = 0x968F240;
-    private const int IndividualExp = 0x3F8;
-    private const int IndividualIsPlayer = 0x480;
-    private const int IndividualSlotContainer = 0x528;
+    // Steam build 27199634. The award routine multiplies RDX (EXP) by XMM3 (rate).
+    private const int AwardRva = 0x2F49600;
+    private const int WorldStorageRva = 0x9302B10;
+    private const int GameInstanceExpDatabase = 0x590;
+    private const int SaveParameter = 0x3E0;
+    private const int IndividualExp = SaveParameter + 0x28;
+    private const int IndividualIsPlayer = SaveParameter + 0xB0;
+    private const int IndividualSlotContainer = SaveParameter + 0x158;
     private const int HandleGetParameterSlot = 0x2B0;
     private const int AwardPrefixLength = 9;
     private const long ExpectedEntry = 0x0002AE840FC0854D;
@@ -143,14 +146,12 @@ internal static unsafe class NativeEntry
 
     private static bool InstallAwardHook(nint entry)
     {
-        // The previous function ends with RET and seven INT3 padding bytes.
-        // The long jump lives in that padding. Publish it with a short jump
-        // that replaces only the first two bytes of the initial TEST.
-        var padding = entry - 5;
-        if (((nuint)entry & 3) != 0 || !TryRead(entry, out long signature) ||
+        // Replace the aligned entry in one operation. The adjacent function has
+        // only one padding byte, so its tail must not be used for the jump.
+        if (((nuint)entry & 7) != 0 || !TryRead(entry, out long signature) ||
             signature != ExpectedEntry || !TryRead(entry + 8, out byte lastByte) || lastByte != 0 ||
             !TryRead(entry + 9, out uint bodyStart) || bodyStart != 0x48C48B48 ||
-            !TryRead(entry - 8, out ulong beforeEntry) || beforeEntry != 0xCCCCCCCCCCCCCCC3)
+            !TryRead(entry + 9 + 0x2AE, out byte earlyReturn) || earlyReturn != 0xC3)
             return false;
 
         var relay = AllocateRelay(entry);
@@ -171,35 +172,23 @@ internal static unsafe class NativeEntry
         code[5] = 0xC3;
         WriteAbsoluteJump(code + 6, entry + AwardPrefixLength);
 
-        var displacement = (long)relay - (long)entry;
+        var displacement = (long)relay - ((long)entry + 5);
         if (displacement is < int.MinValue or > int.MaxValue ||
             !VirtualProtect(relay, 4096, 0x20, out _) ||
             !FlushInstructionCache(GetCurrentProcess(), relay, 4096) ||
-            !VirtualProtect(padding, 9, 0x40, out var protection))
+            !VirtualProtect(entry, 8, 0x40, out var protection))
         {
             VirtualFree(relay, 0, 0x8000);
             return false;
         }
 
-        *(byte*)padding = 0xE9;
-        Unsafe.WriteUnaligned((byte*)padding + 1, (int)displacement);
-        var installed = false;
-        if (FlushInstructionCache(GetCurrentProcess(), padding, 5))
-        {
-            Volatile.Write(ref _originalAward, trampoline);
-            const int entryWithShortJump = 0x0FC0F9EB;
-            var oldEntry = unchecked((int)signature);
-            installed = Interlocked.CompareExchange(ref *(int*)entry, entryWithShortJump, oldEntry) == oldEntry;
-            if (installed)
-                FlushInstructionCache(GetCurrentProcess(), entry, 4);
-        }
-
-        if (!installed)
-        {
-            new Span<byte>((void*)padding, 5).Fill(0xCC);
-            FlushInstructionCache(GetCurrentProcess(), padding, 5);
-        }
-        VirtualProtect(padding, 9, protection, out _);
+        const long upperBytes = unchecked((long)0xFFFFFF0000000000UL);
+        var patchedEntry = (signature & upperBytes) | ((long)(uint)displacement << 8) | 0xE9;
+        Volatile.Write(ref _originalAward, trampoline);
+        var installed = Interlocked.CompareExchange(ref *(long*)entry, patchedEntry, signature) == signature;
+        if (installed)
+            FlushInstructionCache(GetCurrentProcess(), entry, 8);
+        VirtualProtect(entry, 8, protection, out _);
         if (!installed)
         {
             Volatile.Write(ref _originalAward, 0);
@@ -278,7 +267,8 @@ internal static unsafe class NativeEntry
 
     private static float GetAdjustedRate(long exp, float rate, float multiplier)
     {
-        if (!(multiplier is > 1 and <= 900_000) || rate <= 0 || !float.IsFinite(rate))
+        var maximumRequested = float.IsPositiveInfinity(multiplier);
+        if ((!maximumRequested && !(multiplier is > 1 and <= 900_000)) || rate <= 0 || !float.IsFinite(rate))
             return rate;
 
         // The engine multiplies this float rate by the base XP in double precision.
@@ -287,7 +277,8 @@ internal static unsafe class NativeEntry
         if ((double)maximumRate * exp > int.MaxValue)
             maximumRate = MathF.BitDecrement(maximumRate);
 
-        return Math.Max(rate, (float)Math.Min((double)rate * multiplier, maximumRate));
+        var requestedRate = maximumRequested ? maximumRate : (float)Math.Min((double)rate * multiplier, maximumRate);
+        return Math.Max(rate, requestedRate);
     }
 
     private static bool TryGetEligibleIndividual(nint database, nint handle, out nint individual, out bool isLocalPlayer)
@@ -297,13 +288,13 @@ internal static unsafe class NativeEntry
         if (!TryRead(_gameModule + WorldStorageRva, out nint world) || world == 0 ||
             !TryRead(world + 0x38, out nint netDriver) || netDriver != 0 ||
             !TryRead(world + 0x1B8, out nint gameInstance) ||
-            !TryRead(gameInstance + 0x590, out nint liveDatabase) || liveDatabase != database ||
+            !TryRead(gameInstance + GameInstanceExpDatabase, out nint liveDatabase) || liveDatabase != database ||
             !TryRead(gameInstance + 0x38, out nint players) ||
             !TryRead(gameInstance + 0x40, out int playerCount) || playerCount != 1 ||
             !TryRead(players, out nint localPlayer) ||
             !TryRead(localPlayer + 0x30, out nint controller) ||
             !TryRead(controller + 0x338, out nint pawn) ||
-            !TryRead(pawn + 0x630, out nint parameterComponent) ||
+            !TryRead(pawn + 0x638, out nint parameterComponent) ||
             !TryRead(parameterComponent + 0x170, out nint localHandle) || localHandle == 0 ||
             !TryRead(parameterComponent + 0x178, out nint localIndividual) || localIndividual == 0 ||
             !TryRead(localIndividual + IndividualIsPlayer, out byte isPlayer) || isPlayer != 1)

@@ -2,8 +2,8 @@ namespace TrainerMenuExternal;
 
 internal sealed class PalReviveEditor
 {
-    private const ulong IndividualActor = 0x318; // UPalIndividualCharacterParameter::IndividualActor
-    private const ulong ComponentIndividualParameter = 0x178;
+    private const ulong IndividualActor = GameProfile.IndividualActor; // UPalIndividualCharacterParameter::IndividualActor
+    private const ulong ComponentIndividualParameter = GameProfile.ParameterIndividualParameter;
     private const int ObjectSlotSize = 24;
 
     private readonly PalCare _partyScanner = new();

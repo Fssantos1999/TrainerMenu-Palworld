@@ -15,11 +15,13 @@ internal sealed class PalTravelEditor
     private const ulong RelativeLocation = 0x128;
     private const ulong RelativeRotation = 0x140;
     private const ulong OwningWorld = 0xB8;
-    private const ulong IndividualInstanceGuid = 0x330;
+    private const ulong IndividualInstanceGuid = GameProfile.IndividualInstanceGuid;
     private const ulong SaveLevel = 0x20;
     private const ulong SaveHealth = 0x78;
     private const ulong SaveOwner = 0xC0;
     private const float ResourcePositionTolerance = 300f;
+    private const int TeleportParameterSize = 49;
+    private static readonly int[] CatalogArrivalOffsets = [180, 420, 700];
     private readonly FastTravelEditor _classResolver = new();
     private ulong _teleport;
     private uint _monsterClass;
@@ -34,7 +36,7 @@ internal sealed class PalTravelEditor
         if (!TryGetSoloWorld(memory, worldStorage, out var world) ||
             !TryReadRoot(memory, player, out _, out var origin))
         {
-            Status = "Carregue o personagem em um mundo solo no Palworld Steam 1.0.5.";
+            Status = "Carregue o personagem em um mundo solo no Palworld Steam build 27199634.";
             return [];
         }
 
@@ -211,10 +213,10 @@ internal sealed class PalTravelEditor
         string.Equals(selectedName, currentName, StringComparison.OrdinalIgnoreCase) &&
         Vector3.DistanceSquared(selectedPosition, currentPosition) <= ResourcePositionTolerance * ResourcePositionTolerance;
 
-    public bool TeleportToMapPoint(MemoryReader memory, ulong worldStorage, ulong player,
+    public bool TeleportToMapPoint(MemoryReader memory, ulong worldStorage, ulong player, ulong controller,
         Vector3 targetPosition, string targetName, ulong expectedWorld)
     {
-        if (!MinimapSurface.IsValidPosition(targetPosition) || string.IsNullOrWhiteSpace(targetName) ||
+        if (!MinimapSurface.IsValidPosition(targetPosition) || targetPosition.Z == 0 || string.IsNullOrWhiteSpace(targetName) ||
             !TryGetSoloWorld(memory, worldStorage, out var world) || world != expectedWorld)
         {
             Status = "O ponto selecionado ou o mundo atual não é válido para teleporte.";
@@ -228,34 +230,70 @@ internal sealed class PalTravelEditor
             return false;
         }
 
-        if (!TryGetSoloWorld(memory, worldStorage, out var currentWorld) || currentWorld != world ||
-            !TryReadRoot(memory, player, out var root, out var origin) ||
-            !MinimapSurface.IsValidPosition(new Vector3((float)origin.X, (float)origin.Y, (float)origin.Z)) ||
+        if (!TryGetSoloWorld(memory, worldStorage, out var currentWorld) || currentWorld != world)
+        {
+            Status = "O mundo mudou durante a validação. Atualize o mapa e tente novamente.";
+            return false;
+        }
+        if (!TryReadRoot(memory, player, out var root, out _) ||
             !memory.TryRead(root + RelativeRotation, out Coordinates rotation) || !rotation.IsValid)
         {
-            Status = "O mundo ou o personagem mudou durante a validação. Atualize o mapa e tente novamente.";
+            Status = "O personagem precisa estar a pé e fora de uma montaria para teleportar.";
             return false;
         }
 
-        // Land slightly above the marker so the character is less likely to intersect terrain.
-        var destination = new Coordinates(targetPosition.X, targetPosition.Y, targetPosition.Z + 180);
-        if (!destination.IsValid)
-        {
-            Status = "A coordenada do ponto está fora do intervalo aceito pelo jogo.";
-            return false;
-        }
-
-        var parameters = new byte[49];
-        System.Runtime.InteropServices.MemoryMarshal.Write(parameters.AsSpan(0, 24), in destination);
+        var parameters = new byte[TeleportParameterSize];
         System.Runtime.InteropServices.MemoryMarshal.Write(parameters.AsSpan(24, 24), in rotation);
-        if (!FastTravelEditor.TryCallFunction(memory, player, teleport, parameters, out var result) || result[48] == 0)
+        foreach (var height in CatalogArrivalOffsets)
         {
-            Status = "O jogo recusou o ponto ou não confirmou o teleporte.";
-            return false;
+            if (!TryGetSoloWorld(memory, worldStorage, out currentWorld) || currentWorld != expectedWorld ||
+                !memory.TryRead(controller + GameProfile.ControllerAcknowledgedPawn, out ulong currentPawn) ||
+                currentPawn != player ||
+                !TryReadRoot(memory, player, out var currentRoot, out var before) || currentRoot != root)
+            {
+                Status = "O mundo ou o personagem mudou. Selecione o ponto novamente.";
+                return false;
+            }
+
+            var destination = new Coordinates(targetPosition.X, targetPosition.Y, targetPosition.Z + height);
+            if (!destination.IsValid)
+                break;
+            System.Runtime.InteropServices.MemoryMarshal.Write(parameters.AsSpan(0, 24), in destination);
+            if (!FastTravelEditor.TryCallFunction(memory, player, teleport, parameters, out var result) ||
+                result.Length < TeleportParameterSize)
+            {
+                Status = $"A chamada de teleporte não foi confirmada. {memory.LastProcessEventStatus}";
+                return false;
+            }
+
+            if (!TryReadRoot(memory, player, out currentRoot, out var after) || currentRoot != root ||
+                !TryGetSoloWorld(memory, worldStorage, out currentWorld) || currentWorld != expectedWorld)
+            {
+                Status = "Não foi possível confirmar a chegada. Confira a posição no jogo.";
+                return false;
+            }
+            if (result[48] != 0 && IsNearDestination(after, destination))
+            {
+                Status = $"Teleporte confirmado para perto de {targetName}.";
+                return true;
+            }
+            var movement = after - before;
+            if (result[48] != 0 || movement.X * movement.X + movement.Y * movement.Y + movement.Z * movement.Z > 100 * 100)
+            {
+                Status = "O jogo respondeu ao teleporte, mas a chegada ao ponto não foi confirmada.";
+                return false;
+            }
         }
 
-        Status = $"Teleporte concluído para {targetName}.";
-        return true;
+        Status = "O jogo recusou as alturas próximas ao marcador. Selecione outro ponto.";
+        return false;
+    }
+
+    private static bool IsNearDestination(Coordinates actual, Coordinates expected)
+    {
+        var difference = actual - expected;
+        return difference.X * difference.X + difference.Y * difference.Y <= 300 * 300 &&
+               Math.Abs(difference.Z) <= 700;
     }
 
     public static bool TryReadPosition(MemoryReader memory, ulong player, out System.Numerics.Vector3 position)
@@ -270,32 +308,11 @@ internal sealed class PalTravelEditor
         out ulong function)
     {
         function = 0;
-        if (!FastTravelEditor.TryGetRegistry(memory, out var chunks, out var count, out _)) return false;
-        var header = new byte[0x28];
-        for (var first = 0; first < count; first += FastTravelEditor.SlotsPerChunk)
-        {
-            var slots = Math.Min(FastTravelEditor.SlotsPerChunk, count - first);
-            var entries = new byte[slots * FastTravelEditor.ObjectSlotSize];
-            if (!memory.TryRead(chunks + (ulong)(first / FastTravelEditor.SlotsPerChunk) * 8, out ulong chunk) ||
-                !Addressing.IsPlausible(chunk) || !memory.TryReadBlock(chunk, entries)) return false;
-            for (var slot = 0; slot < slots; slot++)
-            {
-                var address = BitConverter.ToUInt64(entries, slot * FastTravelEditor.ObjectSlotSize);
-                if (!Addressing.IsPlausible(address) || !memory.TryReadBlock(address, header) ||
-                    BitConverter.ToInt32(header, 0x0C) != first + slot ||
-                    BitConverter.ToUInt32(header, 0x18) != ids["K2_TeleportTo"])
-                    continue;
-                var type = BitConverter.ToUInt64(header, 0x10);
-                var outer = BitConverter.ToUInt64(header, 0x20);
-                if (memory.TryRead(type + 0x18, out uint kind) && kind == ids["Function"] &&
-                    memory.TryRead(outer + 0x18, out uint owner) && owner == ids["Actor"])
-                {
-                    function = address;
-                    return true;
-                }
-            }
-        }
-        return false;
+        if (!NativeFunctionLookup.TryFind(memory, ids["Function"],
+                [new(ids["Actor"], ids["K2_TeleportTo"], TeleportParameterSize)], out var functions))
+            return false;
+        function = functions[0];
+        return true;
     }
 
     private bool IsMonster(MemoryReader memory, ulong type) =>

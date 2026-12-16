@@ -52,6 +52,12 @@ internal sealed class BuildOverlap
             return;
 
         _attempted = true;
+        if (GameProfile.MatchesBuild(memory))
+        {
+            Status = "Ignorar sobreposição está indisponível: o ponto de código ainda não foi validado nesta build.";
+            return;
+        }
+
         if (!GameObjectRegistry.IsSupportedExecutable(memory) ||
             !Sites.All(site => Matches(memory, site, Original)))
         {

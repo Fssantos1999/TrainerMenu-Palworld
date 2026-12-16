@@ -10,16 +10,16 @@ internal sealed record FastTravelDestination(string Id, string GuidText, ulong P
 
 internal sealed class FastTravelEditor
 {
-    private const ulong ObjectRegistryOffset = 0x9520980;
-    internal const int SlotsPerChunk = 65536;
-    internal const int ObjectSlotSize = 24;
-    private const int MaximumChunks = 32;
+    internal const int SlotsPerChunk = GameObjectRegistry.SlotsPerChunk;
+    internal const int ObjectSlotSize = GameObjectRegistry.SlotSize;
     private const int ProcessEventVtableIndex = 0x4C;
     private const ulong ClassSuperStruct = 0x40;
+    private const uint ClassDefaultOrArchetype = 0x30;
+    private const ulong PointPosition = 0x50; // PalLocationPointStatic.Location
     private const ulong PointLocationId = 0x70;
     private const ulong PointFastTravelId = 0x84;
 
-    private readonly Dictionary<ulong, (ulong GetLocationPoint, ulong RequestFastTravel)> _functionCache = [];
+    private readonly Dictionary<MemoryReader, (ulong GetLocationPoint, ulong RequestFastTravel)> _functionCache = [];
     private readonly Dictionary<(ulong ClassAddress, uint ExpectedName), bool> _classCache = [];
     internal void ClearClassCache() => _classCache.Clear();
 
@@ -52,7 +52,7 @@ internal sealed class FastTravelEditor
             return false;
         }
 
-        if (!TryGetRegistry(memory, out var chunkList, out var count, out var chunks))
+        if (!TryGetRegistry(memory, out var chunkList, out var count, out _))
         {
             Status = "Não foi possível ler a lista de objetos do jogo.";
             return false;
@@ -76,14 +76,16 @@ internal sealed class FastTravelEditor
             {
                 var objectAddress = BitConverter.ToUInt64(entries, index * ObjectSlotSize);
                 if (!Addressing.IsPlausible(objectAddress) || !memory.TryReadBlock(objectAddress, header) ||
-                    BitConverter.ToInt32(header, 0x0C) != first + index)
+                    BitConverter.ToInt32(header, 0x0C) != first + index ||
+                    (BitConverter.ToUInt32(header, 8) & ClassDefaultOrArchetype) != 0)
                     continue;
 
                 var classAddress = BitConverter.ToUInt64(header, 0x10);
                 if (!IsClassOrChildOf(memory, classAddress, names["PalUIWorldMapIcon"]))
                     continue;
 
-                if (!TryCallFunction(memory, objectAddress, getLocationPoint, new byte[8], out var pointResult))
+                if (!TryCallFunction(memory, objectAddress, getLocationPoint, new byte[8], out var pointResult) ||
+                    pointResult.Length < 8)
                     continue;
                 var point = BitConverter.ToUInt64(pointResult, 0);
                 if (!Addressing.IsPlausible(point) ||
@@ -98,10 +100,15 @@ internal sealed class FastTravelEditor
                     name = "Viagem rápida";
 
                 var guidText = guid.ToString("D", CultureInfo.InvariantCulture);
-                var position = WorldEspLocator.TryReadActorPosition(memory, point, world, out var pointPosition)
-                    ? pointPosition : Vector3.Zero;
+                var position = ReadPointPosition(memory, point);
                 found.TryAdd(guidText, new FastTravelDestination(name, guidText, point, position, world));
             }
+        }
+
+        if (!memory.TryRead(worldStorage, out ulong currentWorld) || currentWorld != world)
+        {
+            Status = "O mundo mudou durante a leitura dos destinos. Atualize a lista.";
+            return false;
         }
 
         var sorted = found.Values
@@ -154,7 +161,7 @@ internal sealed class FastTravelEditor
         out ulong requestFastTravel, out string status)
     {
         getLocationPoint = requestFastTravel = 0;
-        if (_functionCache.TryGetValue(memory.ModuleBase, out var cached))
+        if (_functionCache.TryGetValue(memory, out var cached))
         {
             getLocationPoint = cached.GetLocationPoint;
             requestFastTravel = cached.RequestFastTravel;
@@ -162,62 +169,33 @@ internal sealed class FastTravelEditor
             return true;
         }
 
-        if (!GameObjectRegistry.IsSupportedExecutable(memory) ||
-            !FNameReader.TryFindNameIndices(memory,
+        if (!GameObjectRegistry.IsSupportedExecutable(memory))
+        {
+            status = "O executável não corresponde ao perfil Palworld Steam 27199634.";
+            return false;
+        }
+        if (!FNameReader.TryFindNameIndices(memory,
                 ["Function", "GetLocationPoint", "RequestFastTravel_ToServer", "PalUIWorldMapIcon", "PalPlayerController"],
-                out var names) ||
-            !TryGetRegistry(memory, out var chunkList, out var count, out _))
+                out var names))
         {
-            status = "A viagem rápida exige o perfil compatível do Palworld Steam v1.0.5.";
+            status = "Não foi possível resolver os nomes das funções de viagem rápida nesta build.";
+            return false;
+        }
+        NativeFunctionLookup.Signature[] signatures =
+        [
+            new(names["PalUIWorldMapIcon"], names["GetLocationPoint"], 8),
+            new(names["PalPlayerController"], names["RequestFastTravel_ToServer"], 16)
+        ];
+        if (!NativeFunctionLookup.TryFind(memory, names["Function"], signatures, out var functions))
+        {
+            status = "Não foi possível validar as funções de viagem rápida desta build.";
             return false;
         }
 
-        for (var first = 0; first < count; first += SlotsPerChunk)
-        {
-            var slots = Math.Min(SlotsPerChunk, count - first);
-            var entries = new byte[slots * ObjectSlotSize];
-            if (!memory.TryRead(chunkList + (ulong)(first / SlotsPerChunk) * sizeof(ulong), out ulong chunk) ||
-                !Addressing.IsPlausible(chunk) || !memory.TryReadBlock(chunk, entries))
-            {
-                status = "Não foi possível localizar as funções de viagem rápida deste build.";
-                return false;
-            }
-
-            var header = new byte[0x28];
-            for (var index = 0; index < slots; index++)
-            {
-                var candidate = BitConverter.ToUInt64(entries, index * ObjectSlotSize);
-                if (!Addressing.IsPlausible(candidate) || !memory.TryReadBlock(candidate, header) ||
-                    BitConverter.ToInt32(header, 0x0C) != first + index)
-                    continue;
-
-                var nameId = BitConverter.ToUInt32(header, 0x18);
-                if (nameId != names["GetLocationPoint"] && nameId != names["RequestFastTravel_ToServer"])
-                    continue;
-
-                var classAddress = BitConverter.ToUInt64(header, 0x10);
-                if (!Addressing.IsPlausible(classAddress) ||
-                    !memory.TryRead(classAddress + 0x18, out uint className) || className != names["Function"])
-                    continue;
-
-                var outer = BitConverter.ToUInt64(header, 0x20);
-                if (!Addressing.IsPlausible(outer) || !memory.TryRead(outer + 0x18, out uint outerName))
-                    continue;
-
-                if (nameId == names["GetLocationPoint"] && outerName == names["PalUIWorldMapIcon"])
-                    getLocationPoint = candidate;
-                else if (nameId == names["RequestFastTravel_ToServer"] && outerName == names["PalPlayerController"])
-                    requestFastTravel = candidate;
-            }
-        }
-
-        if (getLocationPoint == 0 || requestFastTravel == 0)
-        {
-            status = "As funções de leitura do mapa ou de viagem não foram encontradas.";
-            return false;
-        }
-
-        _functionCache[memory.ModuleBase] = (getLocationPoint, requestFastTravel);
+        getLocationPoint = functions[0];
+        requestFastTravel = functions[1];
+        _functionCache.Clear();
+        _functionCache[memory] = (getLocationPoint, requestFastTravel);
         status = string.Empty;
         return true;
     }
@@ -237,15 +215,7 @@ internal sealed class FastTravelEditor
     }
 
     internal static bool TryGetRegistry(MemoryReader memory, out ulong chunkList, out int count, out int chunks)
-    {
-        chunkList = 0;
-        count = chunks = 0;
-        var registry = memory.ModuleBase + ObjectRegistryOffset;
-        return memory.TryRead(registry + 0x10, out chunkList) && Addressing.IsPlausible(chunkList) &&
-               memory.TryRead(registry + 0x24, out count) && memory.TryRead(registry + 0x2C, out chunks) &&
-               count is > 0 and <= SlotsPerChunk * MaximumChunks &&
-               chunks >= (count + SlotsPerChunk - 1) / SlotsPerChunk && chunks <= MaximumChunks;
-    }
+        => GameObjectRegistry.TryGetRegistry(memory, out chunkList, out count, out chunks);
 
     internal bool IsClassOrChildOf(MemoryReader memory, ulong classAddress, uint expectedName)
     {
@@ -276,6 +246,17 @@ internal sealed class FastTravelEditor
 
     private static ulong ReadClassPointer(MemoryReader memory, ulong objectAddress) =>
         memory.TryRead(objectAddress + 0x10, out ulong classAddress) ? classAddress : 0;
+
+    private static Vector3 ReadPointPosition(MemoryReader memory, ulong point)
+    {
+        var bytes = new byte[24];
+        if (!memory.TryReadBlock(point + PointPosition, bytes))
+            return Vector3.Zero;
+        var position = new Vector3((float)BitConverter.ToDouble(bytes, 0),
+            (float)BitConverter.ToDouble(bytes, 8), (float)BitConverter.ToDouble(bytes, 16));
+        return float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z)
+            ? position : Vector3.Zero;
+    }
 
     private static bool TryReadGuid(MemoryReader memory, ulong address, out Guid guid)
     {

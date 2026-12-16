@@ -223,7 +223,7 @@ internal sealed partial class MainForm
 
     private void UpdatePassiveButtons()
     {
-        var connected = _session.IsAttached && _session.HasPlayer;
+        var connected = _session.IsAttached && _session.RegistryAvailable;
         var ready = connected && _passiveSnapshot is { Current.Length: > 0 };
         var next = FindNewPassive();
         _passivePal.Visible = _passivePal.Items.Count > 0;

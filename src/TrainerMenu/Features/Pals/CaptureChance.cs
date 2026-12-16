@@ -2,12 +2,13 @@ namespace TrainerMenuExternal;
 
 internal sealed class CaptureChance
 {
-    private const ulong WorldOptionVtable = 0x766C0C0;
-    private const ulong GameSettingVtable = 0x7494918;
+    // Vtables of the active Blueprint classes in build 27199634.
+    private const ulong WorldOptionVtable = 0x7299DD0;
+    private const ulong GameSettingVtable = 0x70B2F58;
     private const ulong GameInstanceSetting = 0x498;
-    private const ulong SphereLevelMap = 0x14C8;
-    private const ulong ActiveCaptureRate = 0x398;
-    private const ulong CachedCaptureRate = 0x5A8;
+    private const ulong SphereLevelMap = GameProfile.CaptureSphereLevelMap;
+    private const ulong ActiveCaptureRate = 0x378 + 0x28;
+    private const ulong CachedCaptureRate = 0x590 + 0x28;
     private const int SphereTierCount = 10;
     private const int BoostedSpherePower = 512;
     private static readonly int BoostedRate = BitConverter.SingleToInt32Bits(100f);
@@ -25,12 +26,13 @@ internal sealed class CaptureChance
     {
         if (!requested)
         {
-            if (_requested)
+            if (_requested || _applied.Count != 0)
                 Reset(memory);
             return;
         }
 
         var solo = memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
+            GameProfile.MatchesBuild(memory) &&
             memory.TryRead(world + GameProfile.WorldNetDriver, out ulong netDriver) && netDriver == 0;
         if (_requested)
         {
@@ -39,6 +41,11 @@ internal sealed class CaptureChance
             return;
         }
 
+        if (!Restore(memory))
+        {
+            Status = "Não foi possível restaurar o bônus de captura anterior.";
+            return;
+        }
         _requested = true;
         if (!solo)
         {
@@ -68,6 +75,12 @@ internal sealed class CaptureChance
             }
 
             _applied.Add(edit);
+            if (!memory.TryRead(edit.Address, out int applied) || applied != edit.Boost)
+            {
+                Status = Restore(memory) ? "O jogo não confirmou o bônus de captura." :
+                    "Reinicie o jogo para restaurar a captura.";
+                return;
+            }
         }
 
         Status = "Bônus de captura aplicado às 10 esferas.";
@@ -133,16 +146,16 @@ internal sealed class CaptureChance
 
     private bool Restore(MemoryReader memory)
     {
-        var restored = true;
-        foreach (var edit in _applied)
+        for (var i = _applied.Count - 1; i >= 0; i--)
         {
+            var edit = _applied[i];
             if (!IsSameField(memory, edit) || !memory.TryRead(edit.Address, out int current) ||
                 (current == edit.Boost && !memory.TryWrite(edit.Address, edit.Original)))
-                restored = false;
+                continue;
+            _applied.RemoveAt(i);
         }
 
-        _applied.Clear();
-        return restored;
+        return _applied.Count == 0;
     }
 
     private bool IsSameField(MemoryReader memory, Edit edit) => edit.Tier == 0

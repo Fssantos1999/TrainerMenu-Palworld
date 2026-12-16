@@ -104,10 +104,15 @@ internal sealed class TrainerSession : IDisposable
     public string TechnologyPointsStatus => _technologyPointsEditor.Status;
     public string InventoryItemStatus => _inventoryItemEditor.Status;
     public string FastTravelStatus => _fastTravelEditor.Status;
-    public string ExperienceMultiplierStatus => _experienceMultiplierBridge?.GetStatus() ?? "Conecte ao Palworld para iniciar o bridge de EXP do jogador.";
+    public string ExperienceMultiplierStatus => _experienceMultiplierBridge?.GetStatus() ??
+        (!IsAttached ? "Conecte ao Palworld para usar o multiplicador de EXP."
+            : "Ative uma taxa de EXP acima de 1× em mundo solo.");
     public int ProcessId => _memory?.ProcessId ?? 0;
     public string? GameExecutablePath => _memory?.ExecutablePath;
     public bool IsAttached => _memory?.IsOpen == true;
+    private bool _registrySupported;
+    public bool RegistryAvailable => HasPlayer && _registrySupported;
+    public bool ProfileAvailable => HasPlayer && _memory is not null && GameProfile.MatchesBuild(_memory);
     public bool HasPlayer => _player != 0;
 
     public bool Attach()
@@ -127,8 +132,8 @@ internal sealed class TrainerSession : IDisposable
         }
 
         _memory = memory;
+        _registrySupported = GameObjectRegistry.IsSupportedExecutable(memory);
         _gWorldStorage = storage;
-        _experienceMultiplierBridge = ExperienceMultiplierBridge.Create(memory);
         Status = status;
         return true;
     }
@@ -154,11 +159,22 @@ internal sealed class TrainerSession : IDisposable
             return;
         }
 
-        _experienceMultiplierBridge?.Set(playerExperienceMultiplier, partyExperienceMultiplier);
+        var solo = _memory.TryRead(_gWorldStorage, out ulong expWorld) && Addressing.IsPlausible(expWorld) &&
+                   _memory.TryRead(expWorld + GameProfile.WorldNetDriver, out ulong expNetDriver) && expNetDriver == 0;
+        if (solo && (playerExperienceMultiplier > 1 || partyExperienceMultiplier > 1))
+            _experienceMultiplierBridge ??= ExperienceMultiplierBridge.Create(_memory);
+        _experienceMultiplierBridge?.Set(solo ? playerExperienceMultiplier : 1, solo ? partyExperienceMultiplier : 1);
 
         if (!TryGetPlayerComponents(out var pawn, out var parameters, out var individual, out var movement, out var controllerAddress))
         {
             LosePlayer("Personagem local ainda nao encontrado; carregue um mundo solo.");
+            return;
+        }
+
+        if (!_memory.TryRead(_gWorldStorage, out ulong activeWorld) || !Addressing.IsPlausible(activeWorld) ||
+            !_memory.TryRead(activeWorld + GameProfile.WorldNetDriver, out ulong activeNetDriver) || activeNetDriver != 0)
+        {
+            LosePlayer("Os controles de personagem estão disponíveis somente em mundo solo.");
             return;
         }
 
@@ -221,19 +237,17 @@ internal sealed class TrainerSession : IDisposable
             _fullStomachWasChanged = false;
         }
 
-        var soloMovement = _memory.TryRead(_gWorldStorage, out ulong world) && Addressing.IsPlausible(world) &&
-            _memory.TryRead(world + GameProfile.WorldNetDriver, out ulong netDriver) && netDriver == 0;
-        var staminaValue = infiniteStamina && soloMovement ? (byte)1 : _originalStamina;
+        var staminaValue = infiniteStamina ? (byte)1 : _originalStamina;
         var staminaFlagConfirmed = _memory.TryWrite(_parameterComponent + GameProfile.ParameterInfiniteStamina, staminaValue) &&
             _memory.TryRead(_parameterComponent + GameProfile.ParameterInfiniteStamina, out byte appliedStaminaFlag) &&
             appliedStaminaFlag == staminaValue;
         _staminaEditor.Update(_memory, _gWorldStorage, _parameterComponent,
-            infiniteStamina, staminaFlagConfirmed && infiniteStamina && soloMovement);
+            infiniteStamina, staminaFlagConfirmed && infiniteStamina);
         _memory.TryWrite(_parameterComponent + GameProfile.ParameterInvulnerable, invulnerableValue);
-        _walkSpeed.Update(_memory, movement, soloMovement && speedEnabled ? speedMultiplier : 1.0f);
+        _walkSpeed.Update(_memory, movement, speedEnabled ? speedMultiplier : 1.0f);
         // At constant gravity, jump height scales with the square of the initial vertical speed.
         var jumpImpulse = MathF.Sqrt(Math.Clamp(jumpHeightMultiplier, 1.0f, MovementMultiplier.Maximum));
-        _jumpHeight.Update(_memory, movement, soloMovement ? jumpImpulse : 1.0f);
+        _jumpHeight.Update(_memory, movement, jumpImpulse);
         _buildMaterials.Update(_memory, _gWorldStorage, noBuildMaterials, buildMapAddress, buildTableAddress);
         _instantBuild.Update(_memory, _gWorldStorage, instantBuild, buildMapAddress, buildTableAddress);
         _buildOverlap.Update(_memory, _gWorldStorage, ignoreBuildOverlap);
@@ -317,8 +331,8 @@ internal sealed class TrainerSession : IDisposable
 
     public bool TeleportToMapPoint(Vector3 position, string name, ulong expectedWorld)
     {
-        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _))
-            return _palTravelEditor.TeleportToMapPoint(memory, _gWorldStorage, player, position, name, expectedWorld);
+        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out var controller))
+            return _palTravelEditor.TeleportToMapPoint(memory, _gWorldStorage, player, controller, position, name, expectedWorld);
         _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
         return false;
     }
@@ -545,6 +559,7 @@ internal sealed class TrainerSession : IDisposable
     {
         pawn = parameters = individual = movement = controllerAddress = 0;
         if (_memory is null || !_memory.TryRead(_gWorldStorage, out ulong world) || !Addressing.IsPlausible(world) ||
+            !_memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) || driver != 0 ||
             !_memory.TryRead(world + GameProfile.WorldGameInstance, out ulong gameInstance) || !Addressing.IsPlausible(gameInstance))
         {
             return false;
@@ -569,6 +584,7 @@ internal sealed class TrainerSession : IDisposable
 
             if (!_memory.TryRead(candidatePawn + GameProfile.CharacterParameterComponent, out ulong candidateParameters) || !Addressing.IsPlausible(candidateParameters) ||
                 !_memory.TryRead(candidateParameters + GameProfile.ParameterIndividualParameter, out ulong candidateIndividual) || !Addressing.IsPlausible(candidateIndividual) ||
+                !_memory.TryRead(candidateIndividual + GameProfile.IndividualSaveParameter + GameProfile.SaveIsPlayer, out byte isPlayer) || isPlayer != 1 ||
                 !_memory.TryRead(candidatePawn + GameProfile.CharacterMovement, out ulong candidateMovement) || !Addressing.IsPlausible(candidateMovement))
             {
                 continue;

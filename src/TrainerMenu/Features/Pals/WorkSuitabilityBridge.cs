@@ -29,22 +29,16 @@ internal sealed class WorkSuitabilityMemoryEditor
 {
     private sealed record AddedRankArraySnapshot(ulong Address, ulong Data, int Count, int Capacity, byte[] Entries);
 
-    private const ulong SaveParameterOffset = 0x3D0;
+    private const ulong SaveParameterOffset = GameProfile.IndividualSaveParameter;
     private const ulong CharacterIdOffset = 0x00;
     private const ulong LevelOffset = 0x20;
     private const ulong RankOffset = 0x21;
     private const ulong NicknameOffset = 0x30;
-    private const ulong AddedRanksOffset = 0x2C8;
-    private const ulong NamePoolOffset = 0x9481280;
-    private const ulong ObjectRegistryOffset = 0x9520980;
-    private const int ProcessEventVtableIndex = 0x4C;
-    private const int SlotsPerChunk = 65536;
-    private const int ObjectSlotSize = 24;
-    private const int MaximumChunks = 32;
+    private const ulong AddedRanksOffset = GameProfile.SaveAddedRanks;
     private const int WorkEntrySize = 8;
     private const int MaximumWorkEntries = 13;
     private readonly PalCare _partyScanner = new();
-    private readonly Dictionary<(int ProcessId, ulong ModuleBase), (ulong HasWork, ulong GetRank, ulong SetRank)> _functionCache = [];
+    private readonly Dictionary<MemoryReader, (ulong HasWork, ulong GetRank, ulong SetRank)> _functionCache = [];
 
     public string Status { get; internal set; } = "Conecte o jogo para carregar a equipe.";
 
@@ -186,7 +180,8 @@ internal sealed class WorkSuitabilityMemoryEditor
 
     private static bool IsSoloWorld(MemoryReader memory, ulong worldStorage, out string status)
     {
-        if (memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
+        if (GameProfile.MatchesBuild(memory) &&
+            memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
             memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) && driver == 0)
         {
             status = "Mundo solo validado.";
@@ -214,9 +209,9 @@ internal sealed class WorkSuitabilityMemoryEditor
         var workAvailable = new bool[WorkSuitabilityCatalog.Items.Count];
         for (var index = 0; index < workLevels.Length; index++)
         {
-            var parameters = new byte[8];
-            parameters[0] = (byte)(index + 1);
-            if (!TryCallFunction(memory, address, hasWorkFunction, parameters, out var hasWorkResult))
+            var workType = (byte)WorkSuitabilityCatalog.Items[index].Value;
+            if (!TryCallFunction(memory, address, hasWorkFunction, [workType, 0], out var hasWorkResult) ||
+                hasWorkResult.Length < 2)
                 return false;
             if (hasWorkResult[1] > 1)
                 return false;
@@ -227,7 +222,9 @@ internal sealed class WorkSuitabilityMemoryEditor
                 continue;
             }
 
-            if (!TryCallFunction(memory, address, getRankFunction, parameters, out var result))
+            var parameters = new byte[8];
+            parameters[0] = workType;
+            if (!TryCallFunction(memory, address, getRankFunction, parameters, out var result) || result.Length < 8)
                 return false;
             var current = BitConverter.ToInt32(result, 4);
             if (current is < 0 or > 10)
@@ -463,7 +460,7 @@ internal sealed class WorkSuitabilityMemoryEditor
     private bool TryResolveFunctions(MemoryReader memory, out ulong hasWork, out ulong getRank, out ulong setRank, out string status)
     {
         hasWork = getRank = setRank = 0;
-        if (_functionCache.TryGetValue((memory.ProcessId, memory.ModuleBase), out var cached))
+        if (_functionCache.TryGetValue(memory, out var cached))
         {
             hasWork = cached.HasWork;
             getRank = cached.GetRank;
@@ -472,73 +469,34 @@ internal sealed class WorkSuitabilityMemoryEditor
             return true;
         }
 
-        var names = new[] { "Function", "HasWorkSuitability", "GetWorkSuitabilityRankWithCharacterRank", "SetWorkSuitabilityAddRank" };
-        if (!FNameReader.TryFindNameIndices(memory, names, out var nameIds) ||
-            !TryFindFunctions(memory, nameIds["Function"], nameIds["HasWorkSuitability"],
-                nameIds["GetWorkSuitabilityRankWithCharacterRank"], nameIds["SetWorkSuitabilityAddRank"],
-                out hasWork, out getRank, out setRank))
+        const string owner = "PalIndividualCharacterParameter";
+        var names = new[] { "Function", owner, "HasWorkSuitability", "GetWorkSuitabilityRankWithCharacterRank", "SetWorkSuitabilityAddRank" };
+        if (!FNameReader.TryFindNameIndices(memory, names, out var ids))
         {
-            status = "N\u00e3o foi poss\u00edvel localizar as fun\u00e7\u00f5es de aptid\u00e3o neste build do jogo.";
+            status = "Não foi possível localizar os nomes das funções de aptidão.";
             return false;
         }
 
-        _functionCache[(memory.ProcessId, memory.ModuleBase)] = (hasWork, getRank, setRank);
+        NativeFunctionLookup.Signature[] signatures =
+        [
+            new(ids[owner], ids["HasWorkSuitability"], 2),
+            new(ids[owner], ids["GetWorkSuitabilityRankWithCharacterRank"], 8),
+            new(ids[owner], ids["SetWorkSuitabilityAddRank"], 8)
+        ];
+        if (!NativeFunctionLookup.TryFind(memory, ids["Function"], signatures, out var functions))
+        {
+            status = "Não foi possível validar as funções de aptidão desta build.";
+            return false;
+        }
+
+        hasWork = functions[0];
+        getRank = functions[1];
+        setRank = functions[2];
+        _functionCache.Clear();
+        _functionCache[memory] = (hasWork, getRank, setRank);
         status = string.Empty;
         return true;
     }
-
-    private static bool TryFindFunctions(MemoryReader memory, uint functionClassNameId, uint hasWorkNameId,
-        uint getRankNameId, uint setRankNameId, out ulong hasWork, out ulong getRank, out ulong setRank)
-    {
-        hasWork = getRank = setRank = 0;
-        if (!GameObjectRegistry.IsSupportedExecutable(memory))
-            return false;
-
-        var registry = memory.ModuleBase + ObjectRegistryOffset;
-        if (!memory.TryRead(registry + 0x10, out ulong chunkList) ||
-            !memory.TryRead(registry + 0x24, out int count) ||
-            !memory.TryRead(registry + 0x2C, out int chunks) ||
-            count <= 0 || count > SlotsPerChunk * MaximumChunks ||
-            chunks < (count + SlotsPerChunk - 1) / SlotsPerChunk || chunks > MaximumChunks)
-            return false;
-
-        var matches = new Dictionary<uint, ulong>();
-        for (var first = 0; first < count; first += SlotsPerChunk)
-        {
-            var slots = Math.Min(SlotsPerChunk, count - first);
-            var buffer = new byte[slots * ObjectSlotSize];
-            if (!memory.TryRead(chunkList + (ulong)(first / SlotsPerChunk) * 8, out ulong chunk) ||
-                !memory.TryReadBlock(chunk, buffer))
-                return false;
-
-            var objectHeader = new byte[0x20];
-            for (var index = 0; index < slots; index++)
-            {
-                var objectAddress = BitConverter.ToUInt64(buffer, index * ObjectSlotSize);
-                if (!Addressing.IsPlausible(objectAddress) || !memory.TryReadBlock(objectAddress, objectHeader) ||
-                    BitConverter.ToInt32(objectHeader, 0x0C) != first + index)
-                    continue;
-
-                var nameId = BitConverter.ToUInt32(objectHeader, 0x18);
-                if (nameId != hasWorkNameId && nameId != getRankNameId && nameId != setRankNameId)
-                    continue;
-
-                var classAddress = BitConverter.ToUInt64(objectHeader, 0x10);
-                if (!Addressing.IsPlausible(classAddress) ||
-                    !memory.TryRead(classAddress + 0x18, out uint classNameId) || classNameId != functionClassNameId)
-                    continue;
-
-                matches[nameId] = objectAddress;
-            }
-        }
-
-        if (!matches.TryGetValue(hasWorkNameId, out hasWork) ||
-            !matches.TryGetValue(getRankNameId, out getRank) ||
-            !matches.TryGetValue(setRankNameId, out setRank))
-            return false;
-        return true;
-    }
-
     private static bool TryCallSetRank(MemoryReader memory, ulong palAddress, ulong functionAddress,
         int workType, int addedRank)
     {
@@ -549,39 +507,40 @@ internal sealed class WorkSuitabilityMemoryEditor
     }
 
     private static bool TryCallFunction(MemoryReader memory, ulong objectAddress, ulong functionAddress,
-        byte[] parameters, out byte[] result)
-    {
-        result = [];
-        if (!Addressing.IsPlausible(objectAddress) ||
-            !memory.TryRead(objectAddress, out ulong vtable) || !Addressing.IsPlausible(vtable) ||
-            !memory.TryRead(vtable + (ulong)ProcessEventVtableIndex * 8, out ulong processEvent) ||
-            processEvent < memory.ModuleBase || processEvent >= memory.ModuleBase + (ulong)memory.ModuleSize)
-            return false;
-
-        return memory.TryCallProcessEvent(objectAddress, functionAddress, processEvent, parameters, out result);
-    }
+        byte[] parameters, out byte[] result) =>
+        FastTravelEditor.TryCallFunction(memory, objectAddress, functionAddress, parameters, out result);
 }
 
 internal static class FNameReader
 {
-    private const ulong NamePoolOffset = 0x9481280;
-    private const int NameBlockSize = 0x20000;
+    private sealed record NameFallback(Dictionary<string, uint> ByName, Dictionary<uint, string> ById);
+    private static readonly Lazy<NameFallback> Fallback = new(LoadFallback);
 
-    public static bool TryResolveFName(MemoryReader memory, string value, out uint nameId, out int number)
+    public static bool TryResolveFName(MemoryReader memory, string value, out uint nameId, out int number, out string error)
     {
         nameId = 0;
         number = 0;
-        if (TryFindNameIndices(memory, [value], out var exact) && exact.TryGetValue(value, out nameId))
-            return true;
-
-        var separator = value.LastIndexOf('_');
-        if (separator <= 0 || separator == value.Length - 1 ||
-            !uint.TryParse(value.AsSpan(separator + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var suffix) ||
-            suffix >= int.MaxValue)
+        error = "Não foi possível validar a tabela de nomes do jogo nesta sessão.";
+        if (!NamePoolLocator.TryGetPool(memory, out var pool))
             return false;
 
-        var baseName = value[..separator];
-        if (!TryFindNameIndices(memory, [baseName], out var baseIds) || !baseIds.TryGetValue(baseName, out nameId))
+        var separator = value.LastIndexOf('_');
+        uint suffix = 0;
+        var baseName = separator > 0 && separator < value.Length - 1 &&
+                       (value.Length - separator == 2 || value[separator + 1] != '0') &&
+                       uint.TryParse(value.AsSpan(separator + 1), NumberStyles.None, CultureInfo.InvariantCulture, out suffix) &&
+                       suffix < int.MaxValue ? value[..separator] : null;
+        var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { value };
+        if (baseName is not null)
+            wanted.Add(baseName);
+        var ids = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        if (!ScanPool(memory, pool, wanted, ids) && !ids.ContainsKey(value))
+            return false;
+
+        error = $"O ID {value} está no catálogo do trainer, mas não foi encontrado nos nomes carregados do jogo.";
+        if (ids.TryGetValue(value, out nameId))
+            return true;
+        if (baseName is null || !ids.TryGetValue(baseName, out nameId))
             return false;
 
         number = (int)suffix + 1;
@@ -591,24 +550,50 @@ internal static class FNameReader
     public static bool TryReadName(MemoryReader memory, uint id, out string name)
     {
         name = string.Empty;
-        if (!TryReadEntry(memory, id, out name))
-            return false;
-        return true;
+        if (GameProfile.MatchesBuild(memory) && Fallback.Value.ById.TryGetValue(id, out var cachedName))
+        {
+            name = cachedName;
+            return true;
+        }
+        return NamePoolLocator.TryGetPool(memory, out var pool) &&
+               NamePoolLocator.TryReadEntry(memory, pool, id, out name);
     }
 
     public static bool TryFindNameIndices(MemoryReader memory, IReadOnlyList<string> names, out Dictionary<string, uint> ids)
     {
         ids = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
-        if (!memory.TryRead(memory.ModuleBase + NamePoolOffset + 8, out uint lastBlock) || lastBlock >= 8192)
+        var wanted = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
+        if (GameProfile.MatchesBuild(memory))
+        {
+            var fallback = Fallback.Value.ByName;
+            foreach (var name in wanted.ToArray())
+            {
+                if (fallback.TryGetValue(name, out var index))
+                {
+                    ids[name] = index;
+                    wanted.Remove(name);
+                }
+            }
+        }
+        if (wanted.Count == 0)
+            return true;
+
+        return NamePoolLocator.TryGetPool(memory, out var pool) && ScanPool(memory, pool, wanted, ids) && wanted.Count == 0;
+    }
+
+    private static bool ScanPool(MemoryReader memory, ulong pool, HashSet<string> wanted, Dictionary<string, uint> ids)
+    {
+        if (!NamePoolLocator.TryGetBounds(memory, pool, out var lastBlock, out var used))
             return false;
 
-        var wanted = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
-        var pool = memory.ModuleBase + NamePoolOffset;
         for (uint blockIndex = 0; blockIndex <= lastBlock && wanted.Count > 0; blockIndex++)
         {
+            var size = blockIndex == lastBlock ? (int)used : NamePoolLocator.BlockSize;
+            if (size == 0)
+                continue;
             if (!memory.TryRead(pool + 0x10 + blockIndex * 8, out ulong block) || !Addressing.IsPlausible(block))
                 return false;
-            var bytes = new byte[NameBlockSize];
+            var bytes = new byte[size];
             if (!memory.TryReadBlock(block, bytes))
                 return false;
 
@@ -639,31 +624,31 @@ internal static class FNameReader
                 offset += (2 + textLength + 1) & ~1;
             }
         }
-        return wanted.Count == 0;
+        return true;
     }
 
-    private static bool TryReadEntry(MemoryReader memory, uint id, out string name)
+    private static NameFallback LoadFallback()
     {
-        name = string.Empty;
-        var pool = memory.ModuleBase + NamePoolOffset;
-        var blockIndex = id >> 16;
-        var entryOffset = id & 0xFFFF;
-        if (!memory.TryRead(pool + 8, out uint lastBlock) || blockIndex > lastBlock || blockIndex >= 8192 ||
-            !memory.TryRead(pool + 0x10 + blockIndex * 8, out ulong block) || !Addressing.IsPlausible(block))
-            return false;
+        var byName = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        var byId = new Dictionary<uint, string>();
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("TrainerMenuExternal.PalNameIndexFallback.tsv");
+        if (stream is null)
+            return new NameFallback(byName, byId);
 
-        var entry = block + entryOffset * 2;
-        if (!memory.TryRead(entry, out ushort header))
-            return false;
-        var wide = (header & 1) != 0;
-        var length = header >> 6;
-        if (length is 0 or > 1024)
-            return false;
-        var bytes = new byte[length * (wide ? 2 : 1)];
-        if (!memory.TryReadBlock(entry + 2, bytes))
-            return false;
-        name = wide ? Encoding.Unicode.GetString(bytes) : Encoding.ASCII.GetString(bytes);
-        return true;
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        while (reader.ReadLine() is { } line)
+        {
+            var separator = line.IndexOf('\t');
+            if (separator <= 0 || separator == line.Length - 1 ||
+                !uint.TryParse(line.AsSpan(separator + 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id))
+                continue;
+
+            var value = line[..separator];
+            if (byName.TryAdd(value, id))
+                byId.TryAdd(id, value);
+        }
+
+        return new NameFallback(byName, byId);
     }
 }
 
