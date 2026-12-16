@@ -15,15 +15,16 @@ Perfil para Palworld Steam build **27199634**, Windows x64, em **mundo solo**. O
 | Teleporte a pontos do catálogo | O mapa associa o ponto ao mundo da seleção. O trainer confere a posição após a chamada e tenta outra altura quando o jogo recusa o destino inicial. Pontos sem altitude ficam disponíveis para consulta. Falta confirmar o deslocamento no jogo. |
 | Aptidões de trabalho dos Pals | Confirmadas pelo usuário em jogo. A busca confere a classe e o tamanho dos parâmetros. |
 | Multiplicador de EXP | Taxas manuais de até 900.000× nas três opções. O modo Máximo por ganho calcula a taxa para o maior ganho que cabe no limite usado pelo bridge. O jogo aplica seus limites de nível. Falta confirmar o novo modo em jogo. |
-
-Se o trainer identificar um interceptador de EXP de outra sessão, salve e reinicie o Palworld antes de usar a opção. Desconectar e reconectar na mesma instância do trainer pode reaproveitar a comunicação com o bridge já carregado.
-
-O bridge agora identifica o banco de EXP pelo campo `PalGameInstance.ExpDatabase`, conferido no SDK e no processo do jogo. A checagem anterior apontava para o banco de personagens e podia descartar ganhos antes de aplicar a taxa. Falta confirmar o ganho de uma captura com a nova DLL.
 | Chance de captura | Confirmadas por leitura as taxas do mundo e as potências dos dez níveis de esfera. O trainer aumenta esses valores temporariamente. Falta confirmar o efeito num arremesso. |
 | ESP de baús | Gerenciador, modelo de baú, identificador de instância e tabela de objetos atualizados. A leitura em mundo solo encontrou baús comuns fechados. |
 | Baús sem chaves | Confirmadas as três entradas de chave comum no gerenciador atual. O trainer restaura os requisitos ao desligar a opção. Falta confirmar a abertura no jogo. |
 | Outros recursos dinâmicos | Usam o perfil e o registry atual quando aplicável; cada recurso ainda precisa de confirmação individual em jogo. |
 
+## Notas sobre EXP
+
+Se o trainer identificar um interceptador de EXP de outra sessão, salve e reinicie o Palworld antes de usar a opção. Desconectar e reconectar na mesma instância do trainer pode reaproveitar a comunicação com o bridge já carregado.
+
+O bridge agora identifica o banco de EXP pelo campo `PalGameInstance.ExpDatabase`, conferido no SDK e no processo do jogo. A checagem anterior apontava para o banco de personagens e podia descartar ganhos antes de aplicar a taxa. Falta confirmar o ganho de uma captura com a nova DLL.
 ## Evidências desta atualização
 
 - O UE4SS identificou `GUObjectArray` em `Palworld-Win64-Shipping.exe + 0x9193D40`; a leitura ao vivo validou 328.707 objetos em seis blocos.

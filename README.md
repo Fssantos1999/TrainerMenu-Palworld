@@ -1,6 +1,8 @@
-> **Prévia 1.4.12 para Palworld Steam build 27199634.** Consulte [compatibilidade e limitações](COMPATIBILIDADE.md).
-
 # TrainerMenu — Palworld
+
+**Palworld Steam build 27199634 · Windows x64 · Mundo solo**
+
+[Baixar a prévia 1.4.12](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.4.12-preview) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
 
 Trainer externo para **Palworld no Windows**, com interface Windows Forms e ferramentas para o personagem, inventário, Pals, exploração e mapa. O repositório contém o código-fonte e os assets necessários para compilar o aplicativo.
 
@@ -130,4 +132,3 @@ O Trainer usa nomes de processo, estruturas e offsets internos do perfil de jogo
 Use somente em mundo solo e faça cópia de segurança dos saves antes de usar ferramentas externas que alteram estado do jogo. O projeto não promete compatibilidade futura nem recuperação de save corrompido.
 
 Ao relatar um problema, informe a versão/build do Palworld, a versão do Trainer, a função usada e a mensagem de status ou erro. Não anexe saves ou logs com dados pessoais sem revisar seu conteúdo.
-
