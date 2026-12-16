@@ -1,12 +1,12 @@
 # TrainerMenu — Palworld
 
-**Código-fonte 1.5.3 · Palworld Steam build 27199634 · Windows x64 · Mundo solo**
+**Versão 1.5.3 · Palworld Steam build 27199634 · Windows x64 · Mundo solo**
 
-[Baixar o executável anterior (1.4.12-preview)](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.4.12-preview) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
+[Baixar TrainerMenu 1.5.3](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.5.3) · [Compatibilidade por recurso](COMPATIBILIDADE.md) · [Compilar localmente](#compilar-e-publicar)
 
 O TrainerMenu é um aplicativo Windows Forms para gerenciar o personagem, os Pals e o inventário em mundos solo de Palworld. É um projeto de fãs sem afiliação com a Pocketpair.
 
-> **Para usar a versão 1.5.3**, compile o código da branch `main`. O pacote 1.4.12-preview é anterior às melhorias de interface e aos kits. Esse pacote exige o .NET Desktop Runtime 10 x64.
+> **Baixe a versão 1.5.3 em Releases**, extraia o ZIP inteiro e execute o trainer. O pacote exige o .NET Desktop Runtime 10 x64. A publicação está marcada como prévia enquanto as validações em jogo indicadas em COMPATIBILIDADE.md estão pendentes.
 
 ## Primeiros passos
 
