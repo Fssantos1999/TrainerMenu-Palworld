@@ -6,7 +6,7 @@ Trainer externo para Palworld, desenvolvido em C# com Windows Forms e .NET 10. R
 
 [Compatibilidade](COMPATIBILIDADE.md) · [Releases](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
-A release binária 1.5.3 é anterior às correções de sobreposição, ao catálogo atualizado de ataques e à sincronização automática. Para usar essas alterações, compile a versão atual.
+[Baixar TrainerMenu 1.5.4-preview.8](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.4-preview.8/TrainerMenu-1.5.4-preview.8.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
 
 ## Requisitos
 
