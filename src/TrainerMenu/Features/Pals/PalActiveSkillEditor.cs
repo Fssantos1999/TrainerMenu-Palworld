@@ -17,13 +17,15 @@ internal sealed record ActiveSkill(ushort Value, string Name)
 internal sealed record ActiveSkillSnapshot(ulong Data, int Capacity, ActiveSkill[] Current);
 
 internal sealed record ActiveSkillProfile(string Name, Guid PalInstanceId, string Species, ushort[] Skills,
-    DateTime SavedAt)
+    DateTime SavedAt, int CatalogVersion = 0)
 {
     public override string ToString() => Name;
 }
 
 internal static class PalWazaCatalog
 {
+    private static readonly Dictionary<ushort, ushort> Legacy = [];
+    private static readonly Dictionary<ushort, string> Unique = [];
     private static readonly ActiveSkill[] Catalog = Load();
     private static readonly IReadOnlyDictionary<ushort, ActiveSkill> ById =
         Catalog.ToDictionary(skill => skill.Value);
@@ -50,12 +52,32 @@ internal static class PalWazaCatalog
         _ = reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
-            var columns = line.Split('\t', 2);
-            if (columns.Length == 2 && ushort.TryParse(columns[0], NumberStyles.None,
+            var columns = line.Split('\t', 3);
+            if (columns.Length == 3 && ushort.TryParse(columns[0], NumberStyles.None,
                     CultureInfo.InvariantCulture, out var value))
+            {
                 result.Add(new ActiveSkill(value, FormatName(columns[1])));
+                if (ushort.TryParse(columns[2], out var old) && old != 0)
+                    Legacy.Add(old, value);
+                if (columns[1].StartsWith("Unique_", StringComparison.Ordinal))
+                    Unique.Add(value, columns[1][7..]);
+            }
         }
         return result.OrderBy(skill => skill.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+
+    public static ActiveSkillProfile ResolveProfile(ActiveSkillProfile profile) =>
+        profile.CatalogVersion == 0 ? profile with
+        {
+            Skills = profile.Skills.Select(id => Legacy.GetValueOrDefault(id, id)).ToArray(),
+            CatalogVersion = 1
+        } : profile;
+
+    public static bool NeedsReview(ushort id, string species)
+    {
+        if (!Unique.TryGetValue(id, out var key)) return false;
+        var owner = PalSpeciesNames.SkillOwner(key);
+        return owner == null || !string.Equals(owner, species, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string FormatName(string name)
@@ -136,6 +158,7 @@ internal sealed class PalActiveSkillEditor
             return [];
         return profiles.Where(profile => profile.PalInstanceId == pal.InstanceId &&
                 string.Equals(profile.Species, pal.Species, StringComparison.OrdinalIgnoreCase))
+            .Select(PalWazaCatalog.ResolveProfile)
             .OrderBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
@@ -174,7 +197,7 @@ internal sealed class PalActiveSkillEditor
         }
 
         var profile = new ActiveSkillProfile(name, pal.InstanceId, pal.Species,
-            selectedSkills.ToArray(), DateTime.UtcNow);
+            selectedSkills.ToArray(), DateTime.UtcNow, CatalogVersion: 1);
         if (existing >= 0)
             profiles[existing] = profile;
         else
@@ -240,6 +263,13 @@ internal sealed class PalActiveSkillEditor
             return false;
         }
 
+        if (latest.Current.Select(s => s.Value).SequenceEqual(selectedSkills))
+        {
+            updated = latest;
+            Status = PalSkillSync.Refresh(memory, worldStorage, pal, selectedSkills);
+            return true;
+        }
+
         var array = pal.Address + EquipWazaOffset;
         var header = new byte[16];
         if (!memory.TryReadBlock(array, header) ||
@@ -272,7 +302,7 @@ internal sealed class PalActiveSkillEditor
             verification.Current.Select(skill => skill.Value).SequenceEqual(selectedSkills))
         {
             updated = verification;
-            Status = $"{source} aplicados e confirmados na memória.";
+            Status = $"{source} equipados. " + PalSkillSync.Refresh(memory, worldStorage, pal, selectedSkills);
             return true;
         }
 

@@ -9,6 +9,13 @@ internal static class PalSpeciesNames
     public static string GetDisplayName(string codename) =>
         Names.Value.TryGetValue(codename, out var displayName) ? displayName : codename;
 
+    public static string? SkillOwner(string key)
+    {
+        for (var i = key.LastIndexOf('_'); i > 0; i = key.LastIndexOf('_', i - 1))
+            if (Names.Value.ContainsKey(key[..i])) return key[..i];
+        return null;
+    }
+
     private static IReadOnlyDictionary<string, string> Load()
     {
         var assembly = Assembly.GetExecutingAssembly();

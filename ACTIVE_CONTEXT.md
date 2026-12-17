@@ -1,22 +1,12 @@
-# TrainerMenu — contexto ativo
+# Active context
 
-- 1.5.3 atualiza as nove abas e o mapa. O catálogo inclui 1.384 itens com nomes em português e raridades por ID. A validação dos kits com o jogo conectado está pendente.
-- Versão fonte: 1.5.3 para Palworld Steam build 27199634.
-- Escopo: mundo solo; perfil interrompe alterações em builds diferentes.
-- O usuário confirmou que os recursos recentes de construção e fabricação estão funcionando.
-- `GUObjectArray` foi confirmado pelo UE4SS Debugging Tools no RVA `0x9193D40`; leitura ao vivo mostrou 328.707 objetos em seis blocos.
-- A leitura do registry agora está centralizada em `GameObjectRegistry.TryGetRegistry`. Inventário e viagem rápida não usam mais o RVA antigo `0x9520980`; módulos compartilham os limites e o layout do registry atual.
-- O SDK UE4SS atualizado foi extraído localmente para conferência. Os layouts de `PalItemSlot`, `PalItemContainer`, `PalItemSlotIdAndNum`, `PalPlayerInventoryData`, `PalNetworkItemComponent`, `PalLocationPointFastTravel`, `PalUIWorldMapIcon` e `PalPlayerController` conferem com os parâmetros e offsets usados nesses recursos.
-- O scanner de aptidões de trabalho dos Pals também foi corrigido para usar o registry compartilhado; ainda requer validação em gameplay.
-- As telas reportaram falha de resolução de nomes. O executável instalado mantém o mesmo `SizeOfImage 0x9C96000` e timestamp PE `0x6B1669F9` do perfil 27199634, apesar do texto in-game `v1.1.0.106683`. Um fallback local com índices extraídos do `UE4SS_ObjectDump.txt` contém 63.027 nomes base e está restrito ao perfil PE validado.
-- Na 1.4.5, o inventário passou pela identificação das classes, mas falhou em `SFBow`, presente no catálogo e ausente no dump. Na 1.4.6, `NamePoolLocator` busca o pool nas seções de dados do executável validado e exige correspondência de `None`, `Function` e `PalPlayerInventoryData`. O inventário usa os nomes da sessão em vez dos índices do dump para identificar itens.
-- Na 1.4.7, viagem rápida e aptidões usam `NativeFunctionLookup` para conferir o dono e `UFunction.ParmsSize` de cada função. As cinco assinaturas foram encontradas por leitura no processo do jogo aberto. O mapa lê a posição em `PalLocationPointStatic.Location` e ignora objetos modelo. O usuário confirmou que viagem rápida e aptidões funcionaram em jogo.
-- `BuildOverlap` / Ignorar sobreposição permanece bloqueado, pois as assinaturas antigas não foram encontradas no executável atual.
-- EXP na 1.4.8: a prévia anterior omitia a DLL; o bridge antigo também carregava um perfil diferente. A rotina de EXP foi conferida no executável em `0x2F49600` e o GWorld em `0x9302B10`. Campos de personagem, equipe e EXP foram alinhados ao SDK. O bridge atualizado é distribuído junto do trainer e inicializa quando uma taxa acima de 1× é ativada em mundo solo. Falta confirmar o ganho multiplicado em gameplay.
-- Na 1.4.9, a leitura ao vivo confirmou as vtables de captura em `0x70B2F58` e `0x7299DD0`, a tabela de dez esferas e as taxas em `+0x3A0` e `+0x5B8`. Para baús, confirmou o gerenciador `0x71DEF90`, o modelo `0x7220690` e o mapa das três chaves comuns em `+0x900`. O SDK confirmou o campo de instância do modelo em `+0x39C`. Ainda falta validar o arremesso e a abertura sem chave no jogo.
-- Na 1.4.10, as taxas manuais individuais passaram de 500× para 900.000×. O modo máximo envia uma solicitação própria ao bridge, que calcula a taxa por ganho com o teto numérico já aplicado à EXP. O pacote inclui a DLL correspondente. Falta validar o novo modo em jogo.
-- Na 1.4.11, antes de carregar a DLL, o trainer confere se a rotina de EXP corresponde ao perfil. Se já houver um interceptador no processo, reaproveita a comunicação do mesmo trainer quando possível. Caso o interceptador pertença a outra sessão, informa que o jogo precisa ser reiniciado. No processo original foram observadas as DLLs 1.4.8 e 1.4.10 carregadas juntas. Após abrir outro processo, a entrada de EXP foi lida no estado original.
-- A leitura no processo também confirmou `BP_PalExpDatabase_C` em `PalGameInstance +0x590` e `BP_PalDatabaseCharacterParameter_C` em `+0x5A0`. O bridge 1.4.11 usa o primeiro campo para validar o dono da rotina de EXP. Falta confirmar na interface quanto uma captura rende com o modo máximo.
-- Na 1.4.12, o teleporte de pontos do catálogo valida mundo, personagem e posição de chegada. Se o jogo recusar uma altura e o personagem permanecer no mesmo local, tenta outra altura perto do marcador. Pontos sem altitude permanecem visíveis para consulta. A leitura no processo confirmou `Actor.K2_TeleportTo` com 49 bytes. Falta confirmar um teleporte pela interface.
-- Build Release: sucesso, 0 avisos, 0 erros. Nenhum teste automatizado foi executado.
-- Pacote: `../TrainerMenu-27199634-1.4.6-preview.zip`. A ferramenta `tools/CatalogAudit` confirmou o NamePool e leu a tabela estática de 2.489 IDs em mundo solo. O relatório `auditoria-itens.tsv` cobre todos os 1.600 IDs do catálogo, com 1.372 confirmados (incluindo `SFBow`) e 228 ausentes. Após a auditoria, o usuário confirmou que a ação Adicionar item funcionou no jogo.
+Current source version is 1.5.4-preview.8, Steam build 27199634, Windows x64, solo.
+The maintainer confirmed gameplay/UI validation on 2026-12-17 and authorized GitHub publication.
+
+Changed areas: BuildOverlap four placement callers, attack catalog with 406 current IDs and legacy migration, PalSkillSync, simplified attack UI, ue4ss/TrainerSkillSync.
+
+The Lua module synchronizes on the game thread and monitors registered Pals. Requires UE4SS and enabled.txt. Reapply after world/mod restart. Species-specific animations remain a compatibility limitation.
+
+Release compilation passed without warnings/errors. Six slots across two Mossandas were directly checked. Subsequent automatic monitoring and UI validation were reported by the maintainer.
+
+Do not publish scratch tools/OverlapAudit or generated artifacts. Existing binary release remains 1.5.3; this publication updates source and documentation.

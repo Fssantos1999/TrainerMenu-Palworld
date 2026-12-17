@@ -441,6 +441,8 @@ internal sealed partial class MainForm : Form
         SetNavigationSelected(_inventoryNavigation, pageIndex == 6);
         SetNavigationSelected(_palActiveSkillsNavigation, pageIndex == 7);
         SetNavigationSelected(_minimapNavigation, pageIndex == 8);
+        if (pageIndex == 7 && _session.IsAttached && _session.RegistryAvailable && _activeSkillPalSelector.Items.Count == 0)
+            RefreshActiveSkillPals();
         if (pageIndex == 8)
         {
             _ = _minimapSurface.LoadMapAsync();
@@ -2229,10 +2231,11 @@ internal sealed partial class MainForm : Form
             _instantBuildSwitch.Checked = false;
         }
 
-        _ignoreBuildOverlapSwitch.Checked = false;
+        if (!ready || !_session.HasPlayer)
+            _ignoreBuildOverlapSwitch.Checked = false;
         _buildMaterialsSwitch.Enabled = ready;
         _instantBuildSwitch.Enabled = _buildMaterialsSwitch.Enabled;
-        _ignoreBuildOverlapSwitch.Enabled = false;
+        _ignoreBuildOverlapSwitch.Enabled = ready && _session.HasPlayer;
     }
 
     private void RefreshState()
@@ -2410,7 +2413,7 @@ internal sealed partial class MainForm : Form
         _buildMaterialsSwitch.SetStatus(_session.BuildMaterialsStatus ?? (_buildMaterialsSwitch.Checked ? "Aplicando…" : null));
         _instantBuildSwitch.SetStatus(_session.InstantBuildStatus ?? (_instantBuildSwitch.Checked ? "Aplicando…" : null));
         _ignoreBuildOverlapSwitch.SetStatus(_session.BuildOverlapStatus ??
-            (!_ignoreBuildOverlapSwitch.Enabled ? "Indisponível nesta build: ponto de código não validado." :
+            (!_ignoreBuildOverlapSwitch.Enabled ? "Conecte o trainer e carregue um mundo solo." :
                 _ignoreBuildOverlapSwitch.Checked ? "Aplicando…" : null));
         _freeCraftSwitch.SetStatus(_session.CraftingStatus);
         _instantCraftSwitch.SetStatus(_session.InstantCraftingStatus);

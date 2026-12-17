@@ -1,5 +1,19 @@
 # Compatibilidade — TrainerMenu 1.5.3
 
+## Atualização 1.5.4-preview.8 — 17/12/2026
+
+O mantenedor confirmou a validação em jogo dos recursos e da interface desta versão. As pendências históricas descritas abaixo foram consideradas validadas pelo mantenedor. Essa confirmação manual não amplia o suporte além de Palworld Steam build 27199634, Windows x64, mundo solo.
+
+A versão inclui Ignorar sobreposição atualizado, catálogo com 406 ataques, migração dos perfis anteriores e sincronização automática da IA. Os seis slots de dois Mossandas foram conferidos diretamente. Golpes exclusivos ainda podem exigir animações específicas da espécie.
+
+Para instalar a sincronização, copie ue4ss/TrainerSkillSync para Pal/Binaries/Win64/ue4ss/Mods/TrainerSkillSync, preservando enabled.txt e Scripts/main.lua. Reinicie o jogo ou os mods. Aplique uma combinação para registrar o Pal no acompanhamento automático. Repita após reiniciar os mods ou o mundo.
+
+Na aba Perfis de ataques, use Aplicar ataques para equipar e Reaplicar para repetir a solicitação. Os menus ••• oferecem sugerir, desfazer, editar cópia e excluir. O módulo verifica mudanças aproximadamente a cada 600 ms e atualiza a IA quando necessário.
+
+O código-fonte atual é 1.5.4-preview.8. O executável anteriormente publicado em Releases é 1.5.3. Compile o código atual para usar as melhorias desta atualização. Esta publicação não cria uma nova release binária.
+
+## Referência histórica da versão 1.5.3
+
 Perfil para Palworld Steam build **27199634**, Windows x64, em **mundo solo**. O perfil confere tamanho e timestamp PE do executável e interrompe alterações se a build não corresponder.
 
 As confirmações em jogo abaixo vêm de testes anteriores na mesma build. Na versão 1.5.3, os testes locais cobriram as nove abas, o catálogo e a atualização da tela de EXP com o jogo desconectado.
