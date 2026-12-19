@@ -8,9 +8,11 @@
     <Prefer32Bit>false</Prefer32Bit>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>TrainerMenuPrivate</AssemblyName>
+    <AssemblyName>PalTrainer</AssemblyName>
+    <Product>PalTrainer</Product>
+    <Title>PalTrainer</Title>
     <RootNamespace>TrainerMenuExternal</RootNamespace>
-    <Version>1.5.4-preview.8</Version>
+    <Version>1.5.4-preview.10</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>

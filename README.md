@@ -1,12 +1,12 @@
-# TrainerMenu — Palworld
+# PalTrainer — Palworld
 
 Trainer externo para Palworld, desenvolvido em C# com Windows Forms e .NET 10. Reúne edição de personagem, inventário, construção, exploração e gerenciamento dos Pals em mundos solo.
 
-**Código-fonte 1.5.4-preview.8 · Windows x64 · Palworld Steam build 27199634**
+**Código-fonte 1.5.4-preview.10 · Windows x64 · Palworld Steam build 27199634**
 
 [Compatibilidade](COMPATIBILIDADE.md) · [Releases](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
-[Baixar TrainerMenu 1.5.4-preview.8](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.4-preview.8/TrainerMenu-1.5.4-preview.8.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
+[Baixar PalTrainer 1.5.4-preview.10](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.4-preview.10/PalTrainer-1.5.4-preview.10.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
 
 ## Requisitos
 
@@ -21,7 +21,7 @@ O perfil valida o executável antes de habilitar as operações. Atualizações 
 ## Uso
 
 1. Faça uma cópia do save e carregue o mundo solo.
-2. Extraia o pacote completo. Preserve a pasta Assets e a DLL de EXP junto de TrainerMenuPrivate.exe.
+2. Extraia o pacote completo. Preserve a pasta Assets e a DLL de EXP junto de PalTrainer.exe.
 3. Abra o trainer e clique em **Conectar ao jogo**.
 4. Aplique o recurso desejado e confira a mensagem de resultado.
 5. Desconecte antes de sair do mundo ou trocar de personagem.
@@ -83,8 +83,8 @@ Execute os comandos na raiz do repositório, em Windows x64 com o SDK do .NET 10
 Para compilar a aplicação:
 
 ```powershell
-dotnet restore .\src\TrainerMenu\TrainerMenuPrivate.csproj
-dotnet build .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release --no-restore
+dotnet restore .\src\TrainerMenu\PalTrainer.csproj
+dotnet build .\src\TrainerMenu\PalTrainer.csproj -c Release --no-restore
 ```
 
 O módulo de EXP também é escrito em C# e publicado como biblioteca nativa por Native AOT. Para compilá-lo, instale o Visual Studio com a carga de trabalho **Desenvolvimento para desktop com C++**, incluindo o toolchain e o Windows SDK.
@@ -95,7 +95,7 @@ Publique o bridge antes da aplicação. O projeto principal inclui a DLL quando 
 dotnet publish .\src\TrainerExpBridge\TrainerExpBridge.csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw "Falha na publicação do bridge de EXP." }
 
-dotnet publish .\src\TrainerMenu\TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true -o .\artifacts\windows-x64
+dotnet publish .\src\TrainerMenu\PalTrainer.csproj -c Release -r win-x64 --self-contained true -o .\artifacts\windows-x64
 if ($LASTEXITCODE -ne 0) { throw "Falha na publicação do trainer." }
 
 New-Item -ItemType Directory -Force .\artifacts\windows-x64\ue4ss\Mods | Out-Null
@@ -145,3 +145,5 @@ Ao abrir uma issue, informe a versão do trainer, a build do jogo, o recurso uti
 - Os nomes em português usam PalDB como referência. Dados do catálogo e das raridades derivam de PalSphere.
 - Consulte os avisos dos [itens](src/TrainerMenu/Data/Catalogs/PalItemCatalog-LICENSE.md), das [espécies](src/TrainerMenu/Data/Catalogs/PalSpeciesNames-LICENSE.md) e dos [ataques](src/TrainerMenu/Data/Catalogs/PalWazaCatalog-LICENSE.md).
 - Palworld, seus nomes e assets pertencem aos respectivos titulares. Este é um projeto independente, sem afiliação com a Pocketpair.
+
+O nome público passou a ser PalTrainer. Os dados locais continuam em %LOCALAPPDATA%/TrainerMenu para preservar favoritos, kits e perfis. Os nomes internos do bridge e do módulo UE4SS foram mantidos.

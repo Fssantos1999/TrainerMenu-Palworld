@@ -205,7 +205,7 @@ internal sealed partial class MainForm : Form
 
     public MainForm()
     {
-        Text = "TrainerMenu | Palworld 27199634 | Prévia com recursos limitados";
+        Text = "PalTrainer | Palworld 27199634 | Prévia com recursos limitados";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96F, 96F);
         ClientSize = new Size(1320, 840);
@@ -364,7 +364,7 @@ internal sealed partial class MainForm : Form
         logo.Controls.Add(logoText);
         brandHeader.Controls.Add(logo);
 
-        var brand = MakeLabel("TRAINERMENU", 10.5F, FontStyle.Bold, TextMain);
+        var brand = MakeLabel("PALTRAINER", 10.5F, FontStyle.Bold, TextMain);
         brand.SetBounds(80, 24, 150, 23);
         brandHeader.Controls.Add(brand);
         var edition = MakeLabel("PALWORLD  ·  STEAM 27199634", 7.6F, FontStyle.Bold, Accent);
@@ -389,7 +389,7 @@ internal sealed partial class MainForm : Form
         _palActiveSkillsNavigation = CreateNavigationItem("Perfis de ataques", 416, 7, NavigationGlyph.ActiveSkills);
         navigation.Controls.AddRange([_workNavigation, _palAttributeNavigation, _palPassivesNavigation, _palActiveSkillsNavigation]);
 
-        var version = MakeLabel($"TrainerMenu  ·  {typeof(MainForm).Assembly.GetName().Version?.ToString(3)}", 9, FontStyle.Regular, TextMuted);
+        var version = MakeLabel($"PalTrainer  ·  {typeof(MainForm).Assembly.GetName().Version?.ToString(3)}", 9, FontStyle.Regular, TextMuted);
         version.Dock = DockStyle.Bottom;
         version.Height = 36;
         version.Padding = new Padding(20, 0, 0, 0);

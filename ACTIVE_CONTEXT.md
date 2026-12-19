@@ -10,3 +10,5 @@ The Lua module synchronizes on the game thread and monitors registered Pals. Req
 Release compilation passed without warnings/errors. Six slots across two Mossandas were directly checked. Subsequent automatic monitoring and UI validation were reported by the maintainer.
 
 Do not publish scratch tools/OverlapAudit or generated artifacts. Existing binary release remains 1.5.3; this publication updates source and documentation.
+
+Current release: PalTrainer 1.5.4-preview.10. Main project is src/TrainerMenu/PalTrainer.csproj and assembly/executable name is PalTrainer. Preserve internal namespaces, legacy local data paths, EXP IPC names, and TrainerSkillSync. README and workflow use the renamed project. Gameplay of the renamed binary is not yet validated. Build completed with NU1900 audit service availability warnings. Repository URL remains TrainerMenu-Palworld.

@@ -272,6 +272,7 @@ internal sealed partial class MainForm
         _applyActiveSkillProfile.Click += (_, _) => ApplyActiveSkillProfile();
         _deleteActiveSkillProfile.Click += (_, _) => DeleteActiveSkillProfile();
         UpdateActiveSkillButtons();
+        ApplyAttackPageAppearance(page);
         return page;
 
         void Add(Control control, int height)

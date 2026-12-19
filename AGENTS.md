@@ -12,7 +12,7 @@ Shared instructions for coding agents and tools, including GPT/Codex, Gemini, An
 
 ## Project-specific guidance
 
-- This source package is a C# Windows Forms app targeting `net10.0-windows`, x64. The main app project is `src/TrainerMenu/TrainerMenuPrivate.csproj`; the native EXP bridge project is `src/TrainerExpBridge/TrainerExpBridge.csproj`.
+- This source package is a C# Windows Forms app targeting `net10.0-windows`, x64. The main app project is `src/TrainerMenu/PalTrainer.csproj`; the native EXP bridge project is `src/TrainerExpBridge/TrainerExpBridge.csproj`.
 - Preserve the existing separation: UI in `src/TrainerMenu/UI`, session coordination in `src/TrainerMenu/Core/Session`, process memory operations in `src/TrainerMenu/Core/Memory`, and game profile/scanning in `src/TrainerMenu/Core/Game`.
 - Keep game-specific operations within the documented single-player scope. Do not infer support for multiplayer, other game builds, or other platforms.
 - Changes to process memory access, signatures, offsets, native bridge calls, or restoration behavior need direct review of the relevant implementation and supported-build assumptions. Keep validation and failure handling intact; do not make unchecked memory writes.

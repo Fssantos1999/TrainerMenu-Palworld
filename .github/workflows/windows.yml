@@ -22,11 +22,16 @@ jobs:
       - name: Compilar o módulo nativo de EXP
         run: dotnet publish src/TrainerExpBridge/TrainerExpBridge.csproj -c Release
       - name: Publicar o aplicativo Windows x64
-        run: dotnet publish src/TrainerMenu/TrainerMenuPrivate.csproj -c Release -r win-x64 --self-contained true -o artifacts/windows-x64
+        run: dotnet publish src/TrainerMenu/PalTrainer.csproj -c Release -r win-x64 --self-contained true -o artifacts/windows-x64
+      - name: Incluir módulo de sincronização
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/windows-x64/ue4ss/Mods | Out-Null
+          Copy-Item ue4ss/TrainerSkillSync artifacts/windows-x64/ue4ss/Mods -Recurse -Force
       - name: Verificar conteúdo do pacote
         shell: pwsh
         run: |
-          $files = @('TrainerMenuPrivate.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json')
+          $files = @('PalTrainer.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json', 'ue4ss/Mods/TrainerSkillSync/Scripts/main.lua', 'ue4ss/Mods/TrainerSkillSync/enabled.txt')
           foreach ($file in $files) {
             if (!(Test-Path -LiteralPath (Join-Path 'artifacts/windows-x64' $file) -PathType Leaf)) {
               throw "Arquivo ausente na publicação: $file"
