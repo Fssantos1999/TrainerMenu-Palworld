@@ -147,3 +147,16 @@ Ao abrir uma issue, informe a versão do trainer, a build do jogo, o recurso uti
 - Palworld, seus nomes e assets pertencem aos respectivos titulares. Este é um projeto independente, sem afiliação com a Pocketpair.
 
 O nome público passou a ser PalTrainer. Os dados locais continuam em %LOCALAPPDATA%/TrainerMenu para preservar favoritos, kits e perfis. Os nomes internos do bridge e do módulo UE4SS foram mantidos.
+
+
+
+<img width="1306" height="873" alt="image" src="https://github.com/user-attachments/assets/9299dc3a-ec61-435c-8a75-7fbf4d922524" />
+
+
+<img width="1318" height="871" alt="image" src="https://github.com/user-attachments/assets/353481f2-a9c1-4ab4-b56a-ebc291d7a136" />
+
+
+<img width="1321" height="866" alt="image" src="https://github.com/user-attachments/assets/aea9a96c-1f59-4e57-a71e-d9e8d50e31b8" />
+
+
+
