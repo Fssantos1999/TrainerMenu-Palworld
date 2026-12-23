@@ -47,7 +47,7 @@ internal sealed class PalPassiveMemoryEditor
         out PassivePal[] pals)
     {
         pals = [];
-        if (!IsSoloWorld(memory, worldStorage))
+        if (!GameWorld.IsSolo(memory, worldStorage))
         {
             Status = "O editor de passivas está disponível somente em mundo solo.";
             return false;
@@ -156,7 +156,7 @@ internal sealed class PalPassiveMemoryEditor
 
     private bool TryValidate(MemoryReader memory, ulong worldStorage, ulong controller, ulong individual, PassivePal pal)
     {
-        if (IsSoloWorld(memory, worldStorage) && GameObjectRegistry.IsSupportedExecutable(memory) &&
+        if (GameWorld.IsSolo(memory, worldStorage) && GameObjectRegistry.IsSupportedExecutable(memory) &&
             _party.IsCurrentPartyMember(memory, controller, individual, pal.Address) &&
             TryIdentify(memory, pal.Address, out var current) &&
             current.InstanceId == pal.InstanceId && current.Species == pal.Species)
@@ -169,11 +169,7 @@ internal sealed class PalPassiveMemoryEditor
     private static bool TryIdentify(MemoryReader memory, ulong address, out PassivePal pal)
     {
         pal = null!;
-        var save = address + GameProfile.IndividualSaveParameter;
-        if (!memory.TryRead(address + InstanceIdOffset, out Guid id) || id == Guid.Empty ||
-            !memory.TryRead(save, out uint nameId) || !FNameReader.TryReadName(memory, nameId, out var species) ||
-            string.IsNullOrWhiteSpace(species) || species == "None" ||
-            !memory.TryRead(save + GameProfile.SaveLevel, out byte level) || level is < 1 or > 100)
+        if (!PalIdentity.TryRead(memory, address, out var id, out var species, out var level))
             return false;
         pal = new(address, id, species, level);
         return true;
@@ -219,8 +215,6 @@ internal sealed class PalPassiveMemoryEditor
         return true;
     }
 
-    private static bool IsSoloWorld(MemoryReader memory, ulong worldStorage) =>
-        memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
-        memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) && driver == 0;
+
 
 }

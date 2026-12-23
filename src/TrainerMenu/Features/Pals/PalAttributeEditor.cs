@@ -114,7 +114,7 @@ internal sealed class PalAttributeEditor
         WorkSuitabilityPal selected, out ulong address, out ulong save, out string status)
     {
         address = save = 0;
-        if (!IsSoloWorld(memory, worldStorage))
+        if (!GameWorld.IsSolo(memory, worldStorage))
         {
             status = "O editor de atributos está disponível somente em mundo solo.";
             return false;
@@ -192,7 +192,5 @@ internal sealed class PalAttributeEditor
         return restored && TryReadValues(memory, save, out var verified) && verified == original;
     }
 
-    private static bool IsSoloWorld(MemoryReader memory, ulong worldStorage) =>
-        memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
-        memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) && driver == 0;
+
 }

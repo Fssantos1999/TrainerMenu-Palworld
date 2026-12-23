@@ -154,8 +154,8 @@ internal sealed partial class MainForm
         var editMenu = new ContextMenuStrip();
         var suggestItem = editMenu.Items.Add("Sugerir ataques");
         var resetItem = editMenu.Items.Add("Desfazer edição");
-        
-        
+
+
         editMenu.Opening += (_, _) =>
         {
             suggestItem.Enabled = _suggestAttacks.Enabled;
@@ -186,7 +186,7 @@ internal sealed partial class MainForm
         var profileMenu = new ContextMenuStrip();
         var copyItem = profileMenu.Items.Add("Editar cópia");
         var deleteItem = profileMenu.Items.Add("Excluir perfil");
-        
+
         deleteItem.Click += (_, _) => DeleteActiveSkillProfile();
         profileMenu.Opening += (_, _) =>
         {
@@ -349,13 +349,7 @@ internal sealed partial class MainForm
         }
         if (_session.TryReadPalActiveSkills(pal, out var snapshot))
         {
-            _activeSkillSnapshot = snapshot;
-            for (var i = 0; i < _activeSkillSlots.Length; i++)
-            {
-                var combo = _activeSkillSlots[i];
-                combo.Enabled = i < snapshot.Current.Length;
-                combo.SelectedItem = i < snapshot.Current.Length ? snapshot.Current[i] : null;
-            }
+            ShowActiveSkillSnapshot(snapshot);
             _activeSkillProfiles.Items.AddRange(_session.GetPalActiveSkillProfiles(pal).Cast<object>().ToArray());
         }
         _activeSkillStatus.Text = _session.PalActiveSkillStatus;
@@ -396,18 +390,7 @@ internal sealed partial class MainForm
             _activeSkillSnapshot is not { } snapshot || !TryGetSelectedSkillValues(snapshot, out var skills))
             return;
         if (!ConfirmExclusiveSkills(pal, skills)) return;
-        if (_session.TryApplyPalActiveSkillSelection(pal, snapshot, skills, out var updated))
-            ShowActiveSkillSnapshot(updated);
-        else
-        {
-            var failure = _session.PalActiveSkillStatus;
-            LoadActiveSkills();
-            _activeSkillStatus.Text = failure;
-            UpdateActiveSkillButtons();
-            return;
-        }
-        _activeSkillStatus.Text = _session.PalActiveSkillStatus;
-        UpdateActiveSkillButtons();
+        CompleteActiveSkillApply(_session.TryApplyPalActiveSkillSelection(pal, snapshot, skills, out var updated), updated);
     }
 
     private void ApplyActiveSkillProfile()
@@ -416,20 +399,24 @@ internal sealed partial class MainForm
             _activeSkillSnapshot is not { } snapshot || _activeSkillProfiles.SelectedItem is not ActiveSkillProfile profile)
             return;
         if (!ConfirmExclusiveSkills(pal, profile.Skills)) return;
-        if (_session.TryApplyPalActiveSkillProfile(pal, snapshot, profile, out var updated))
+        CompleteActiveSkillApply(_session.TryApplyPalActiveSkillProfile(pal, snapshot, profile, out var updated), updated);
+    }
+
+    private void CompleteActiveSkillApply(bool success, ActiveSkillSnapshot updated)
+    {
+        if (success)
+        {
             ShowActiveSkillSnapshot(updated);
+            _activeSkillStatus.Text = _session.PalActiveSkillStatus;
+        }
         else
         {
             var failure = _session.PalActiveSkillStatus;
             LoadActiveSkills();
             _activeSkillStatus.Text = failure;
-            UpdateActiveSkillButtons();
-            return;
         }
-        _activeSkillStatus.Text = _session.PalActiveSkillStatus;
         UpdateActiveSkillButtons();
     }
-
     private void DeleteActiveSkillProfile()
     {
         if (_activeSkillPalSelector.SelectedItem is not ActiveSkillPal pal ||

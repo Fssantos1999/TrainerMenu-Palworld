@@ -2,7 +2,7 @@ namespace TrainerMenuExternal;
 
 using System.Numerics;
 
-internal sealed class TrainerSession : IDisposable
+internal sealed partial class TrainerSession : IDisposable
 {
     private MemoryReader? _memory;
     private ulong _gWorldStorage;
@@ -41,24 +41,6 @@ internal sealed class TrainerSession : IDisposable
     public string PlayerNeedsStatus => _playerNeedsEditor.Status;
     public string? StaminaStatus => _staminaEditor.Status;
     public string? WeightLimitStatus => _noWeightLimit.Status;
-
-    public IReadOnlyList<PalTravelTarget> ListPalTravelTargets()
-    {
-        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _))
-            return _palTravelEditor.List(memory, _gWorldStorage, player);
-
-        _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-        return [];
-    }
-
-    public bool TeleportToPal(PalTravelTarget target)
-    {
-        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _))
-            return _palTravelEditor.Teleport(memory, _gWorldStorage, player, target);
-
-        _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-        return false;
-    }
 
     public bool ReviveDownedPals()
     {
@@ -308,35 +290,6 @@ internal sealed class TrainerSession : IDisposable
         return _memory is not null && _worldChests.TryReadCamera(_memory, out camera);
     }
 
-    public IReadOnlyList<EspMarker> GetMinimapMarkers() => _worldEspLocator.MapSnapshot();
-
-    public ulong GetMinimapWorld() =>
-        _memory is { } memory && memory.TryRead(_gWorldStorage, out ulong world) && Addressing.IsPlausible(world)
-            ? world : 0;
-
-    public bool TryGetMinimapPlayerPosition(out Vector3 position)
-    {
-        position = default;
-        return _memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _) &&
-            PalTravelEditor.TryReadPosition(memory, player, out position);
-    }
-
-    public bool TeleportToResource(EspMarker target)
-    {
-        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out _))
-            return _palTravelEditor.TeleportToResource(memory, _gWorldStorage, player, target);
-        _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-        return false;
-    }
-
-    public bool TeleportToMapPoint(Vector3 position, string name, ulong expectedWorld)
-    {
-        if (_memory is { } memory && TryGetPlayerComponents(out var player, out _, out _, out _, out var controller))
-            return _palTravelEditor.TeleportToMapPoint(memory, _gWorldStorage, player, controller, position, name, expectedWorld);
-        _palTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-        return false;
-    }
-
     public bool TryListTeamPals(out IReadOnlyList<WorkSuitabilityPal> pals)
     {
         pals = [];
@@ -361,124 +314,8 @@ internal sealed class TrainerSession : IDisposable
     private readonly PalPassiveMemoryEditor _passiveEditor = new();
     public string PalPassiveStatus => _passiveEditor.Status;
 
-    public bool TryListPassivePals(out PassivePal[] pals)
-    {
-        pals = [];
-        return TryGetPassiveSession(out var memory, out var controller, out var individual) &&
-            _passiveEditor.TryList(memory, _gWorldStorage, controller, individual, out pals);
-    }
-
-    public bool TryReadPalPassives(PassivePal pal, out PalPassiveSnapshot snapshot)
-    {
-        snapshot = null!;
-        return TryGetPassiveSession(out var memory, out var controller, out var individual) &&
-            _passiveEditor.TryRead(memory, _gWorldStorage, controller, individual, pal, out snapshot);
-    }
-
-    public bool TryReplacePalPassive(PassivePal pal, PalPassiveSnapshot original, PalPassive old, PalPassive replacement,
-        out PalPassiveSnapshot updated)
-    {
-        updated = null!;
-        return TryGetPassiveSession(out var memory, out var controller, out var individual) &&
-            _passiveEditor.TryReplace(memory, _gWorldStorage, controller, individual, pal, original, old, replacement, out updated);
-    }
-
-    private bool TryGetPassiveSession(out MemoryReader memory, out ulong controller, out ulong individual)
-    {
-        memory = null!;
-        controller = individual = 0;
-        if (_memory is { } attached &&
-            TryGetPlayerComponents(out _, out _, out individual, out _, out controller))
-        {
-            memory = attached;
-            return true;
-        }
-        _passiveEditor.Status = "Conecte em um mundo solo e atualize a equipe.";
-        return false;
-    }
-
     private readonly PalActiveSkillEditor _activeSkillEditor = new();
     public string PalActiveSkillStatus => _activeSkillEditor.Status;
-
-    public bool TryListPalActiveSkillPals(out ActiveSkillPal[] pals)
-    {
-        pals = [];
-        return TryGetActiveSkillSession(out var memory, out var controller, out var individual) &&
-            _activeSkillEditor.TryList(memory, _gWorldStorage, controller, individual, out pals);
-    }
-
-    public bool TryReadPalActiveSkills(ActiveSkillPal pal, out ActiveSkillSnapshot snapshot)
-    {
-        snapshot = null!;
-        return TryGetActiveSkillSession(out var memory, out var controller, out var individual) &&
-            _activeSkillEditor.TryRead(memory, _gWorldStorage, controller, individual, pal, out snapshot);
-    }
-
-    public IReadOnlyList<ActiveSkillProfile> GetPalActiveSkillProfiles(ActiveSkillPal pal) =>
-        _activeSkillEditor.GetProfiles(pal);
-
-    public bool TrySavePalActiveSkillProfile(ActiveSkillPal pal, ActiveSkillSnapshot original,
-        IReadOnlyList<ushort> skills, string name)
-    {
-        return TryGetActiveSkillSession(out var memory, out var controller, out var individual) &&
-            _activeSkillEditor.TrySaveProfile(memory, _gWorldStorage, controller, individual, pal, original,
-                skills, name);
-    }
-
-    public bool TryApplyPalActiveSkillSelection(ActiveSkillPal pal, ActiveSkillSnapshot original,
-        IReadOnlyList<ushort> skills, out ActiveSkillSnapshot updated)
-    {
-        updated = null!;
-        return TryGetActiveSkillSession(out var memory, out var controller, out var individual) &&
-            _activeSkillEditor.TryApplySelection(memory, _gWorldStorage, controller, individual, pal, original,
-                skills, out updated);
-    }
-
-    public bool TryApplyPalActiveSkillProfile(ActiveSkillPal pal, ActiveSkillSnapshot original,
-        ActiveSkillProfile profile, out ActiveSkillSnapshot updated)
-    {
-        updated = null!;
-        return TryGetActiveSkillSession(out var memory, out var controller, out var individual) &&
-            _activeSkillEditor.TryApplyProfile(memory, _gWorldStorage, controller, individual, pal, original,
-                profile, out updated);
-    }
-
-    public bool TryDeletePalActiveSkillProfile(ActiveSkillPal pal, ActiveSkillProfile profile) =>
-        _activeSkillEditor.TryDeleteProfile(pal, profile);
-
-    private bool TryGetActiveSkillSession(out MemoryReader memory, out ulong controller, out ulong individual)
-    {
-        memory = null!;
-        controller = individual = 0;
-        if (_memory is { } attached && TryGetPlayerComponents(out _, out _, out individual, out _, out controller))
-        {
-            memory = attached;
-            return true;
-        }
-        _activeSkillEditor.Status = "Conecte em um mundo solo e atualize a equipe.";
-        return false;
-    }
-
-    public bool TryReadPalAttributes(WorkSuitabilityPal pal, out PalAttributeValues values)
-    {
-        values = default;
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out var individual, out _, out var controller))
-        {
-            _palAttributeEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-            return false;
-        }
-        return _palAttributeEditor.TryRead(_memory, _gWorldStorage, controller, individual, pal, out values);
-    }
-
-    public bool ApplyPalAttributes(WorkSuitabilityPal pal, PalAttributeValues target)
-    {
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out var individual, out _, out var controller))
-        {
-            _palAttributeEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-            return false;
-        }
-        return _palAttributeEditor.Apply(_memory, _gWorldStorage, controller, individual, pal, target);
-    }
 
     public bool TryReadTechnologyPoints(out int regular, out int ancient)
     {
@@ -499,60 +336,6 @@ internal sealed class TrainerSession : IDisposable
             return false;
         }
         return _technologyPointsEditor.Apply(_memory, _gWorldStorage, controller, regular, ancient);
-    }
-
-    public bool AddInventoryItem(string itemId, int count)
-    {
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out _, out _, out var controller))
-        {
-            _inventoryItemEditor.Status = "Conecte ao trainer em um mundo solo antes de adicionar itens.";
-            return false;
-        }
-
-        return _inventoryItemEditor.Add(_memory, _gWorldStorage, controller, itemId, count);
-    }
-
-    public bool RemoveInventoryItem(string itemId, int count)
-    {
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out _, out _, out var controller))
-        {
-            _inventoryItemEditor.Status = "Conecte ao trainer em um mundo solo antes de remover itens.";
-            return false;
-        }
-
-        return _inventoryItemEditor.Remove(_memory, _gWorldStorage, controller, itemId, count);
-    }
-
-    public bool SetInventoryItemTotal(string itemId, int total)
-    {
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out _, out _, out var controller))
-        {
-            _inventoryItemEditor.Status = "Conecte ao trainer em um mundo solo antes de alterar quantidades.";
-            return false;
-        }
-
-        return _inventoryItemEditor.SetTotal(_memory, _gWorldStorage, controller, itemId, total);
-    }
-
-    public bool TryListFastTravelDestinations(out IReadOnlyList<FastTravelDestination> destinations)
-    {
-        destinations = [];
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out _, out _, out _))
-        {
-            _fastTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-            return false;
-        }
-        return _fastTravelEditor.TryListDestinations(_memory, _gWorldStorage, out destinations);
-    }
-
-    public bool RequestFastTravel(FastTravelDestination destination)
-    {
-        if (_memory is null || !TryGetPlayerComponents(out _, out _, out _, out _, out var controller))
-        {
-            _fastTravelEditor.Status = "Conecte o trainer ao personagem em um mundo solo.";
-            return false;
-        }
-        return _fastTravelEditor.RequestTravel(_memory, _gWorldStorage, controller, destination);
     }
 
     private bool TryGetPlayerComponents(out ulong pawn, out ulong parameters, out ulong individual, out ulong movement, out ulong controllerAddress)

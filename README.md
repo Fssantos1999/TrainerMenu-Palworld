@@ -2,11 +2,23 @@
 
 Trainer externo para Palworld, desenvolvido em C# com Windows Forms e .NET 10. Reúne edição de personagem, inventário, construção, exploração e gerenciamento dos Pals em mundos solo.
 
-**Código-fonte 1.5.5-preview.2 · Windows x64 · Palworld Steam build 27405241**
+**Código-fonte 1.5.5-preview.5 · Windows x64 · Palworld Steam build 27405241**
 
 [Compatibilidade](COMPATIBILIDADE.md) · [Releases](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
 [Baixar PalTrainer 1.5.5-preview.2](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.5-preview.2/PalTrainer-1.5.5-preview.2.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
+
+## Refatoração 1.5.5-preview.5
+
+A interface e a coordenação da sessão foram separadas por recurso. Validações compartilhadas e a resolução das funções de vida e stamina foram centralizadas, preservando os critérios existentes. O perfil do jogo, os offsets e os protocolos de sincronização não foram alterados.
+
+A compilação Release e o teste de navegação das nove abas passaram. A regressão no jogo permanece pendente. Consulte [o relatório de refatoração](REFATORACAO.md) e [o inventário estrutural](REVISAO-ESTRUTURAL.md).
+
+Para executar o teste da interface no Windows:
+
+    dotnet run --project tools/UiSmoke/UiSmoke.csproj -c Release
+
+O download acima corresponde à release anterior; esta atualização publica os fontes da preview.5.
 
 ## Requisitos
 
@@ -157,6 +169,3 @@ O nome público passou a ser PalTrainer. Os dados locais continuam em %LOCALAPPD
 
 
 <img width="1321" height="866" alt="image" src="https://github.com/user-attachments/assets/aea9a96c-1f59-4e57-a71e-d9e8d50e31b8" />
-
-
-

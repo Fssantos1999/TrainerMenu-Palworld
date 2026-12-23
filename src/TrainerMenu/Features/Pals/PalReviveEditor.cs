@@ -148,7 +148,5 @@ internal sealed class PalReviveEditor
     }
 
     private static bool IsSoloWorld(MemoryReader memory, ulong worldStorage) =>
-        GameObjectRegistry.IsSupportedExecutable(memory) &&
-        memory.TryRead(worldStorage, out ulong world) && Addressing.IsPlausible(world) &&
-        memory.TryRead(world + GameProfile.WorldNetDriver, out ulong netDriver) && netDriver == 0;
+        GameObjectRegistry.IsSupportedExecutable(memory) && GameWorld.IsSolo(memory, worldStorage);
 }
