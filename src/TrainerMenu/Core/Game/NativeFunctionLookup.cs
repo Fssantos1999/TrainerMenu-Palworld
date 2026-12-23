@@ -37,7 +37,7 @@ internal static class NativeFunctionLookup
                         !HasName(memory, BitConverter.ToUInt64(header, 0x20), signature.Owner))
                         continue;
 
-                    // UFunction::ParmsSize from the UE4SS runtime layout for build 27199634.
+                    // UFunction::ParmsSize from the UE4SS runtime layout for build 27405241.
                     if (functions[index] != 0 ||
                         !memory.TryRead(address + 0xB6, out ushort size) || size != signature.ParameterSize)
                         return false;

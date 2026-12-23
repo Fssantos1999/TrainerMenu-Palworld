@@ -2,7 +2,7 @@ namespace TrainerMenuExternal;
 
 internal static class GameObjectRegistry
 {
-    // Palworld Steam build 27199634, confirmed against UE4SS's live GUObjectArray address.
+    // Palworld Steam build 27405241, confirmed against UE4SS's live GUObjectArray address.
     internal const ulong ObjectRegistryOffset = 0x9193D40;
     internal const int SlotsPerChunk = 65536;
     internal const int SlotSize = 24;

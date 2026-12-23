@@ -2,7 +2,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class InstantCrafting
 {
-    // Steam build 27199634. Vtables were read from the loaded UE4SS objects;
+    // Steam build 27405241. Vtables were read from the loaded UE4SS objects;
     // member offsets are from this build's UE4SS SDK headers.
     private const ulong MapObjectModelVtable = 0x71EEE40;
     private const ulong ConvertItemModelVtable = 0x71A28D0;

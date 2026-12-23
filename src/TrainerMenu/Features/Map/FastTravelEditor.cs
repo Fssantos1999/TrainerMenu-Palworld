@@ -171,7 +171,7 @@ internal sealed class FastTravelEditor
 
         if (!GameObjectRegistry.IsSupportedExecutable(memory))
         {
-            status = "O executável não corresponde ao perfil Palworld Steam 27199634.";
+            status = "O executável não corresponde ao perfil Palworld Steam 27405241.";
             return false;
         }
         if (!FNameReader.TryFindNameIndices(memory,

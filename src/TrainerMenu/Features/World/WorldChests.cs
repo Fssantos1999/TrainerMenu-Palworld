@@ -4,7 +4,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class WorldChests
 {
-    // Steam build 27199634. Vtables confirmed on the loaded world.
+    // Steam build 27405241. Vtables confirmed on the loaded world.
     private const ulong ManagerVtable = 0x71DEF90;
     private const ulong ChestVtable = 0x7220690;
     private const ulong ModelMap = 0x2D0;

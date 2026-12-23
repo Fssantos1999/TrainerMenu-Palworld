@@ -4,7 +4,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class MapReveal
 {
-    // Palworld Steam build 27199634. SDK fields from WBP_Map_Base_C, WBP_Map_Body_C and UWidget.
+    // Palworld Steam build 27405241. SDK fields from WBP_Map_Base_C, WBP_Map_Body_C and UWidget.
     private const ulong MapWidgetVtable = 0x7820A28;
     private const ulong MapBody = 0x518;
     private const ulong MapMask = 0x488;
@@ -67,7 +67,7 @@ internal sealed class MapReveal
                 _nextScan = now + ScanIntervalMs;
                 if (!GameObjectRegistry.IsSupportedExecutable(memory))
                 {
-                    Status = "Mapa disponível no Palworld Steam build 27199634.";
+                    Status = "Mapa disponível no Palworld Steam build 27405241.";
                     return;
                 }
 

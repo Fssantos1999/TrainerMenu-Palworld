@@ -36,7 +36,7 @@ internal sealed class PalTravelEditor
         if (!TryGetSoloWorld(memory, worldStorage, out var world) ||
             !TryReadRoot(memory, player, out _, out var origin))
         {
-            Status = "Carregue o personagem em um mundo solo no Palworld Steam build 27199634.";
+            Status = "Carregue o personagem em um mundo solo no Palworld Steam build 27405241.";
             return [];
         }
 
@@ -216,7 +216,7 @@ internal sealed class PalTravelEditor
     public bool TeleportToMapPoint(MemoryReader memory, ulong worldStorage, ulong player, ulong controller,
         Vector3 targetPosition, string targetName, ulong expectedWorld)
     {
-        if (!MinimapSurface.IsValidPosition(targetPosition) || targetPosition.Z == 0 || string.IsNullOrWhiteSpace(targetName) ||
+        if (!MinimapSurface.IsValidPosition(targetPosition) || string.IsNullOrWhiteSpace(targetName) ||
             !TryGetSoloWorld(memory, worldStorage, out var world) || world != expectedWorld)
         {
             Status = "O ponto selecionado ou o mundo atual não é válido para teleporte.";
@@ -235,13 +235,15 @@ internal sealed class PalTravelEditor
             Status = "O mundo mudou durante a validação. Atualize o mapa e tente novamente.";
             return false;
         }
-        if (!TryReadRoot(memory, player, out var root, out _) ||
+        if (!TryReadRoot(memory, player, out var root, out var origin) ||
             !memory.TryRead(root + RelativeRotation, out Coordinates rotation) || !rotation.IsValid)
         {
             Status = "O personagem precisa estar a pé e fora de uma montaria para teleportar.";
             return false;
         }
 
+        var missingAltitude = targetPosition.Z == 0;
+        var arrivalZ = missingAltitude ? origin.Z : targetPosition.Z;
         var parameters = new byte[TeleportParameterSize];
         System.Runtime.InteropServices.MemoryMarshal.Write(parameters.AsSpan(24, 24), in rotation);
         foreach (var height in CatalogArrivalOffsets)
@@ -255,7 +257,7 @@ internal sealed class PalTravelEditor
                 return false;
             }
 
-            var destination = new Coordinates(targetPosition.X, targetPosition.Y, targetPosition.Z + height);
+            var destination = new Coordinates(targetPosition.X, targetPosition.Y, arrivalZ + height);
             if (!destination.IsValid)
                 break;
             System.Runtime.InteropServices.MemoryMarshal.Write(parameters.AsSpan(0, 24), in destination);
@@ -274,7 +276,9 @@ internal sealed class PalTravelEditor
             }
             if (result[48] != 0 && IsNearDestination(after, destination))
             {
-                Status = $"Teleporte confirmado para perto de {targetName}.";
+                Status = missingAltitude
+                    ? $"Teleporte para {targetName} confirmado usando sua altura anterior como referência."
+                    : $"Teleporte confirmado para perto de {targetName}.";
                 return true;
             }
             var movement = after - before;

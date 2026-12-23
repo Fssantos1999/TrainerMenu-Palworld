@@ -58,12 +58,12 @@ internal static class GameProfile
     public const ulong SaveAddedRanks = 0x2E0;
     public const ulong CaptureSphereLevelMap = 0x14D0;
 
-    // Steam 27199634. PE metadata from the installed Shipping executable.
+    // Steam 27405241. PE metadata from the installed Shipping executable.
     public static bool MatchesBuild(MemoryReader memory) =>
-        memory.ModuleSize == 0x9C96000 &&
+        memory.ModuleSize == 0x9C95000 &&
         memory.TryRead(memory.ModuleBase + 0x3C, out int pe) && pe is >= 0x40 and <= 0x1000 &&
         memory.TryRead(memory.ModuleBase + (ulong)pe, out uint signature) && signature == 0x4550 &&
-        memory.TryRead(memory.ModuleBase + (ulong)pe + 8, out uint stamp) && stamp == 0x6B1669F9;
+        memory.TryRead(memory.ModuleBase + (ulong)pe + 8, out uint stamp) && stamp == 0x6B20E3DB;
 
     // The runtime scanner requires exactly one match before enabling controls.
     public static readonly int?[] GWorldSignature =
@@ -82,7 +82,7 @@ internal static class GWorldResolver
         storageAddress = 0;
         if (!GameProfile.MatchesBuild(memory))
         {
-            status = "Este perfil exige Palworld Steam build 27199634.";
+            status = "Este perfil exige Palworld Steam build 27405241.";
             return false;
         }
         if (!memory.TryReadModule(out var image) || image is null)

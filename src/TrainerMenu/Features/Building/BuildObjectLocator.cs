@@ -2,7 +2,7 @@ namespace TrainerMenuExternal;
 
 internal static class BuildObjectLocator
 {
-    // Steam build 27199634. These vtables were read from live UE4SS objects.
+    // Steam build 27405241. These vtables were read from live UE4SS objects.
     private const ulong BuildMapVtableOffset = 0x6F701E8;
     private const ulong CompositeTableVtableOffset = 0x7D32738;
     private const ulong OuterOffset = 0x20;

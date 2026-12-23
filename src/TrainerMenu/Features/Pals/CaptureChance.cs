@@ -2,7 +2,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class CaptureChance
 {
-    // Vtables of the active Blueprint classes in build 27199634.
+    // Vtables of the active Blueprint classes in build 27405241.
     private const ulong WorldOptionVtable = 0x7299DD0;
     private const ulong GameSettingVtable = 0x70B2F58;
     private const ulong GameInstanceSetting = 0x498;

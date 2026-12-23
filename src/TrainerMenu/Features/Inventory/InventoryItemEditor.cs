@@ -34,7 +34,7 @@ internal sealed class InventoryItemEditor
 
         if (!IsSupportedSoloWorld(memory, worldStorage))
         {
-            Status = "Adicionar itens está disponível somente no Palworld Steam build 27199634, em mundo solo.";
+            Status = "Adicionar itens está disponível somente no Palworld Steam build 27405241, em mundo solo.";
             return false;
         }
 
@@ -224,7 +224,7 @@ internal sealed class InventoryItemEditor
         }
         if (!IsSupportedSoloWorld(memory, worldStorage))
         {
-            Status = "A alteração de itens está disponível somente no Palworld Steam build 27199634, em mundo solo.";
+            Status = "A alteração de itens está disponível somente no Palworld Steam build 27405241, em mundo solo.";
             return false;
         }
         if (!TryGetInventoryData(memory, controller, out inventoryData, out var componentError))

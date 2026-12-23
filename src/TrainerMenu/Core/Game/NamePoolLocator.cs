@@ -66,7 +66,7 @@ internal static class NamePoolLocator
                     continue;
 
                 var candidate = memory.ModuleBase + start + (ulong)offset;
-                // Comparison indices from the UE4SS dump for Steam build 27199634.
+                // Comparison indices from the UE4SS dump for Steam build 27405241.
                 if (!Matches(memory, candidate, 0, "None") ||
                     !Matches(memory, candidate, 0x219, "Function") ||
                     !Matches(memory, candidate, 0x4EEAC, "PalPlayerInventoryData"))

@@ -9,8 +9,8 @@ internal static unsafe class NativeEntry
     private const uint Magic = 0x54504558;
     private const uint ProtocolVersion = 6;
     private const int SharedSize = 48;
-    private const uint ImageTimestamp = 0x6B1669F9;
-    private const uint ImageSize = 0x09C96000;
+    private const uint ImageTimestamp = 0x6B20E3DB;
+    private const uint ImageSize = 0x09C95000;
     private const int StatusWaiting = 1;
     private const int StatusReady = 2;
     private const int StatusUnsupported = 3;
@@ -109,7 +109,7 @@ internal static unsafe class NativeEntry
         }
     }
 
-    // Steam build 27199634. The award routine multiplies RDX (EXP) by XMM3 (rate).
+    // Steam build 27405241. The award routine multiplies RDX (EXP) by XMM3 (rate).
     private const int AwardRva = 0x2F49600;
     private const int WorldStorageRva = 0x9302B10;
     private const int GameInstanceExpDatabase = 0x590;

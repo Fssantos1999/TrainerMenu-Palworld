@@ -205,7 +205,7 @@ internal sealed partial class MainForm : Form
 
     public MainForm()
     {
-        Text = "PalTrainer | Palworld 27199634 | Prévia com recursos limitados";
+        Text = "PalTrainer | Palworld 27405241 | Prévia com recursos limitados";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96F, 96F);
         ClientSize = new Size(1320, 840);
@@ -367,7 +367,7 @@ internal sealed partial class MainForm : Form
         var brand = MakeLabel("PALTRAINER", 10.5F, FontStyle.Bold, TextMain);
         brand.SetBounds(80, 24, 150, 23);
         brandHeader.Controls.Add(brand);
-        var edition = MakeLabel("PALWORLD  ·  STEAM 27199634", 7.6F, FontStyle.Bold, Accent);
+        var edition = MakeLabel("PALWORLD  ·  STEAM 27405241", 7.6F, FontStyle.Bold, Accent);
         edition.SetBounds(81, 49, 148, 18);
         brandHeader.Controls.Add(edition);
         AddSeparator(brandHeader, 85);
@@ -2407,7 +2407,7 @@ internal sealed partial class MainForm : Form
 
         _connectionTitle.Text = enabled ? "●  Personagem conectado" : attached ? "Aguardando personagem" :
             _connectionFailed ? "Falha ao conectar ao Palworld" : "Palworld desconectado";
-        _connectionDetails.Text = enabled ? "Prévia solo 27199634. Energia, invulnerabilidade, velocidade, pulo e saciedade." : attached
+        _connectionDetails.Text = enabled ? "Prévia solo 27405241. Energia, invulnerabilidade, velocidade, pulo e saciedade." : attached
             ? "Carregue seu personagem em um mundo solo."
             : "Abra um mundo solo no Palworld e clique no botão ao lado.";
         _buildMaterialsSwitch.SetStatus(_session.BuildMaterialsStatus ?? (_buildMaterialsSwitch.Checked ? "Aplicando…" : null));
@@ -2641,11 +2641,11 @@ internal sealed partial class MainForm : Form
                 ? $" · {Vector2.Distance(new(origin.X, origin.Y), new(position.X, position.Y)) / 100:N0} m"
                 : "";
             var altitude = target.Kind == MinimapTargetKind.CatalogPoi && position.Z == 0
-                ? "sem altitude" : $"Z {position.Z / 100:N1} m";
+                ? "altura atual como referência" : $"Z {position.Z / 100:N1} m";
             _minimapSelection.Text = $"{target.Label}{distance}\nX {position.X / 100:N0} · Y {position.Y / 100:N0} · {altitude}";
         }
         _minimapAction.Enabled = (target?.Kind is MinimapTargetKind.FastTravel or MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi) &&
-            (target.Kind != MinimapTargetKind.CatalogPoi || (target.World != 0 && target.Position.Z != 0)) &&
+            (target.Kind != MinimapTargetKind.CatalogPoi || target.World != 0) &&
             _session.IsAttached && _session.RegistryAvailable && !_readingMinimap &&
             _lastMinimapPlayer is { } player && MinimapSurface.IsValidPosition(player);
         _minimapAction.Text = target?.Kind switch
@@ -2653,7 +2653,6 @@ internal sealed partial class MainForm : Form
             MinimapTargetKind.FastTravel => "Viajar pelo jogo",
             MinimapTargetKind.Resource => "Teleportar ao recurso",
             MinimapTargetKind.Pal => "Apenas localização",
-            MinimapTargetKind.CatalogPoi when target.Position.Z == 0 => "Sem altitude para teleporte",
             MinimapTargetKind.CatalogPoi => "Teleportar ao ponto do catálogo",
             _ => "Selecione um destino"
         };

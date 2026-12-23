@@ -2,16 +2,16 @@
 
 Trainer externo para Palworld, desenvolvido em C# com Windows Forms e .NET 10. Reúne edição de personagem, inventário, construção, exploração e gerenciamento dos Pals em mundos solo.
 
-**Código-fonte 1.5.4-preview.10 · Windows x64 · Palworld Steam build 27199634**
+**Código-fonte 1.5.5-preview.2 · Windows x64 · Palworld Steam build 27405241**
 
 [Compatibilidade](COMPATIBILIDADE.md) · [Releases](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
-[Baixar PalTrainer 1.5.4-preview.10](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.4-preview.10/PalTrainer-1.5.4-preview.10.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
+[Baixar PalTrainer 1.5.5-preview.2](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.5-preview.2/PalTrainer-1.5.5-preview.2.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
 
 ## Requisitos
 
 - Windows x64.
-- Palworld Steam na build 27199634, com um mundo solo carregado.
+- Palworld Steam na build 27405241, com um mundo solo carregado.
 - .NET Desktop Runtime 10 x64 para distribuições dependentes do runtime. Publicações autocontidas incluem o runtime.
 - UE4SS com o módulo TrainerSkillSync para sincronização automática dos ataques.
 - TrainerExpBridge_1_4_11.dll junto ao executável para os recursos de EXP.
@@ -74,7 +74,7 @@ Após reiniciar os mods ou o mundo, aplique a combinação novamente. Se a confi
 
 Use a roda do mouse para zoom, arraste para mover e pressione **Ctrl+F** para pesquisar. O botão direito limpa a seleção. **Ajustar mapa** recupera a visão geral.
 
-Destinos oficiais são consultados no jogo. Marcadores do catálogo são referências de coordenadas e podem não corresponder a objetos carregados naquele momento. Pontos sem altitude ficam disponíveis para consulta.
+Destinos oficiais são consultados no jogo. Marcadores do catálogo são referências de coordenadas e podem não corresponder a objetos carregados naquele momento. Pontos sem altitude permitem teleporte usando a altura atual do personagem como referência. O jogo recebe tentativas de chegada com os ajustes de altura previstos no editor. Não há detecção automática do solo; a chegada pode ficar acima ou abaixo do terreno.
 
 ## Compilação
 
@@ -135,7 +135,7 @@ Na ausência de um ícone, a interface usa o símbolo da categoria.
 
 ## Compatibilidade e diagnóstico
 
-O suporte é restrito à build indicada e a mundos solo. A atualização foi validada manualmente nesse ambiente. O estado dos recursos e os limites estão em [COMPATIBILIDADE.md](COMPATIBILIDADE.md).
+O suporte é restrito à build indicada e a mundos solo. O reconhecimento da build e a leitura das estruturas foram conferidos nesse ambiente. A execução dos recursos nesta atualização ainda requer validação em gameplay. O estado dos recursos e os limites estão em [COMPATIBILIDADE.md](COMPATIBILIDADE.md).
 
 Ao abrir uma issue, informe a versão do trainer, a build do jogo, o recurso utilizado, os passos para reproduzir e a mensagem apresentada. Para problemas nos ataques, inclua a espécie, os golpes selecionados e se o Pal estava invocado. Revise os logs antes de anexá-los.
 

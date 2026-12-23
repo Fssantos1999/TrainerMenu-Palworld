@@ -1,6 +1,6 @@
 namespace TrainerMenuExternal;
 
-// Steam 27199634. UE4SS runs the notification on the game thread.
+// Steam 27405241. UE4SS runs the notification on the game thread.
 // Only count a match when the live AI map agrees with every equipped slot.
 internal static class PalSkillSync
 {
