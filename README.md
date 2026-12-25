@@ -1,8 +1,8 @@
 # PalTrainer — Dark Amber
 
-**1.6.0-preview.8 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
+**1.6.0-preview.9 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
 
-[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0-preview.8/PalTrainer-1.6.0-preview.8.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
+[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0-preview.9/PalTrainer-1.6.0-preview.9.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
 Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo solo. A versão Dark Amber unifica as nove abas e os seletores de inventário, kits, equipe, mapa e horário.
 
@@ -51,6 +51,10 @@ Use **Ctrl+F** para buscar por nome ou ID. **Adicionar**, **Remover** e **Defini
 Em **Meus kits**, monte uma lista de itens e salve a combinação. Se a aplicação parar por falha, os itens já adicionados permanecem no inventário. Consulte o resultado antes de executar o kit novamente.
 
 ### Perfis de ataques
+
+![Três campos editáveis com golpes distintos no tema Dark Amber](docs/ataques.png)
+
+A prévia 1.6.0-preview.9 corrige o fundo branco e a sobreposição de nomes ao alternar ataques ou editar passivas. A edição de texto fica a cargo do Windows. O trainer desenha a borda e a seta sem cobrir o campo. A busca e o preenchimento automático continuam disponíveis.
 
 Selecione um Pal, escolha até três golpes distintos e clique em **Aplicar ataques**. **Salvar perfil** guarda a combinação localmente. Os perfis pertencem ao indivíduo selecionado.
 

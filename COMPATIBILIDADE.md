@@ -1,4 +1,4 @@
-# Compatibilidade — PalTrainer 1.6.0-preview.8
+# Compatibilidade — PalTrainer 1.6.0-preview.9
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
 
@@ -26,6 +26,8 @@ Não há consulta automática ao terreno. Uma chamada confirmada não garante ch
 A aplicação local apresentou NU1900 por indisponibilidade da auditoria NuGet. A execução dos recursos e o teleporte sem altitude ainda precisam de validação em gameplay nesta build. As verificações estruturais não substituem esses testes.
 
 ## Dark Amber
+
+A correção da 1.6.0-preview.9 é visual. Não altera os IDs, os perfis salvos ou os módulos do jogo. Na atualização da prévia .8, substitua os arquivos do aplicativo com o trainer fechado. Os módulos da .8 podem ser mantidos.
 
 Os testes de interface cobrem navegação nas nove abas, filtros, seletores editáveis e migração de perfis. O relógio foi testado no mundo solo com pausa, retomada e liberação por perda de conexão. A execução de SeaGush e FlareArrow foi observada no Surfent Terra. Isso não confirma todas as combinações de espécie e golpe. A prévia visual não passou por regressão completa em jogo.
 

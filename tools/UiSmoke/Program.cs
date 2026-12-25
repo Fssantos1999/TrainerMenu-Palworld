@@ -68,9 +68,46 @@ var old = new ActiveSkillProfile("Teste",Guid.Empty,"Test",[131,137,319],DateTim
 var resolved=PalWazaCatalog.ResolveProfile(old);
 if(!resolved.Skills.SequenceEqual(new ushort[]{140,146,328})||PalWazaCatalog.ResolveProfile(resolved)!=resolved||PalWazaCatalog.GetCatalog().Count!=406)throw new Exception("migration");
 Console.WriteLine("Migration OK");
-var skills=PalWazaCatalog.GetCatalog().Take(3).ToArray();
+var skills=PalWazaCatalog.GetCatalog().Where(s => s.Value is 43 or 65 or 315).ToArray();
 var snap=new ActiveSkillSnapshot(0,3,skills);
 f.ShowActiveSkillSnapshot(snap);
+if(Environment.GetEnvironmentVariable("ATTACK_PREVIEW") is string output)
+{
+    f.ClientSize = new Size(1320,900);
+    var slots=f._activeSkillSlots;
+    foreach(var box in slots) box.Enabled=true;
+    for(int i=0;i<12;i++)
+    {
+        var box=slots[i%3];
+        box.Focus();
+        box.SelectedIndex=i;
+        box.Refresh();
+        box.SelectedItem=skills[i%3];
+        box.SelectionLength=0;
+        Application.DoEvents();
+    }
+    f._activeSkillProfileName.Focus();
+    Application.DoEvents();
+    var grid=slots[0].Parent!;
+    using var capture=new Bitmap(grid.Width, grid.Height);
+    grid.DrawToBitmap(capture,grid.ClientRectangle);
+    capture.Save(output);
+    foreach (var slot in slots)
+    {
+        var textArea = new Rectangle(slot.Left + 5, slot.Top + 5, slot.Width - 34, slot.Height - 10);
+        int dark = 0, light = 0;
+        for (int x = textArea.Left; x < textArea.Right; x++)
+            for (int y = textArea.Top; y < textArea.Bottom; y++)
+            {
+                float brightness = capture.GetPixel(x, y).GetBrightness();
+                if (brightness < .35f) dark++;
+                if (brightness > .70f) light++;
+            }
+        if (!SystemInformation.HighContrast && (light < 5 || dark < textArea.Width * textArea.Height / 2))
+            throw new Exception("Attack text must render on a dark surface");
+    }
+    f.ShowActiveSkillSnapshot(snap);
+}
 if(!f.TryGetSelectedSkillValues(snap,out var ids))throw new Exception("selection");
 f._activeSkillProfiles.Items.Add(new ActiveSkillProfile("Chefes",Guid.Empty,"Test",ids,DateTime.Now));
 f._activeSkillProfiles.SelectedIndex=0;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0-preview.9 — Correção dos seletores editáveis
+
+- Corrige o fundo branco e o texto sobreposto nos campos de ataques e passivas do Dark Amber.
+- Preserva a edição nativa do Windows, a seleção pelo teclado e o preenchimento automático.
+- Adiciona ao UiSmoke uma verificação visual de contraste após alternar os golpes dos três campos. Defina ATTACK_PREVIEW com o caminho de um PNG para executar essa verificação.
+- Mantém o bridge de EXP, o TrainerSkillSync e o TrainerWorldTime da versão anterior.
+
 ## 1.6.0-preview.8 — Dark Amber
 
 - Aplica o tema grafite e âmbar às nove abas, com seletores uniformes e suporte a busca nos campos editáveis.
