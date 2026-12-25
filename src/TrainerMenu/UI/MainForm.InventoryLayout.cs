@@ -83,8 +83,8 @@ internal sealed partial class MainForm
             _inventoryItemSearch.Width = Math.Max(1, clearSearch.Left - _inventoryItemSearch.Left - 8);
             _inventoryItemCategoryFilter.Width = Math.Max(1, catalogCard.ClientSize.Width - 36);
             _inventoryItemCatalogStatus.Width = Math.Max(1, catalogCard.ClientSize.Width - 132);
-            _inventoryItemList.SetBounds(18, 147, Math.Max(1, catalogCard.ClientSize.Width - 36),
-                Math.Max(1, catalogCard.ClientSize.Height - 165));
+            _inventoryItemList.SetBounds(18, 160, Math.Max(1, catalogCard.ClientSize.Width - 36),
+                Math.Max(1, catalogCard.ClientSize.Height - 178));
         };
         catalogCard.Controls.Add(_inventoryItemSearch);
         catalogCard.Controls.Add(clearSearch);
@@ -92,9 +92,9 @@ internal sealed partial class MainForm
         _inventoryItemCategoryFilter.FlatStyle = FlatStyle.Flat;
         _inventoryItemCategoryFilter.BackColor = CardRaised;
         _inventoryItemCategoryFilter.ForeColor = TextMain;
-        _inventoryItemCategoryFilter.Font = new Font("Segoe UI", 8.5F);
+        _inventoryItemCategoryFilter.Font = new Font("Segoe UI", 9.5F);
         _inventoryItemCategoryFilter.AccessibleName = "Filtrar itens por categoria";
-        _inventoryItemCategoryFilter.SetBounds(18, 81, 420, 30);
+        _inventoryItemCategoryFilter.SetBounds(18, 78, 420, 32);
         _inventoryItemCategoryFilter.Items.Add("Todas as categorias");
         _inventoryCategoryIds.Clear();
         foreach (var category in PalItemCatalog.Items.Select(item => item.Category)
@@ -116,7 +116,7 @@ internal sealed partial class MainForm
         _inventoryItemCatalogStatus.SetBounds(114, 14, 300, 19);
         catalogCard.Controls.Add(_inventoryItemCatalogStatus);
 
-        _inventoryItemList.SetBounds(18, 147, 420, 330);
+        _inventoryItemList.SetBounds(18, 160, 420, 330);
         _inventoryItemList.BackColor = CardRaised;
         _inventoryItemList.ForeColor = TextMain;
         _inventoryItemList.AccessibleName = "Resultados da busca de itens";
@@ -339,7 +339,7 @@ internal sealed partial class MainForm
             return;
 
         var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-        using var background = new SolidBrush(selected ? Color.FromArgb(52, 44, 82) : Card);
+        using var background = new SolidBrush(selected ? DarkAmber.Selection : Card);
         e.Graphics.FillRectangle(background, e.Bounds);
         if (selected)
         {
@@ -377,7 +377,7 @@ internal sealed partial class MainForm
         using var badge = new SolidBrush(Color.FromArgb(25, RarityColors[rarity]));
         e.Graphics.FillRoundedRectangle(badge, category, 9);
         TextRenderer.DrawText(e.Graphics, RarityNames[rarity], detailFont, category, RarityColors[rarity], flags | TextFormatFlags.HorizontalCenter);
-        using var separator = new Pen(Color.FromArgb(36, 49, 57, 75));
+        using var separator = new Pen(Color.FromArgb(105, DarkAmber.Outline));
         e.Graphics.DrawLine(separator, e.Bounds.Left + 10, e.Bounds.Bottom - 1, e.Bounds.Right - 10, e.Bounds.Bottom - 1);
         e.DrawFocusRectangle();
     }

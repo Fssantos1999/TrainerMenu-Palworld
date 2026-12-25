@@ -104,6 +104,8 @@ internal sealed class PalActiveSkillEditor
 
     public string Status { get; internal set; } = "Conecte em um mundo solo e atualize a equipe.";
 
+    internal Task<string> SyncResult { get; private set; } = Task.FromResult(string.Empty);
+
     public bool TryList(MemoryReader memory, ulong worldStorage, ulong controller, ulong individual,
         out ActiveSkillPal[] pals)
     {
@@ -158,7 +160,6 @@ internal sealed class PalActiveSkillEditor
             return [];
         return profiles.Where(profile => profile.PalInstanceId == pal.InstanceId &&
                 string.Equals(profile.Species, pal.Species, StringComparison.OrdinalIgnoreCase))
-            .Select(PalWazaCatalog.ResolveProfile)
             .OrderBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
@@ -266,7 +267,8 @@ internal sealed class PalActiveSkillEditor
         if (latest.Current.Select(s => s.Value).SequenceEqual(selectedSkills))
         {
             updated = latest;
-            Status = PalSkillSync.Refresh(memory, worldStorage, pal, selectedSkills);
+            Status = "Ataques mantidos.";
+            SyncResult = PalSkillSync.RefreshAsync(memory, worldStorage, pal, selectedSkills);
             return true;
         }
 
@@ -302,7 +304,8 @@ internal sealed class PalActiveSkillEditor
             verification.Current.Select(skill => skill.Value).SequenceEqual(selectedSkills))
         {
             updated = verification;
-            Status = $"{source} equipados. " + PalSkillSync.Refresh(memory, worldStorage, pal, selectedSkills);
+            Status = $"{source} equipados.";
+            SyncResult = PalSkillSync.RefreshAsync(memory, worldStorage, pal, selectedSkills);
             return true;
         }
 
@@ -410,7 +413,9 @@ internal sealed class PalActiveSkillEditor
                 .Where(profile => profile.PalInstanceId != Guid.Empty &&
                     !string.IsNullOrWhiteSpace(profile.Species) && !string.IsNullOrWhiteSpace(profile.Name) &&
                     profile.Skills is { Length: > 0 and <= MaximumSkills } &&
-                    profile.Skills.Distinct().Count() == profile.Skills.Length &&
+                    profile.Skills.Distinct().Count() == profile.Skills.Length)
+                .Select(PalWazaCatalog.ResolveProfile)
+                .Where(profile => profile.Skills.Distinct().Count() == profile.Skills.Length &&
                     profile.Skills.All(skill => PalWazaCatalog.TryGetName(skill, out _))).ToList();
             return true;
         }

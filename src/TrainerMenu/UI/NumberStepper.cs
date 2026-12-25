@@ -5,10 +5,10 @@ namespace TrainerMenuExternal;
 
 internal sealed class NumberStepper : UserControl
 {
-    private static readonly Color Surface = Color.FromArgb(31, 37, 51);
-    private static readonly Color TextColor = Color.FromArgb(246, 247, 252);
-    private static readonly Color Muted = Color.FromArgb(166, 174, 194);
-    private static readonly Color Accent = Color.FromArgb(177, 155, 255);
+    private static readonly Color Surface = DarkAmber.Raised;
+    private static readonly Color TextColor = DarkAmber.Ink;
+    private static readonly Color Muted = DarkAmber.Muted;
+    private static readonly Color Accent = DarkAmber.Gold;
 
     private readonly RoundedPanel _surface = new() { Dock = DockStyle.Fill, FillColor = Surface, Radius = 8 };
     private readonly TextBox _editor = new()
@@ -76,8 +76,8 @@ internal sealed class NumberStepper : UserControl
     {
         var button = new PremiumButton
         {
-            Text = symbol, AccessibleName = name, BackColor = Color.FromArgb(43, 39, 65),
-            ForeColor = Accent, HoverColor = Color.FromArgb(59, 51, 89),
+            Text = symbol, AccessibleName = name, BackColor = DarkAmber.Tint,
+            ForeColor = Accent, HoverColor = DarkAmber.GoldHover,
             Font = new Font("Segoe UI", 11F, FontStyle.Bold),
             Margin = Padding.Empty, Padding = Padding.Empty
         };

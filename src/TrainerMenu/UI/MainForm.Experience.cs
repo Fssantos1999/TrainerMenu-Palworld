@@ -57,7 +57,7 @@ internal sealed partial class MainForm
         {
             var card = new RoundedPanel
             {
-                Dock = DockStyle.Fill, FillColor = Card, Radius = 16, Margin = new Padding(0, 0, 0, 8)
+                Dock = DockStyle.Fill, FillColor = Card, Radius = 11, Margin = new Padding(0, 0, 0, 8)
             };
             toggle.SetBounds(22, 10, 400, 48);
             card.SizeChanged += (_, _) => toggle.Width = Math.Max(1, card.ClientSize.Width - toggle.Left * 2);

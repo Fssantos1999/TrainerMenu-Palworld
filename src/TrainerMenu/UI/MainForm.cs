@@ -19,15 +19,15 @@ internal enum NavigationGlyph
 
 internal sealed partial class MainForm : Form
 {
-    private static readonly Color Background = Color.FromArgb(12, 15, 22);
-    private static readonly Color Sidebar = Color.FromArgb(16, 19, 28);
-    private static readonly Color Card = Color.FromArgb(22, 27, 38);
-    private static readonly Color CardRaised = Color.FromArgb(31, 37, 51);
-    private static readonly Color Border = Color.FromArgb(49, 57, 75);
-    private static readonly Color Accent = Color.FromArgb(157, 132, 255);
-    private static readonly Color AccentSoft = Color.FromArgb(43, 37, 68);
-    private static readonly Color TextMain = Color.FromArgb(246, 247, 252);
-    private static readonly Color TextMuted = Color.FromArgb(166, 174, 194);
+    private static readonly Color Background = DarkAmber.Canvas;
+    private static readonly Color Sidebar = DarkAmber.Rail;
+    private static readonly Color Card = DarkAmber.Surface;
+    private static readonly Color CardRaised = DarkAmber.Raised;
+    private static readonly Color Border = DarkAmber.Outline;
+    private static readonly Color Accent = DarkAmber.Gold;
+    private static readonly Color AccentSoft = DarkAmber.Selection;
+    private static readonly Color TextMain = DarkAmber.Ink;
+    private static readonly Color TextMuted = DarkAmber.Muted;
     private static readonly Color Success = Color.FromArgb(91, 220, 174);
     private static readonly Color Warning = Color.FromArgb(255, 190, 105);
     private static readonly (string Group, string LayerId, string Label, Color Color)[] MinimapPoiLayers =
@@ -41,14 +41,14 @@ internal sealed partial class MainForm : Form
         ("COLECIONÁVEIS", "pal_effigy", "Efígie de Lifmunk", Color.FromArgb(103, 229, 183)),
         ("COLECIONÁVEIS", "skill_fruit", "Fruta de habilidade", Color.FromArgb(207, 132, 255)),
         ("COLECIONÁVEIS", "mushrooms", "Cogumelo", Color.FromArgb(239, 132, 190)),
-        ("COLECIONÁVEIS", "note", "Anotações", Color.FromArgb(192, 200, 215)),
+        ("COLECIONÁVEIS", "note", "Anotações", DarkAmber.Muted),
         ("INIMIGOS", "alpha_pals", "Pal Alpha", Color.FromArgb(255, 103, 103)),
         ("INIMIGOS", "bounty_targets", "Alvo de recompensa", Color.FromArgb(255, 146, 98)),
         ("NPCs", "merchant", "Mercador", Color.FromArgb(105, 221, 184)),
         ("NPCs", "npc", "NPC", Color.FromArgb(111, 218, 197)),
         ("NPCs", "pal_merchant", "Mercador de Pals", Color.FromArgb(101, 192, 176)),
         ("OUTROS", "crude_oil", "Petróleo bruto", Color.FromArgb(198, 184, 133)),
-        ("RECURSOS", "coal", "Carvão", Color.FromArgb(161, 172, 190)),
+        ("RECURSOS", "coal", "Carvão", DarkAmber.Muted),
         ("RECURSOS", "ore", "Minério", Color.FromArgb(235, 174, 111)),
         ("RECURSOS", "paldium", "Fragmento de Paldium", Color.FromArgb(105, 193, 255)),
         ("RECURSOS", "pure_quartz", "Quartzo puro", Color.FromArgb(172, 225, 255)),
@@ -79,7 +79,7 @@ internal sealed partial class MainForm : Form
     private readonly FeatureSwitch _locateChestsSwitch = new("ESP de baús", "Direção e distância na tela", "11");
     private readonly FeatureSwitch _ignoreChestKeysSwitch = new("Baús sem chave", "Baús comuns do mundo aberto", "12");
     private readonly FeatureSwitch _locateResourcesSwitch = new("ESP de recursos", "Pontos de coleta no mundo", "19");
-    private readonly ComboBox _resourceEspFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _resourceEspFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly FeatureSwitch _palEspSwitch = new("Pal ESP", "Visualizar Pals selvagens", "20");
     private readonly FeatureSwitch _luckyPalEspSwitch = new("Lucky Pal ESP", "Indicadores para Pals raros", "21");
     private readonly FeatureSwitch _alphaPalEspSwitch = new("Alpha Pal ESP", "Localizar Pals Alpha", "22");
@@ -97,14 +97,14 @@ internal sealed partial class MainForm : Form
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 250 };
     private readonly System.Windows.Forms.Timer _overlayTimer = new() { Interval = 50 };
     private readonly ChestOverlay _chestOverlay = new();
-    private readonly ComboBox _palSelector = new();
+    private readonly AmberFilter _palSelector = new();
     private readonly PremiumButton _refreshPalsButton = new();
     private readonly PremiumButton _applyWorkButton = new();
     private readonly Label _workEditorStatus = new();
     private readonly List<NumberStepper> _workLevelInputs = [];
     private readonly List<Label> _workCurrentLabels = [];
     private WorkSuitabilityPal? _selectedWorkPal;
-    private readonly ComboBox _attributePalSelector = new();
+    private readonly AmberFilter _attributePalSelector = new();
     private readonly PremiumButton _refreshAttributePalsButton = new();
     private readonly PremiumButton _applyPalAttributesButton = new();
     private readonly Label _palAttributesStatus = new();
@@ -133,7 +133,7 @@ internal sealed partial class MainForm : Form
     private readonly PremiumButton _applyTechnologyPointsButton = new();
     private bool _technologyPointsLoaded;
     private readonly TextBox _inventoryItemSearch = new();
-    private readonly ComboBox _inventoryItemCategoryFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _inventoryItemCategoryFilter = new();
     private readonly List<string> _inventoryCategoryIds = [];
     private readonly ListBox _inventoryItemList = new() { IntegralHeight = false, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 32 };
     private readonly RadioButton _inventoryAddOperation = CreateInventoryOperationOption("Adicionar");
@@ -155,7 +155,7 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _minimapTravelFilter = new() { Text = "Viagem rápida", Checked = true, AutoSize = true };
     private readonly CheckBox _minimapResourceFilterEnabled = new() { Text = "Recursos e minérios", Checked = true, AutoSize = true };
     private readonly CheckBox _minimapPalFilter = new() { Text = "Pals selvagens", AutoSize = true };
-    private readonly ComboBox _minimapResourceFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _minimapResourceFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly PremiumButton _minimapRefresh = new();
     private readonly PremiumButton _minimapAction = new();
     private readonly PremiumButton _focusPlayer = new();
@@ -222,11 +222,11 @@ internal sealed partial class MainForm : Form
 
         var workspace = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, BackColor = Background, Padding = new Padding(24, 20, 24, 16),
+            Dock = DockStyle.Fill, BackColor = Background, Padding = new Padding(20, 14, 20, 14),
             ColumnCount = 1, RowCount = 2
         };
         workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));
+        workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
         workspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         workspace.Controls.Add(BuildConnectionCard(), 0, 0);
         var content = new Panel { Dock = DockStyle.Fill, BackColor = Background, Margin = Padding.Empty };
@@ -253,6 +253,7 @@ internal sealed partial class MainForm : Form
         content.Controls.Add(_workEditorPage);
         content.Controls.Add(_overviewPage);
         _overviewPage.BringToFront();
+        DarkAmber.StyleNativeControls(this);
         ShowPage(0);
 
         _connectButton.Click += ConnectButton_Click;
@@ -352,20 +353,20 @@ internal sealed partial class MainForm : Form
 
     private Control BuildSidebar()
     {
-        var rail = new Panel { Width = 252, BackColor = Sidebar };
+        var rail = new Panel { Width = 240, BackColor = Sidebar };
         var brandHeader = new Panel { Dock = DockStyle.Top, Height = 94, BackColor = Sidebar };
-        var logo = new RoundedPanel { Bounds = new Rectangle(20, 24, 48, 48), FillColor = AccentSoft, Radius = 16 };
-        var logoText = MakeLabel("TP", 13, FontStyle.Bold, Accent);
+        var logo = new RoundedPanel { Bounds = new Rectangle(20, 24, 48, 48), FillColor = AccentSoft, Radius = 11 };
+        var logoText = MakeLabel("P", 23, FontStyle.Bold | FontStyle.Italic, Accent);
         logoText.Dock = DockStyle.Fill;
         logoText.TextAlign = ContentAlignment.MiddleCenter;
         logo.Controls.Add(logoText);
         brandHeader.Controls.Add(logo);
 
-        var brand = MakeLabel("PALTRAINER", 10.5F, FontStyle.Bold, TextMain);
-        brand.SetBounds(80, 24, 150, 23);
+        var brand = MakeLabel("PalTrainer", 13F, FontStyle.Bold, TextMain);
+        brand.SetBounds(80, 20, 150, 28);
         brandHeader.Controls.Add(brand);
-        var edition = MakeLabel("PALWORLD  ·  STEAM 27405241", 7.6F, FontStyle.Bold, Accent);
-        edition.SetBounds(81, 49, 148, 18);
+        var edition = MakeLabel("PALWORLD  ·  STEAM 27405241", 7F, FontStyle.Regular, TextMuted);
+        edition.SetBounds(80, 49, 158, 18);
         brandHeader.Controls.Add(edition);
         AddSeparator(brandHeader, 85);
 
@@ -512,10 +513,10 @@ internal sealed partial class MainForm : Form
     {
         if (item is null) return;
         item.BackColor = selected ? AccentSoft : Sidebar;
-        item.ForeColor = selected ? TextMain : TextMuted;
+        item.ForeColor = selected ? DarkAmber.Highlight : TextMain;
         item.HoverColor = selected ? AccentSoft : CardRaised;
         item.BorderWidth = 0;
-        item.BorderColor = Sidebar;
+        item.BorderColor = selected ? AccentSoft : Sidebar;
         item.AccentIndicator = selected;
     }
 
@@ -539,8 +540,8 @@ internal sealed partial class MainForm : Form
 
     private Control BuildConnectionCard()
     {
-        var card = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 18, Margin = new Padding(0, 0, 0, 12) };
-        var glow = new RoundedPanel { Bounds = new Rectangle(20, 22, 52, 52), FillColor = AccentSoft, Radius = 16 };
+        var card = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 12, Margin = new Padding(0, 0, 0, 12) };
+        var glow = new RoundedPanel { Bounds = new Rectangle(16, 15, 48, 48), FillColor = AccentSoft, Radius = 11 };
         var glyph = MakeLabel("PW", 10, FontStyle.Bold, Accent);
         glyph.Dock = DockStyle.Fill;
         glyph.TextAlign = ContentAlignment.MiddleCenter;
@@ -550,24 +551,24 @@ internal sealed partial class MainForm : Form
         _connectionTitle.Text = "Palworld não conectado";
         _connectionTitle.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
         _connectionTitle.ForeColor = TextMain;
-        _connectionTitle.SetBounds(88, 11, 430, 25);
+        _connectionTitle.SetBounds(76, 7, 430, 23);
         _connectionTitle.AutoEllipsis = true;
         card.Controls.Add(_connectionTitle);
         _connectionDetails.Text = "Abra o jogo e conecte em uma sessão solo.";
         _connectionDetails.Font = new Font("Segoe UI", 9F);
         _connectionDetails.ForeColor = TextMuted;
-        _connectionDetails.SetBounds(88, 38, 530, 20);
+        _connectionDetails.SetBounds(76, 31, 530, 20);
         _connectionDetails.AutoEllipsis = true;
         card.Controls.Add(_connectionDetails);
         _footerStatus.Font = new Font("Segoe UI", 8.5F);
         _footerStatus.ForeColor = TextMuted;
-        _footerStatus.SetBounds(88, 61, 530, 22);
+        _footerStatus.SetBounds(76, 52, 530, 22);
         _footerStatus.AutoEllipsis = true;
         card.Controls.Add(_footerStatus);
 
         _connectButton.Text = "Conectar ao jogo";
         _connectButton.Size = new Size(194, 44);
-        _connectButton.Location = new Point(card.ClientSize.Width - 218, 26);
+        _connectButton.Location = new Point(card.ClientSize.Width - 218, 18);
         _connectButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _connectButton.BackColor = Accent;
         _connectButton.ForeColor = Background;
@@ -592,6 +593,7 @@ internal sealed partial class MainForm : Form
             BuildCharacterCard(),
             BuildBaseCard(),
             BuildWorldCard(),
+            BuildWorldTimeCard(),
             BuildTeamCard(),
             BuildTechnologyCard()
         };
@@ -634,12 +636,14 @@ internal sealed partial class MainForm : Form
         {
             int gap = host.LogicalToDeviceUnits(12);
             int minWidth = host.LogicalToDeviceUnits(330);
-            int columns = Math.Clamp((grid.ClientSize.Width + gap) / (minWidth + gap), 1, 3);
+            int columns = Math.Clamp((grid.ClientSize.Width + gap) / (minWidth + gap), 1, 2);
             int cardWidth = Math.Max(1, (grid.ClientSize.Width - (columns - 1) * gap) / columns);
             var bottoms = new int[columns];
-            foreach (var card in matches)
+            for (int index = 0; index < matches.Length; index++)
             {
-                int column = Array.IndexOf(bottoms, bottoms.Min());
+                var card = matches[index];
+                int column = index % columns;
+                if (column == 0) Array.Fill(bottoms, bottoms.Max());
                 card.Width = cardWidth;
                 if (card == cards[1])
                 {
@@ -647,7 +651,7 @@ internal sealed partial class MainForm : Form
                     foreach (var option in card.Controls.OfType<FeatureSwitch>())
                     {
                         option.Top = top;
-                        option.Height = option.RequiredHeight();
+                        option.Height = Math.Max(card.LogicalToDeviceUnits(51), option.RequiredHeight());
                         top = option.Bottom + card.LogicalToDeviceUnits(2);
                     }
                 }
@@ -671,14 +675,14 @@ internal sealed partial class MainForm : Form
         for (var i = 0; i < features.Length; i++)
         {
             features[i].ShowDescription = false;
-            features[i].SetBounds(18, 61 + i * 27, 340, 26);
+            features[i].SetBounds(18, 65 + i * 27, 340, 26);
             card.Controls.Add(features[i]);
         }
 
         _recoverPlayerNeedsButton.Text = "Recuperar vida e fome";
-        _recoverPlayerNeedsButton.SetBounds(18, 229, 340, 30);
+        _recoverPlayerNeedsButton.SetBounds(18, 230, 340, 30);
         _recoverPlayerNeedsButton.Enabled = false;
-        StylePrimaryButton(_recoverPlayerNeedsButton);
+        StyleSecondaryButton(_recoverPlayerNeedsButton);
         card.Controls.Add(_recoverPlayerNeedsButton);
 
         _playerNeedsStatus.Text = "Disponível para o personagem em mundo solo.";
@@ -749,12 +753,12 @@ internal sealed partial class MainForm : Form
         resourceFilterLabel.TextAlign = ContentAlignment.MiddleLeft;
         resourceFilterPanel.Controls.Add(resourceFilterLabel);
         _resourceEspFilter.FlatStyle = FlatStyle.Flat;
-        _resourceEspFilter.BackColor = Color.FromArgb(39, 45, 60);
+        _resourceEspFilter.BackColor = DarkAmber.Raised;
         _resourceEspFilter.ForeColor = TextMain;
         _resourceEspFilter.Font = new Font("Segoe UI", 8.5F);
         _resourceEspFilter.Items.AddRange(ResourceEspCatalog.Options.Cast<object>().ToArray());
         _resourceEspFilter.SelectedItem = ResourceEspCatalog.All;
-        _resourceEspFilter.SetBounds(88, 5, 260, 26);
+        _resourceEspFilter.SetBounds(88, 2, 260, 32);
         resourceFilterPanel.Controls.Add(_resourceEspFilter);
         card.Controls.Add(resourceFilterPanel);
         card.SizeChanged += (_, _) =>
@@ -931,15 +935,15 @@ internal sealed partial class MainForm : Form
     {
         Dock = DockStyle.Fill,
         FillColor = Card,
-        Radius = 16,
+        Radius = 11,
         Margin = Padding.Empty
     };
 
     private RoundedPanel BuildIcon(string glyph)
     {
-        var icon = new RoundedPanel { FillColor = Color.FromArgb(45, 36, 64), Radius = 13 };
-        var symbol = glyph switch { "01" => "\uE77B", "02" => "⚒", "03" => "✥", "04" => "🐾", "05" => "\uE713", _ => glyph };
-        var text = new Label { Text = symbol, Font = new Font(glyph is "02" or "03" or "04" ? "Segoe UI Symbol" : "Segoe MDL2 Assets", 13F), ForeColor = Accent, BackColor = Color.Transparent };
+        var icon = new RoundedPanel { FillColor = Card, Radius = 10 };
+        var symbol = glyph switch { "01" => "\uE77B", "02" => "⚒", "03" => "\uE774", "04" => "🐾", "05" => "\uE713", "06" => "\uE706", _ => glyph };
+        var text = new Label { Text = symbol, Font = new Font(glyph is "02" or "04" ? "Segoe UI Symbol" : "Segoe MDL2 Assets", 16F), ForeColor = Accent, BackColor = Color.Transparent };
         text.Dock = DockStyle.Fill;
         text.TextAlign = ContentAlignment.MiddleCenter;
         icon.Controls.Add(text);
@@ -996,6 +1000,8 @@ internal sealed partial class MainForm : Form
     {
         var attached = _session.IsAttached;
         var enabled = attached && _session.HasPlayer;
+        if (_connectButton.BorderWidth != (attached ? 1 : 0)) _connectButton.BorderWidth = attached ? 1 : 0;
+        if (_connectButton.BorderColor != Border) _connectButton.BorderColor = Border;
         _connectButton.Text = attached ? "Desconectar" : _connectionFailed ? "Tentar novamente" : "Conectar ao jogo";
         _connectButton.BackColor = attached ? CardRaised : Accent;
         _connectButton.ForeColor = attached ? TextMain : Background;
@@ -1048,6 +1054,7 @@ internal sealed partial class MainForm : Form
         _instantCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
         _revealMapSwitch.Enabled = _session.RegistryAvailable && enabled;
         _locateChestsSwitch.Enabled = _session.RegistryAvailable && enabled;
+        EnableClock(enabled && !_changingTime && _session.CanChangeTime);
         _ignoreChestKeysSwitch.Enabled = _session.RegistryAvailable && enabled;
         _locateResourcesSwitch.Enabled = _session.RegistryAvailable && enabled;
         _resourceEspFilter.Enabled = _session.RegistryAvailable && enabled;
@@ -1084,7 +1091,7 @@ internal sealed partial class MainForm : Form
             ClearActiveSkillSnapshot();
             _activeSkillStatus.Text = "Conecte em um mundo solo e atualize a equipe.";
         }
-        UpdateActiveSkillButtons();
+        UpdateAttackConnection();
         _fastTravelSelector.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.Items.Count > 0;
         _travelButton.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.SelectedItem is FastTravelDestination;
         if (!enabled)
@@ -1273,5 +1280,5 @@ internal sealed partial class MainForm : Form
         _connectButton.BackColor = _session.IsAttached ? CardRaised : Accent;
 
     private void ConnectButton_MouseEnter(object? sender, EventArgs e) =>
-        _connectButton.BackColor = _session.IsAttached ? Color.FromArgb(42, 44, 58) : Color.FromArgb(190, 155, 255);
+        _connectButton.BackColor = _session.IsAttached ? DarkAmber.Hover : DarkAmber.Gold;
 }

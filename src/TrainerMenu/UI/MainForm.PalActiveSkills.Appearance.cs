@@ -5,9 +5,9 @@ internal sealed partial class MainForm
     // Applied after the programmatically constructed page. Visual properties only.
     private void ApplyAttackPageAppearance(Control page)
     {
-        var field = Color.FromArgb(32, 36, 48);
-        var border = Color.FromArgb(55, 60, 76);
-        var hover = Color.FromArgb(43, 47, 63);
+        var field = DarkAmber.Raised;
+        var border = DarkAmber.Outline;
+        var hover = DarkAmber.Hover;
         foreach (var control in Descendants(page))
         {
             if (control is RoundedPanel card)
@@ -42,10 +42,10 @@ internal sealed partial class MainForm
         _activeSkillProfiles.BorderStyle = BorderStyle.None;
         _activeSkillStatus.Padding = new Padding(4, 0, 4, 0);
         _applySelectedActiveSkills.BackColor = Accent;
-        _applySelectedActiveSkills.ForeColor = Color.FromArgb(20, 16, 35);
+        _applySelectedActiveSkills.ForeColor = DarkAmber.Canvas;
         _applySelectedActiveSkills.BorderColor = Accent;
         _applySelectedActiveSkills.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        _applySelectedActiveSkills.HoverColor = Color.FromArgb(177, 151, 255);
+        _applySelectedActiveSkills.HoverColor = DarkAmber.Highlight;
     }
 
     private static IEnumerable<Control> Descendants(Control parent)

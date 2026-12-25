@@ -2,9 +2,9 @@ namespace TrainerMenuExternal;
 
 internal sealed partial class MainForm
 {
-    private readonly ComboBox _passivePal = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _passivePal = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly ListBox _currentPassives = new() { IntegralHeight = false };
-    private readonly ComboBox _availablePassives = new()
+    private readonly AmberFilter _availablePassives = new()
     {
         DropDownStyle = ComboBoxStyle.DropDown,
         AutoCompleteMode = AutoCompleteMode.SuggestAppend,
@@ -136,7 +136,7 @@ internal sealed partial class MainForm
 
         static RoundedPanel CardPanel() => new()
         {
-            Dock = DockStyle.Fill, FillColor = Card, Radius = 16,
+            Dock = DockStyle.Fill, FillColor = Card, Radius = 11,
             Padding = new Padding(18, 14, 18, 14), Margin = new Padding(0, 0, 0, 8)
         };
 

@@ -41,6 +41,8 @@ internal sealed partial class TrainerSession
         return false;
     }
 
+    internal Task<string> AttackSyncResult => _activeSkillEditor.SyncResult;
+
     public bool TryListPalActiveSkillPals(out ActiveSkillPal[] pals)
     {
         pals = [];

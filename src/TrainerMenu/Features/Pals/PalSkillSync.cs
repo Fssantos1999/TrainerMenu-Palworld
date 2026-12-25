@@ -4,9 +4,9 @@ namespace TrainerMenuExternal;
 // Only count a match when the live AI map agrees with every equipped slot.
 internal static class PalSkillSync
 {
-    public static string Refresh(MemoryReader memory, ulong storage, ActiveSkillPal pal, IReadOnlyList<ushort> expected)
+    public static async Task<string> RefreshAsync(MemoryReader memory, ulong storage, ActiveSkillPal pal, IReadOnlyList<ushort> expected)
     {
-        const string pending = "IA não confirmada. Invoque o Pal e clique em Sincronizar IA.";
+        const string pending = "IA não confirmada. Invoque o Pal e clique em Reaplicar.";
         if (!memory.TryRead(storage, out ulong world) || !Addressing.IsPlausible(world) ||
             !memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) || driver != 0 ||
             !Resolve(memory, pal, out var slot))
@@ -30,10 +30,11 @@ internal static class PalSkillSync
             return "Falha ao enviar o pedido de sincronização ao UE4SS. Confira o acesso à pasta do módulo.";
         }
 
-        for (int i = 0; i < 18; i++)
+        for (int i = 0; i <= 18; i++)
         {
-            Thread.Sleep(40);
-            if (!memory.TryRead(storage, out ulong now) || now != world ||
+            if (i > 0) await Task.Delay(40);
+            if (!memory.IsOpen || !memory.TryRead(storage, out ulong now) || now != world ||
+                !memory.TryRead(world + GameProfile.WorldNetDriver, out driver) || driver != 0 ||
                 !Resolve(memory, pal, out var current) || current != slot) return pending;
             if (Matches(memory, slot, expected)) return "IA sincronizada com os ataques equipados.";
     

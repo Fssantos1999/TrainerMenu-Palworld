@@ -31,8 +31,8 @@ internal sealed partial class MainForm
     }
 
     private readonly PremiumButton _favoriteItem = new();
-    private readonly ComboBox _inventoryView = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly ComboBox _rarityFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _inventoryView = new();
+    private readonly AmberFilter _rarityFilter = new();
     private static readonly string[] RarityNames = ["Comum", "Incomum", "Raro", "Épico", "Lendário", "Sem dados"];
     private static readonly Color[] RarityColors = [Color.Silver, Color.LightGreen, Color.LightSkyBlue,
         Color.Plum, Color.Gold, Color.LightSlateGray];
@@ -107,6 +107,7 @@ internal sealed partial class MainForm
         _rarityFilter.Items.AddRange(RarityNames);
         foreach (var box in new[] { _inventoryView, _rarityFilter })
         {
+            box.Font = _inventoryItemCategoryFilter.Font;
             box.BackColor = CardRaised;
             box.ForeColor = TextMain;
             box.FlatStyle = FlatStyle.Flat;
@@ -124,8 +125,8 @@ internal sealed partial class MainForm
         catalog.SizeChanged += (_, _) =>
         {
             var half = Math.Max(1, (catalog.ClientSize.Width - 44) / 2);
-            _inventoryView.SetBounds(18, 112, half, 26);
-            _rarityFilter.SetBounds(26 + half, 112, half, 26);
+            _inventoryView.SetBounds(18, 118, half, 32);
+            _rarityFilter.SetBounds(26 + half, 118, half, 32);
         };
 
         StyleSecondaryButton(_favoriteItem);
@@ -212,11 +213,11 @@ internal sealed partial class MainForm
             ForeColor = TextMain, StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false
         };
-        var kits = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Kit salvo" };
+        var kits = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Kit salvo" };
         kits.Items.Add("Novo kit");
         kits.Items.AddRange(_library.Kits.Keys.Order().ToArray());
         var name = new TextBox { PlaceholderText = "Nome do kit", MaxLength = 50 };
-        var choice = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FormattingEnabled = true,
+        var choice = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDownList, FormattingEnabled = true,
             AutoCompleteSource = AutoCompleteSource.ListItems, AutoCompleteMode = AutoCompleteMode.SuggestAppend };
         choice.Format += (_, e) =>
         {

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0-preview.8 — Dark Amber
+
+- Aplica o tema grafite e âmbar às nove abas, com seletores uniformes e suporte a busca nos campos editáveis.
+- Adiciona consulta de horário, ajuste por hora, dia e noite conforme o mundo, pausa e retomada do ciclo.
+- Atualiza o TrainerSkillSync para solicitar golpes equipados após o ataque comum, respeitando alvo e recarga. Golpes exclusivos continuam sujeitos às restrições da espécie.
+- Inclui testes dos seletores, dos filtros de 1.384 itens e da edição de perfis.
+
+## 1.6.0-preview.2
+
+- Remove o gerador experimental e sua dependência de instalação.
+- Permite reaplicar o perfil equipado e acompanha o retorno da IA sem bloquear a janela.
+- Preserva o perfil selecionado na atualização da mesma equipe e corrige o desfazer após edição inválida.
+- Resolve IDs antigos antes de validar o catálogo atual e evita redesenhar a aba quando a conexão não mudou.
+
 ## 1.5.5-preview.5
 
 - Separa MainForm e TrainerSession em arquivos parciais por recurso.

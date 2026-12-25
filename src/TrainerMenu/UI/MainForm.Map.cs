@@ -25,7 +25,7 @@ internal sealed partial class MainForm
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 264));
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        var filters = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 16,
+        var filters = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 11,
             Padding = new Padding(12, 11, 12, 10), Margin = new Padding(0, 0, 10, 0) };
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8,
             BackColor = Card, Margin = Padding.Empty, Padding = Padding.Empty };
@@ -144,7 +144,7 @@ internal sealed partial class MainForm
         panel.Controls.Add(_minimapAction, 0, 6);
         filters.Controls.Add(panel);
 
-        var mapCard = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 16,
+        var mapCard = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 11,
             Padding = new Padding(8), Margin = Padding.Empty };
         var mapLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
             BackColor = Card, Margin = Padding.Empty, Padding = Padding.Empty };

@@ -23,15 +23,15 @@ jobs:
         run: dotnet publish src/TrainerExpBridge/TrainerExpBridge.csproj -c Release
       - name: Publicar o aplicativo Windows x64
         run: dotnet publish src/TrainerMenu/PalTrainer.csproj -c Release -r win-x64 --self-contained true -o artifacts/windows-x64
-      - name: Incluir módulo de sincronização
+      - name: Incluir módulos do UE4SS
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts/windows-x64/ue4ss/Mods | Out-Null
-          Copy-Item ue4ss/TrainerSkillSync artifacts/windows-x64/ue4ss/Mods -Recurse -Force
+          Copy-Item ue4ss/TrainerSkillSync,ue4ss/TrainerWorldTime artifacts/windows-x64/ue4ss/Mods -Recurse -Force
       - name: Verificar conteúdo do pacote
         shell: pwsh
         run: |
-          $files = @('PalTrainer.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json', 'ue4ss/Mods/TrainerSkillSync/Scripts/main.lua', 'ue4ss/Mods/TrainerSkillSync/enabled.txt')
+          $files = @('PalTrainer.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json', 'ue4ss/Mods/TrainerSkillSync/Scripts/main.lua', 'ue4ss/Mods/TrainerSkillSync/enabled.txt', 'ue4ss/Mods/TrainerWorldTime/Scripts/main.lua', 'ue4ss/Mods/TrainerWorldTime/enabled.txt')
           foreach ($file in $files) {
             if (!(Test-Path -LiteralPath (Join-Path 'artifacts/windows-x64' $file) -PathType Leaf)) {
               throw "Arquivo ausente na publicação: $file"

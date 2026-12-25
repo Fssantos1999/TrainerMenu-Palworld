@@ -31,8 +31,8 @@ internal sealed class PremiumButton : Button
         FlatStyle = FlatStyle.Flat;
         UseVisualStyleBackColor = false;
         FlatAppearance.BorderSize = 0;
-        BackColor = Color.FromArgb(29, 33, 46);
-        ForeColor = Color.FromArgb(247, 247, 251);
+        BackColor = DarkAmber.Raised;
+        ForeColor = DarkAmber.Ink;
         Font = new Font("Segoe UI", 9F, FontStyle.Bold);
     }
 
@@ -40,8 +40,8 @@ internal sealed class PremiumButton : Button
     {
         if (!Enabled && _navigationGlyph is null)
         {
-            e.Graphics.Clear(Color.FromArgb(38, 43, 57));
-            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Color.FromArgb(165, 174, 193),
+            e.Graphics.Clear(DarkAmber.Disabled);
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, DarkAmber.Muted,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             return;
         }
@@ -50,17 +50,17 @@ internal sealed class PremiumButton : Button
 
         if (_navigationGlyph is NavigationGlyph glyph && Width > 35 && Height > 16)
             DrawNavigationGlyph(e.Graphics, glyph, new Point(17, (Height - 16) / 2),
-                _accentIndicator ? Color.FromArgb(205, 185, 255) : Color.FromArgb(156, 164, 185));
+                _accentIndicator ? DarkAmber.Highlight : DarkAmber.Muted);
 
         if (_accentIndicator && Width > 4 && Height > 12)
         {
-            using var indicator = new SolidBrush(Color.FromArgb(220, 157, 132, 255));
+            using var indicator = new SolidBrush(Color.FromArgb(220, DarkAmber.Gold));
             e.Graphics.FillRoundedRectangle(indicator, new Rectangle(3, 8, 3, Height - 16), 2);
         }
 
         if (Focused && Enabled && Width > 4 && Height > 4)
         {
-            using var focusPen = new Pen(Color.FromArgb(190, 157, 132, 255));
+            using var focusPen = new Pen(Color.FromArgb(190, DarkAmber.Gold));
             e.Graphics.DrawRoundedBorder(focusPen, new Rectangle(1, 1, Width - 3, Height - 3), 5);
         }
     }

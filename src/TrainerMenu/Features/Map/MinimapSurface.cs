@@ -10,9 +10,9 @@ internal sealed record MinimapTarget(string Key, string Label, Vector3 Position,
 
 internal sealed class MinimapSurface : Control
 {
-    private static readonly Color Surface = Color.FromArgb(10, 15, 22);
-    private static readonly Color TextMuted = Color.FromArgb(190, 199, 215);
-    private static readonly Color PlayerColor = Color.FromArgb(177, 155, 255);
+    private static readonly Color Surface = DarkAmber.Canvas;
+    private static readonly Color TextMuted = DarkAmber.Muted;
+    private static readonly Color PlayerColor = DarkAmber.Gold;
     // T_WorldMap (Palpagos), calibrated against the same 8192 px texture in PalMap.
     private const float WorldMinX = -1099401f;
     private const float WorldMaxX = 349385f;
@@ -203,7 +203,7 @@ internal sealed class MinimapSurface : Control
                     var labelBounds = new Rectangle((int)point.X + 11, (int)point.Y - labelSize.Height / 2,
                         Math.Clamp(labelSize.Width + 14, 80, Math.Min(250, Math.Max(80, ClientSize.Width / 2))), 24);
                     if (labelBounds.Right > ClientSize.Width - 6) labelBounds.X = (int)point.X - labelBounds.Width - 11;
-                    using var labelFill = new SolidBrush(Color.FromArgb(238, 13, 17, 26));
+                    using var labelFill = new SolidBrush(Color.FromArgb(238, DarkAmber.Surface));
                     using var labelBorder = new Pen(Color.FromArgb(180, target.Color), 1F);
                     graphics.FillRectangle(labelFill, labelBounds);
                     graphics.DrawRectangle(labelBorder, labelBounds);
@@ -238,7 +238,7 @@ internal sealed class MinimapSurface : Control
             }
         }
 
-        using var footerFill = new SolidBrush(Color.FromArgb(218, 10, 15, 22));
+        using var footerFill = new SolidBrush(Color.FromArgb(218, DarkAmber.Canvas));
         using var footerFont = new Font("Segoe UI", 8F, FontStyle.Bold);
         var footer = $"ZOOM {_zoom:P0}   ·   {_targets.Length} marcador(es)   ·   roda: zoom   ·   arraste: mover   ·   botão direito: limpar";
         var footerBounds = new Rectangle(12, Math.Max(8, ClientSize.Height - 34), Math.Max(80, ClientSize.Width - 24), 24);

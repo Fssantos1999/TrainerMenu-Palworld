@@ -1,10 +1,10 @@
-# Compatibilidade — PalTrainer 1.5.5-preview.2
+# Compatibilidade — PalTrainer 1.6.0-preview.8
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
 
 ## Perfil do executável
 
-O aplicativo e o bridge de EXP usam o timestamp PE 0x6B20E3DB e SizeOfImage 0x9C95000. A seleção do perfil permanece restrita ao executável correspondente. O pacote anterior atende à build anterior.
+O aplicativo e o bridge de EXP usam o timestamp PE 0x6B20E3DB e SizeOfImage 0x9C95000. A seleção do perfil permanece restrita ao executável correspondente.
 
 ## Minimap e teleporte
 
@@ -25,10 +25,14 @@ Não há consulta automática ao terreno. Uma chamada confirmada não garante ch
 
 A aplicação local apresentou NU1900 por indisponibilidade da auditoria NuGet. A execução dos recursos e o teleporte sem altitude ainda precisam de validação em gameplay nesta build. As verificações estruturais não substituem esses testes.
 
+## Dark Amber
+
+Os testes de interface cobrem navegação nas nove abas, filtros, seletores editáveis e migração de perfis. O relógio foi testado no mundo solo com pausa, retomada e liberação por perda de conexão. A execução de SeaGush e FlareArrow foi observada no Surfent Terra. Isso não confirma todas as combinações de espécie e golpe. A prévia visual não passou por regressão completa em jogo.
+
 ## Instalação
 
 Extraia o ZIP completo. A distribuição exige .NET Desktop Runtime 10 x64. Mantenha a DLL de EXP e os assets junto de PalTrainer.exe.
 
-Para sincronizar ataques, instale ue4ss/Mods/TrainerSkillSync na pasta de mods do UE4SS do jogo. Reinicie os mods ou o jogo e aplique a combinação para registrar o Pal. Golpes exclusivos podem depender da espécie.
+Para os controles de horário, instale ue4ss/Mods/TrainerWorldTime. Para sincronizar ataques, instale ue4ss/Mods/TrainerSkillSync na pasta de mods do UE4SS do jogo. Reinicie os mods ou o jogo e aplique a combinação para registrar o Pal. Golpes exclusivos podem depender da espécie.
 
 Favoritos, kits e perfis permanecem em %LOCALAPPDATA%/TrainerMenu.

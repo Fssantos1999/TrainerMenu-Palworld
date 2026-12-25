@@ -30,23 +30,7 @@ internal sealed partial class MainForm
         _palSelector.ForeColor = TextMain;
         _palSelector.IntegralHeight = false;
         _palSelector.DropDownHeight = 280;
-        _palSelector.DrawItem += (_, e) =>
-        {
-            if (e.Index < 0)
-            {
-                using var emptyBrush = new SolidBrush(CardRaised);
-                e.Graphics.FillRectangle(emptyBrush, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, "Selecione um Pal da equipe", _palSelector.Font, e.Bounds, TextMuted,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-                return;
-            }
-            var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-            using var backgroundBrush = new SolidBrush(selected ? Color.FromArgb(57, 47, 79) : CardRaised);
-            e.Graphics.FillRectangle(backgroundBrush, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, _palSelector.Items[e.Index]?.ToString() ?? string.Empty, _palSelector.Font,
-                Rectangle.Inflate(e.Bounds, -10, 0), TextMain,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-        };
+        _palSelector.EmptyText = "Selecione um Pal da equipe";
         _palSelector.SetBounds(18, 37, 360, 36);
         picker.Controls.Add(_palSelector);
         _refreshPalsButton.Text = "Atualizar lista";
@@ -87,7 +71,7 @@ internal sealed partial class MainForm
         for (var i = 0; i < WorkSuitabilityCatalog.Items.Count; i++)
         {
             rows.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            var row = new Panel { Dock = DockStyle.Fill, BackColor = i % 2 == 0 ? Card : Color.FromArgb(29, 33, 46), Margin = Padding.Empty };
+            var row = new Panel { Dock = DockStyle.Fill, BackColor = i % 2 == 0 ? Card : DarkAmber.Raised, Margin = Padding.Empty };
             var label = MakeLabel(WorkSuitabilityCatalog.Items[i].Name, 9, FontStyle.Bold, TextMain);
             label.SetBounds(12, 10, 330, 21);
             row.Controls.Add(label);
@@ -215,7 +199,7 @@ internal sealed partial class MainForm
         _applyWorkButton.ForeColor = canApply ? Background : TextMuted;
         _applyWorkButton.BorderColor = canApply ? Accent : Border;
         _applyWorkButton.BorderWidth = canApply ? 0 : 1;
-        _applyWorkButton.HoverColor = canApply ? Color.FromArgb(195, 170, 255) : Color.FromArgb(42, 46, 62);
+        _applyWorkButton.HoverColor = canApply ? DarkAmber.Highlight : DarkAmber.Hover;
     }
 
 }

@@ -7,8 +7,63 @@ f.Size=new Size(980,760);
 f.ShowPage(7);
 f.Opacity=0;
 f.Show();
-for(var page=0;page<9;page++){ f.ShowPage(page); f.PerformLayout(); Application.DoEvents(); Console.WriteLine($"Page {page} OK"); }
+for(var page=0;page<9;page++){ f.ShowPage(page); f.PerformLayout(); Application.DoEvents(); Console.WriteLine($"Page {page} OK");
+if (Environment.GetEnvironmentVariable("AMBER_PREVIEW") is string folder)
+{
+    f.ClientSize = new Size(1320, 900);
+    f.PerformLayout();
+    Application.DoEvents();
+    if (page == 8)
+        for (int i=0;i<60;i++){ Application.DoEvents(); Thread.Sleep(35); }
+    using var bitmap = new Bitmap(f.Width,f.Height);
+    f.DrawToBitmap(bitmap, new Rectangle(Point.Empty,f.Size));
+    if (page == 0) bitmap.Save(Path.Combine(folder,"Dark-Amber.png"));
+    using var thumb = new Bitmap(bitmap, 668, 470);
+    thumb.Save(Path.Combine(folder,$"page{page}.png"));
+} }
 f.ShowPage(7);
+f.ShowPage(6);
+Application.DoEvents();
+int originalCount = f._inventoryItemList.Items.Count;
+foreach(var filter in new[] { f._inventoryItemCategoryFilter, f._inventoryView, f._rarityFilter })
+{
+    if(!filter.Focus() || !filter.Focused) throw new Exception("inventory filter focus");
+    filter.DroppedDown=true;
+    Application.DoEvents();
+    if (!filter.DroppedDown) throw new Exception("inventory dropdown");
+    filter.SelectedIndex=1;
+    filter.DroppedDown=false;
+    Application.DoEvents();
+    if(filter.SelectedIndex!=1 || f._inventoryItemList.Items.Count >= originalCount)
+        throw new Exception("inventory selection");
+    filter.SelectedIndex=0;
+    if(f._inventoryItemList.Items.Count!=originalCount) throw new Exception("inventory reset");
+}
+if(f._inventoryItemCategoryFilter.Bottom >= f._inventoryView.Top ||
+    f._rarityFilter.Bottom >= f._inventoryItemList.Top) throw new Exception("inventory overlap");
+if(Environment.GetEnvironmentVariable("AMBER_PREVIEW") is string preview)
+{
+    f._rarityFilter.SelectedIndex=f._rarityFilter.FindStringExact("Épico");
+    f._inventoryItemCategoryFilter.Focus();
+    Application.DoEvents();
+    var panel=f._inventoryItemCategoryFilter.Parent!;
+    using var catalog=new Bitmap(panel.Width,panel.Height);
+    panel.DrawToBitmap(catalog,panel.ClientRectangle);
+    using var crop=catalog.Clone(new Rectangle(0,0,panel.Width,205),catalog.PixelFormat);
+    crop.Save(Path.Combine(preview,"Filtros.png"));
+    f._rarityFilter.SelectedIndex=0;
+}
+Console.WriteLine($"Inventory filters OK ({originalCount})");
+f.ShowPage(7);
+if (f._freezeTime.Enabled || f._resumeTime.Enabled || f._freezeTime.Bounds.IntersectsWith(f._resumeTime.Bounds) ||
+    f._freezeTime.Top < f._applyHour.Bottom || f._resumeTime.Bottom > f._readClock.Top ||
+    f._dayButton.Enabled || f._nightButton.Enabled || f._applyHour.Enabled || f._readClock.Enabled ||
+    f._hourPicker.Enabled || f._hourPicker.Items.Count != 24 || f._hourPicker.SelectedIndex != 12 ||
+    f._applyHour.Bounds.IntersectsWith(f._hourPicker.Bounds) || f._dayButton.Parent == null ||
+    f._dayButton.Parent != f._nightButton.Parent || f._dayButton.Bounds.IntersectsWith(f._nightButton.Bounds) ||
+    f._nightButton.Right > f._dayButton.Parent.ClientSize.Width)
+    throw new Exception("world time layout or disconnected state");
+Console.WriteLine("World time OK");
 var old = new ActiveSkillProfile("Teste",Guid.Empty,"Test",[131,137,319],DateTime.Now);
 var resolved=PalWazaCatalog.ResolveProfile(old);
 if(!resolved.Skills.SequenceEqual(new ushort[]{140,146,328})||PalWazaCatalog.ResolveProfile(resolved)!=resolved||PalWazaCatalog.GetCatalog().Count!=406)throw new Exception("migration");
@@ -25,5 +80,51 @@ f._activeSkillSlots[1].Text="xyz";
 if(f.TryGetSelectedSkillValues(snap,out _))throw new Exception("invalid");
 f.ShowActiveSkillSnapshot(snap);
 f.UpdateActiveSkillButtons();
+if (!f.TryGetSelectedSkillValues(snap, out var restored) || !restored.SequenceEqual(ids))
+    throw new Exception("undo after invalid text");
+f.ShowActiveSkillSnapshot(new ActiveSkillSnapshot(0,1,[skills[0]]));
+if (f._activeSkillSlots.Skip(1).Any(c => c.Enabled || c.Text.Length != 0))
+    throw new Exception("stale slots");
+var watch = System.Diagnostics.Stopwatch.StartNew();
+for (int i = 0; i < 10000; i++) f.UpdateActiveSkillButtons();
+var full = watch.Elapsed.TotalMilliseconds;
+watch.Restart();
+for (int i = 0; i < 10000; i++) f.UpdateAttackConnection();
+Console.WriteLine($"10000 idle updates, disconnected: full={full:F2} ms, guarded={watch.Elapsed.TotalMilliseconds:F3} ms");
+foreach (var box in f._activeSkillSlots.Append(f._availablePassives))
+{
+    if (box.DropDownStyle != ComboBoxStyle.DropDown || box.AutoCompleteMode != AutoCompleteMode.SuggestAppend ||
+        box.AutoCompleteSource != AutoCompleteSource.ListItems) throw new Exception("editable combo lost autocomplete");
+}
+using (var host = new Form { Opacity=0, ShowInTaskbar=false })
+{
+    var editor = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDown, AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+        AutoCompleteSource = AutoCompleteSource.ListItems, Width = 220 };
+    editor.Items.AddRange(["SeaGush","FlareArrow"]);
+    var choice = new AmberFilter { Top=50, Width=220, FormattingEnabled=true };
+    choice.Format += (_,e) => e.Value = "Kit " + e.ListItem;
+    choice.Items.Add(1);
+    host.Controls.AddRange([editor, choice]);
+    DarkAmber.StyleNativeControls(host);
+    host.Show();
+    Application.DoEvents();
+    foreach(var box in new[] { editor, choice })
+    {
+        box.Focus();
+        box.DroppedDown = true;
+        Application.DoEvents();
+        if(!box.DroppedDown) throw new Exception("dropdown failed");
+        box.SelectedIndex=0;
+        box.DroppedDown=false;
+    }
+    if(choice.GetItemText(choice.SelectedItem)!="Kit 1" || editor.Text!="SeaGush") throw new Exception("selector formatting");
+    editor.Focus();
+    editor.SelectAll();
+    editor.SelectedText="Flare";
+    if(!editor.Text.StartsWith("Flare")) throw new Exception("selector edit");
+    editor.SelectedIndex=1;
+    if(editor.Text!="FlareArrow") throw new Exception("selector commit");
+}
+Console.WriteLine("Amber selectors OK");
 Console.WriteLine("UI smoke OK");
 }}

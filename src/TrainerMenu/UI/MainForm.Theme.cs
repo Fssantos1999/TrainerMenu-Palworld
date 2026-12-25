@@ -23,10 +23,10 @@ internal sealed partial class MainForm
     {
         button.BorderColor = Border;
         button.BorderWidth = 1;
-        button.HoverColor = Color.FromArgb(42, 46, 62);
-        button.BackColor = CardRaised;
+        button.HoverColor = DarkAmber.Hover;
+        button.BackColor = Card;
         button.ForeColor = TextMain;
-        button.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        button.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
         button.Cursor = Cursors.Hand;
     }
 
@@ -34,7 +34,7 @@ internal sealed partial class MainForm
     {
         button.BorderColor = Accent;
         button.BorderWidth = 0;
-        button.HoverColor = Color.FromArgb(195, 170, 255);
+        button.HoverColor = DarkAmber.Highlight;
         button.BackColor = Accent;
         button.ForeColor = Background;
         button.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -62,15 +62,15 @@ internal sealed partial class MainForm
 
     private RoundedPanel CreateCategoryCard(string title, string subtitle, string glyph)
     {
-        var card = new RoundedPanel { Size = new Size(500, 324), FillColor = Card, Radius = 18, Margin = Padding.Empty, Padding = new Padding(16) };
+        var card = new RoundedPanel { Size = new Size(500, 324), FillColor = Card, Radius = 12, Margin = Padding.Empty, Padding = new Padding(16) };
         var icon = BuildIcon(glyph);
         icon.SetBounds(16, 15, 40, 40);
         card.Controls.Add(icon);
-        var name = MakeLabel(title, 10.5F, FontStyle.Bold, TextMain);
-        name.SetBounds(68, 16, 350, 21);
+        var name = MakeLabel(title, 11.5F, FontStyle.Bold, TextMain);
+        name.SetBounds(64, 12, 350, 25);
         card.Controls.Add(name);
         var detail = MakeLabel(subtitle, 8.5F, FontStyle.Regular, TextMuted);
-        detail.SetBounds(68, 38, 350, 18);
+        detail.SetBounds(64, 37, 350, 19);
         card.Controls.Add(detail);
         var divider = new Panel { Bounds = new Rectangle(16, 62, 400, 1), BackColor = Border };
         card.Controls.Add(divider);

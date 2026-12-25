@@ -1,42 +1,33 @@
-# PalTrainer — Palworld
+# PalTrainer — Dark Amber
 
-Trainer externo para Palworld, desenvolvido em C# com Windows Forms e .NET 10. Reúne edição de personagem, inventário, construção, exploração e gerenciamento dos Pals em mundos solo.
+**1.6.0-preview.8 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
 
-**Código-fonte 1.5.5-preview.5 · Windows x64 · Palworld Steam build 27405241**
+[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0-preview.8/PalTrainer-1.6.0-preview.8.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
-[Compatibilidade](COMPATIBILIDADE.md) · [Releases](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
+Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo solo. A versão Dark Amber unifica as nove abas e os seletores de inventário, kits, equipe, mapa e horário.
 
-[Baixar PalTrainer 1.5.5-preview.2](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.5.5-preview.2/PalTrainer-1.5.5-preview.2.zip). O pacote inclui o executável Windows x64, a DLL de EXP, os assets e o módulo TrainerSkillSync. Consulte as instruções de instalação abaixo.
+![Visão geral do PalTrainer com o tema Dark Amber](docs/dark-amber.png)
 
-## Refatoração 1.5.5-preview.5
+## Instalação e atualização
 
-A interface e a coordenação da sessão foram separadas por recurso. Validações compartilhadas e a resolução das funções de vida e stamina foram centralizadas, preservando os critérios existentes. O perfil do jogo, os offsets e os protocolos de sincronização não foram alterados.
+1. Instale o **.NET Desktop Runtime 10 x64** e extraia o ZIP em uma pasta nova. Mantenha `PalTrainer.exe`, `PalTrainer.dll`, os arquivos JSON, `TrainerExpBridge_1_4_11.dll` e `Assets` juntos.
+2. Para usar os recursos da tabela abaixo, instale o UE4SS separadamente. Com o jogo fechado, copie as duas pastas de `ue4ss/Mods` do ZIP para `Pal/Binaries/Win64/ue4ss/Mods` dentro da instalação do Palworld. Preserve os outros mods.
+3. Confira se cada módulo contém `enabled.txt` e `Scripts/main.lua`. O arquivo `enabled.txt` vazio é intencional.
+4. Carregue um mundo solo, abra `PalTrainer.exe` e clique em **Conectar ao jogo**. Retome o ciclo do relógio e desconecte antes de trocar de mundo.
 
-A compilação Release e o teste de navegação das nove abas passaram. A regressão no jogo permanece pendente. Consulte [o relatório de refatoração](REFATORACAO.md) e [o inventário estrutural](REVISAO-ESTRUTURAL.md).
+| Componente | Uso |
+| --- | --- |
+| TrainerSkillSync | Sincronização dos ataques do Pal invocado |
+| TrainerWorldTime | Consulta do relógio, mudança de horário e pausa do ciclo |
+| TrainerExpBridge_1_4_11.dll | Multiplicadores de EXP. A DLL fica ao lado do executável |
 
-Para executar o teste da interface no Windows:
+A atualização preserva os dados em `%LOCALAPPDATA%/TrainerMenu`. O trainer verifica o executável do jogo antes de habilitar as operações. Outras builds e servidores multiplayer não são suportados.
 
-    dotnet run --project tools/UiSmoke/UiSmoke.csproj -c Release
+## Horário do mundo
 
-O download acima corresponde à release anterior; esta atualização publica os fontes da preview.5.
+Em **Visão geral**, clique em **Consultar** para ler o horário e o período. **Deixar de noite** usa o ponto médio do intervalo noturno configurado no mundo. Para definir uma hora específica, escolha de 00h a 23h e clique em **Aplicar hora**.
 
-## Requisitos
-
-- Windows x64.
-- Palworld Steam na build 27405241, com um mundo solo carregado.
-- .NET Desktop Runtime 10 x64 para distribuições dependentes do runtime. Publicações autocontidas incluem o runtime.
-- UE4SS com o módulo TrainerSkillSync para sincronização automática dos ataques.
-- TrainerExpBridge_1_4_11.dll junto ao executável para os recursos de EXP.
-
-O perfil valida o executável antes de habilitar as operações. Atualizações do jogo podem alterar estruturas, funções e assinaturas utilizadas pelo trainer.
-
-## Uso
-
-1. Faça uma cópia do save e carregue o mundo solo.
-2. Extraia o pacote completo. Preserve a pasta Assets e a DLL de EXP junto de PalTrainer.exe.
-3. Abra o trainer e clique em **Conectar ao jogo**.
-4. Aplique o recurso desejado e confira a mensagem de resultado.
-5. Desconecte antes de sair do mundo ou trocar de personagem.
+**Congelar tempo** pausa o ciclo de dia e noite. **Retomar ciclo** restaura as velocidades anteriores. A pausa depende do trainer conectado. Se ele parar de renovar a solicitação, o módulo ativo libera o relógio após cerca de 10 segundos. Retome o ciclo antes de recarregar os mods ou sair do mundo.
 
 ## Recursos
 
@@ -52,6 +43,8 @@ O perfil valida o executável antes de habilitar as operações. Atualizações 
 A taxa individual de EXP tem prioridade sobre a geral. O modo **Máximo por ganho** permanece sujeito aos limites de nível do jogo.
 
 ### Inventário
+
+![Filtros do catálogo](docs/filtros.png)
 
 Use **Ctrl+F** para buscar por nome ou ID. **Adicionar**, **Remover** e **Definir total** são operações distintas. Confira a operação antes de confirmar a quantidade.
 
@@ -82,6 +75,8 @@ O módulo consulta mudanças aproximadamente a cada 600 ms. Quando a combinaçã
 
 Após reiniciar os mods ou o mundo, aplique a combinação novamente. Se a confirmação falhar, confira se o módulo está carregado, invoque o Pal e use **Reaplicar**.
 
+A sincronização confirma os golpes carregados pela IA. A execução depende do alvo, da recarga e da compatibilidade do golpe com a espécie.
+
 ### Mapa
 
 Use a roda do mouse para zoom, arraste para mover e pressione **Ctrl+F** para pesquisar. O botão direito limpa a seleção. **Ajustar mapa** recupera a visão geral.
@@ -97,6 +92,7 @@ Para compilar a aplicação:
 ```powershell
 dotnet restore .\src\TrainerMenu\PalTrainer.csproj
 dotnet build .\src\TrainerMenu\PalTrainer.csproj -c Release --no-restore
+dotnet run --project tools/UiSmoke/UiSmoke.csproj -c Release
 ```
 
 O módulo de EXP também é escrito em C# e publicado como biblioteca nativa por Native AOT. Para compilá-lo, instale o Visual Studio com a carga de trabalho **Desenvolvimento para desktop com C++**, incluindo o toolchain e o Windows SDK.
@@ -107,14 +103,14 @@ Publique o bridge antes da aplicação. O projeto principal inclui a DLL quando 
 dotnet publish .\src\TrainerExpBridge\TrainerExpBridge.csproj -c Release
 if ($LASTEXITCODE -ne 0) { throw "Falha na publicação do bridge de EXP." }
 
-dotnet publish .\src\TrainerMenu\PalTrainer.csproj -c Release -r win-x64 --self-contained true -o .\artifacts\windows-x64
+dotnet publish .\src\TrainerMenu\PalTrainer.csproj -c Release --self-contained false -p:PublishSingleFile=false -p:DebugType=None -o .\artifacts\windows-x64
 if ($LASTEXITCODE -ne 0) { throw "Falha na publicação do trainer." }
 
 New-Item -ItemType Directory -Force .\artifacts\windows-x64\ue4ss\Mods | Out-Null
-Copy-Item .\ue4ss\TrainerSkillSync .\artifacts\windows-x64\ue4ss\Mods -Recurse -Force
+Copy-Item .\ue4ss\TrainerSkillSync,.\ue4ss\TrainerWorldTime .\artifacts\windows-x64\ue4ss\Mods -Recurse -Force
 ```
 
-Confira a presença do executável, da DLL de EXP, de Assets/T_WorldMap.png, de Assets/MapData/pois.json e do módulo Lua no pacote. A publicação do projeto C# não instala o módulo na pasta do jogo.
+Confira a presença do executável, da DLL de EXP, de Assets/T_WorldMap.png, de Assets/MapData/pois.json e dos dois módulos Lua no pacote. A publicação do projeto C# não instala os módulos na pasta do jogo.
 
 O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido nesta versão da aplicação. Consulte também o [workflow de compilação](.github/workflows/windows.yml).
 
@@ -130,6 +126,7 @@ O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido n
 | src/TrainerMenu/Data/Catalogs | Catálogos, carregadores e avisos de origem |
 | src/TrainerMenu/Assets | Mapa, ícones e dados locais |
 | src/TrainerExpBridge | Bridge de EXP em C# com Native AOT |
+| ue4ss/TrainerWorldTime | Leitura e controle do ciclo de dia e noite |
 | ue4ss/TrainerSkillSync | Sincronização dos ataques na thread do jogo |
 
 A interface delega as operações à sessão e aos editores de cada recurso. As operações de memória verificam o perfil e as condições exigidas pelo recurso. A sincronização de ataques combina a edição externa em C# com a notificação pelo UE4SS.
@@ -159,13 +156,3 @@ Ao abrir uma issue, informe a versão do trainer, a build do jogo, o recurso uti
 - Palworld, seus nomes e assets pertencem aos respectivos titulares. Este é um projeto independente, sem afiliação com a Pocketpair.
 
 O nome público passou a ser PalTrainer. Os dados locais continuam em %LOCALAPPDATA%/TrainerMenu para preservar favoritos, kits e perfis. Os nomes internos do bridge e do módulo UE4SS foram mantidos.
-
-
-
-<img width="1306" height="873" alt="image" src="https://github.com/user-attachments/assets/9299dc3a-ec61-435c-8a75-7fbf4d922524" />
-
-
-<img width="1318" height="871" alt="image" src="https://github.com/user-attachments/assets/353481f2-a9c1-4ab4-b56a-ebc291d7a136" />
-
-
-<img width="1321" height="866" alt="image" src="https://github.com/user-attachments/assets/aea9a96c-1f59-4e57-a71e-d9e8d50e31b8" />

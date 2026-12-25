@@ -2,9 +2,9 @@ namespace TrainerMenuExternal;
 
 internal sealed partial class MainForm
 {
-    private readonly ComboBox _activeSkillPalSelector = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly AmberFilter _activeSkillPalSelector = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly PremiumButton _refreshActiveSkillPals = new() { Text = "Atualizar equipe" };
-    private readonly ComboBox[] _activeSkillSlots = [new(), new(), new()];
+    private readonly AmberFilter[] _activeSkillSlots = [new(), new(), new()];
     private readonly ListBox _activeSkillProfiles = new() { IntegralHeight = false };
     private readonly TextBox _activeSkillProfileName = new();
     private readonly PremiumButton _saveActiveSkillProfile = new() { Text = "Salvar perfil" };
@@ -96,7 +96,7 @@ internal sealed partial class MainForm
             combo.AccessibleName = $"Ataque {i + 1}";
             combo.Items.AddRange(PalWazaCatalog.GetCatalog().Cast<object>().ToArray());
             combo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            combo.Margin = new Padding(0, 4, 0, 4);
+            combo.Margin = new Padding(0, 1, 0, 1);
             slotGrid.Controls.Add(combo, 1, 2 * i);
         }
         current.Controls.Add(slotGrid);
@@ -285,7 +285,7 @@ internal sealed partial class MainForm
 
         static RoundedPanel CardPanel() => new()
         {
-            Dock = DockStyle.Fill, FillColor = Card, Radius = 16,
+            Dock = DockStyle.Fill, FillColor = Card, Radius = 11,
             Padding = new Padding(18, 14, 18, 14), Margin = new Padding(0, 0, 0, 8)
         };
 
@@ -318,6 +318,7 @@ internal sealed partial class MainForm
     private void RefreshActiveSkillPals()
     {
         var previous = (_activeSkillPalSelector.SelectedItem as ActiveSkillPal)?.InstanceId;
+        var savedName = (_activeSkillProfiles.SelectedItem as ActiveSkillProfile)?.Name;
         _activeSkillPalSelector.Items.Clear();
         ClearActiveSkillSnapshot();
         if (!_session.TryListPalActiveSkillPals(out var pals))
@@ -335,6 +336,9 @@ internal sealed partial class MainForm
         _activeSkillPalSelector.Items.AddRange(pals);
         var index = Array.FindIndex(pals, pal => pal.InstanceId == previous);
         _activeSkillPalSelector.SelectedIndex = Math.Max(index, 0);
+        if (index >= 0 && savedName != null)
+            _activeSkillProfiles.SelectedItem = _activeSkillProfiles.Items.Cast<ActiveSkillProfile>()
+                .FirstOrDefault(p => string.Equals(p.Name, savedName, StringComparison.OrdinalIgnoreCase));
         _activeSkillStatus.Text = _session.PalActiveSkillStatus;
         UpdateActiveSkillButtons();
     }
@@ -402,12 +406,28 @@ internal sealed partial class MainForm
         CompleteActiveSkillApply(_session.TryApplyPalActiveSkillProfile(pal, snapshot, profile, out var updated), updated);
     }
 
-    private void CompleteActiveSkillApply(bool success, ActiveSkillSnapshot updated)
+    private bool _syncingAttacks;
+
+    private async void CompleteActiveSkillApply(bool success, ActiveSkillSnapshot updated)
     {
         if (success)
         {
+            var message = _session.PalActiveSkillStatus;
+            var sync = _session.AttackSyncResult;
+            _syncingAttacks = true;
             ShowActiveSkillSnapshot(updated);
-            _activeSkillStatus.Text = _session.PalActiveSkillStatus;
+            var waiting = message + " Sincronizando IA…";
+            _activeSkillStatus.Text = waiting;
+            UpdateActiveSkillButtons();
+            try
+            {
+                var result = await sync;
+                if (!IsDisposed && ReferenceEquals(_activeSkillSnapshot, updated) &&
+                    _session.IsAttached && _activeSkillStatus.Text == waiting)
+                    _activeSkillStatus.Text = message + " " + result;
+            }
+            finally { _syncingAttacks = false; }
+            if (IsDisposed) return;
         }
         else
         {
@@ -461,7 +481,7 @@ internal sealed partial class MainForm
             _activeSkillProfiles.Items[e.Index] is not ActiveSkillProfile profile) return;
         var selected = (e.State & DrawItemState.Selected) != 0;
         var b = e.Bounds;
-        using var fill = new SolidBrush(selected ? Color.FromArgb(48, 42, 75) : CardRaised);
+        using var fill = new SolidBrush(selected ? DarkAmber.Selection : CardRaised);
         e.Graphics.FillRectangle(fill, b);
         using var edge = new SolidBrush(Accent);
         if (selected) e.Graphics.FillRectangle(edge, b.X, b.Y, 3, b.Height);
@@ -498,6 +518,8 @@ internal sealed partial class MainForm
             var combo = _activeSkillSlots[i];
             combo.Enabled = i < snapshot.Current.Length;
             combo.SelectedItem = i < snapshot.Current.Length ? snapshot.Current[i] : null;
+            // WinForms retains edited text when the selection index stays the same.
+            combo.Text = i < snapshot.Current.Length ? snapshot.Current[i].Name : string.Empty;
         }
     }
 
@@ -506,31 +528,41 @@ internal sealed partial class MainForm
         values = [];
         if (snapshot.Current.Length is < 1 or > 3)
             return false;
-        var selected = new List<ushort>(snapshot.Current.Length);
+        Span<ushort> selected = stackalloc ushort[snapshot.Current.Length];
         for (var i = 0; i < snapshot.Current.Length; i++)
         {
             var combo = _activeSkillSlots[i];
             if (combo.SelectedItem is not ActiveSkill skill ||
                 !string.Equals(combo.Text, skill.Name, StringComparison.CurrentCultureIgnoreCase))
                 return false;
-            selected.Add(skill.Value);
+            if (selected[..i].Contains(skill.Value)) return false;
+            selected[i] = skill.Value;
         }
-        if (selected.Distinct().Count() != selected.Count)
-            return false;
         values = selected.ToArray();
         return true;
+    }
+
+    private bool? _attackConnection;
+
+    private void UpdateAttackConnection()
+    {
+        if (_attackConnection != (_session.IsAttached && _session.RegistryAvailable))
+            UpdateActiveSkillButtons();
     }
 
     private void UpdateActiveSkillButtons()
     {
         var connected = _session.IsAttached && _session.RegistryAvailable;
+        _attackConnection = connected;
         var hasPal = connected && _activeSkillPalSelector.SelectedItem is ActiveSkillPal;
         var hasSnapshot = hasPal && _activeSkillSnapshot is { Current.Length: > 0 };
         var hasSelection = hasSnapshot && TryGetSelectedSkillValues(_activeSkillSnapshot!, out _);
         var profile = _activeSkillProfiles.SelectedItem as ActiveSkillProfile;
         var current = _activeSkillSnapshot?.Current ?? [];
         var ids = profile?.Skills ?? [];
-        var compatible = hasSnapshot && ids.Length == current.Length &&
+        var compatible = hasSnapshot && profile != null &&
+            _activeSkillPalSelector.SelectedItem is ActiveSkillPal owner && owner.InstanceId == profile.PalInstanceId &&
+            string.Equals(owner.Species, profile.Species, StringComparison.OrdinalIgnoreCase) && ids.Length == current.Length &&
             ids.Distinct().Count() == ids.Length && ids.All(id => PalWazaCatalog.TryGetName(id, out _));
         var dirty = false;
         var invalid = false;
@@ -544,16 +576,18 @@ internal sealed partial class MainForm
             var changed = equipped != null && (!valid || picked!.Value != equipped.Value);
             dirty |= changed;
             invalid |= equipped != null && !valid;
-            _equipped[i].ForeColor = changed ? Accent : TextMuted;
-            _equipped[i].Text = equipped == null ? (hasPal ? "Espaço indisponível" : "Aguardando Pal") :
+            var color = changed ? Accent : TextMuted;
+            var label = equipped == null ? (hasPal ? "Espaço indisponível" : "Aguardando Pal") :
                 changed ? $"Atual: {equipped.Name}" : "";
             if (valid && equipped != null && _activeSkillPalSelector.SelectedItem is ActiveSkillPal pal &&
                 PalWazaCatalog.NeedsReview(picked!.Value, pal.Species))
             {
                 review = true;
-                _equipped[i].ForeColor = Color.Gold;
-                _equipped[i].Text = "Exclusivo · compatibilidade incerta";
+                color = Color.Gold;
+                label = "Exclusivo · compatibilidade incerta";
             }
+            _equipped[i].ForeColor = color;
+            _equipped[i].Text = label;
         }
         _profileHeading.Text = $"Perfis salvos";
         _draftHint.ForeColor = hasSnapshot && !hasSelection ? Color.Gold : TextMuted;
@@ -576,9 +610,11 @@ internal sealed partial class MainForm
         _emptyActiveSkillPals.Visible = _activeSkillPalSelector.Items.Count == 0;
         _emptyActiveProfiles.Visible = _activeSkillProfiles.Items.Count == 0;
         _saveActiveSkillProfile.Enabled = hasSelection && !string.IsNullOrWhiteSpace(_activeSkillProfileName.Text);
-        _applySelectedActiveSkills.Enabled = hasSelection;
+        _applySelectedActiveSkills.Enabled = hasSelection && !_syncingAttacks;
         _applySelectedActiveSkills.Text = hasSelection && !dirty ? "Reaplicar" : "Aplicar ataques";
-        _applyActiveSkillProfile.Enabled = compatible && !ids.SequenceEqual(current.Select(s => s.Value));
+        _applyActiveSkillProfile.Enabled = compatible && !_syncingAttacks;
+        _applyActiveSkillProfile.Text = compatible && ids.SequenceEqual(current.Select(s => s.Value))
+            ? "Reaplicar perfil" : "Aplicar perfil";
         _deleteActiveSkillProfile.Enabled = hasPal && profile != null;
     }
 }

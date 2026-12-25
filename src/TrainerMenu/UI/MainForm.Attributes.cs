@@ -39,14 +39,7 @@ internal sealed partial class MainForm
         _attributePalSelector.ForeColor = TextMain;
         _attributePalSelector.IntegralHeight = false;
         _attributePalSelector.DropDownHeight = 260;
-        _attributePalSelector.DrawItem += (_, e) =>
-        {
-            using var backgroundBrush = new SolidBrush((e.State & DrawItemState.Selected) == DrawItemState.Selected ? Color.FromArgb(57, 47, 79) : CardRaised);
-            e.Graphics.FillRectangle(backgroundBrush, e.Bounds);
-            var text = e.Index < 0 ? "Selecione um Pal da equipe" : _attributePalSelector.Items[e.Index]?.ToString() ?? string.Empty;
-            TextRenderer.DrawText(e.Graphics, text, _attributePalSelector.Font, Rectangle.Inflate(e.Bounds, -10, 0),
-                e.Index < 0 ? TextMuted : TextMain, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-        };
+        _attributePalSelector.EmptyText = "Selecione um Pal da equipe";
         _attributePalSelector.SetBounds(18, 34, 360, 34);
         picker.Controls.Add(_attributePalSelector);
         _refreshAttributePalsButton.Text = "Atualizar lista";
@@ -120,7 +113,7 @@ internal sealed partial class MainForm
 
         void AddAttributeRow(int rowIndex, string name, string detail, Label current, NumberStepper input)
         {
-            var row = new Panel { Dock = DockStyle.Fill, BackColor = rowIndex % 2 == 0 ? Card : Color.FromArgb(29, 33, 46), Margin = Padding.Empty };
+            var row = new Panel { Dock = DockStyle.Fill, BackColor = rowIndex % 2 == 0 ? Card : DarkAmber.Raised, Margin = Padding.Empty };
             var label = MakeLabel(name, 9, FontStyle.Bold, TextMain);
             label.SetBounds(12, 8, 260, 20);
             row.Controls.Add(label);
@@ -316,7 +309,7 @@ internal sealed partial class MainForm
         _applyPalAttributesButton.ForeColor = enabled ? Background : TextMuted;
         _applyPalAttributesButton.BorderColor = enabled ? Accent : Border;
         _applyPalAttributesButton.BorderWidth = enabled ? 0 : 1;
-        _applyPalAttributesButton.HoverColor = enabled ? Color.FromArgb(195, 170, 255) : Color.FromArgb(42, 46, 62);
+        _applyPalAttributesButton.HoverColor = enabled ? DarkAmber.Highlight : DarkAmber.Hover;
     }
 
 }

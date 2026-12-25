@@ -7,7 +7,7 @@ namespace TrainerMenuExternal;
 internal sealed class RoundedPanel : Panel
 {
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    public Color FillColor { get; set; } = Color.FromArgb(22, 23, 32);
+    public Color FillColor { get; set; } = DarkAmber.Surface;
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int Radius { get; set; } = 14;
 
@@ -27,7 +27,7 @@ internal sealed class RoundedPanel : Panel
         using var path = CreatePath(new Rectangle(0, 0, Width - 1, Height - 1), Radius);
         using var brush = new SolidBrush(FillColor);
         e.Graphics.FillPath(brush, path);
-        using var pen = new Pen(Color.FromArgb(50, 58, 67, 88));
+        using var pen = new Pen(Color.FromArgb(165, DarkAmber.Outline));
         e.Graphics.DrawPath(pen, path);
     }
 

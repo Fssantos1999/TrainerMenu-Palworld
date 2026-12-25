@@ -6,7 +6,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class FeatureSwitch : Control
 {
-    private static readonly Color AccentColor = Color.FromArgb(168, 128, 255);
+    private static readonly Color AccentColor = DarkAmber.Gold;
     private bool _checked;
     private readonly string _title;
     private readonly string _description;
@@ -109,11 +109,11 @@ internal sealed class FeatureSwitch : Control
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         var opacity = Enabled ? 1f : 0.72f;
 
-        using var titleFont = new Font("Segoe UI", 9.2F, FontStyle.Bold);
+        using var titleFont = new Font("Segoe UI", 9.6F, FontStyle.Regular);
         using var descFont = new Font("Segoe UI", 8F);
 
-        using var titleBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), 240, 239, 247));
-        using var descBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), 156, 162, 180));
+        using var titleBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), DarkAmber.Ink));
+        using var descBrush = new SolidBrush(Color.FromArgb((int)(opacity * 255), DarkAmber.Muted));
         if (Enabled && (_hovered || Checked || Focused))
         {
             using var fill = new SolidBrush(Color.FromArgb(_hovered ? 40 : 24, AccentColor));
@@ -140,12 +140,14 @@ internal sealed class FeatureSwitch : Control
         if (showDetail)
             TextRenderer.DrawText(e.Graphics, Detail, descFont, new Rectangle(6, LogicalToDeviceUnits(18), Math.Max(1, Width - 60), Math.Max(1, Height - LogicalToDeviceUnits(18))), Confirmed ? AccentColor : descBrush.Color, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
 
+        using var line = new Pen(Color.FromArgb(90, DarkAmber.Outline));
+        e.Graphics.DrawLine(line, 6, Height - 1, Width - 4, Height - 1);
         var track = new Rectangle(Math.Max(0, Width - 43), Math.Max(0, (Height - 21) / 2), 40, 21);
         using var trackBrush = new SolidBrush(_checked
             ? Color.FromArgb((int)(opacity * 255), AccentColor)
-            : Color.FromArgb((int)(opacity * 255), 65, 69, 84));
+            : Color.FromArgb((int)(opacity * 255), 76, 76, 77));
         e.Graphics.FillRoundedRectangle(trackBrush, track, 11);
-        using var knobBrush = new SolidBrush(Color.White);
+        using var knobBrush = new SolidBrush(_checked ? DarkAmber.Canvas : DarkAmber.Ink);
         var knobX = _checked ? track.Right - 18 : track.Left + 3;
         e.Graphics.FillEllipse(knobBrush, knobX, track.Top + 3, 15, 15);
     }
