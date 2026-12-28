@@ -47,7 +47,7 @@ PAL_Sanity_Down_1	Otimista	Perda de sanidade -10%
 PAL_Sanity_Down_2	Viciado em trabalho	Perda de sanidade -15%
 PAL_Sanity_Up_1	Instável	Perda de sanidade +10%
 PAL_Sanity_Up_2	Autodestrutivo	Perda de sanidade +15%
-Rare	Raro	Velocidade de trabalho +15%  ·  Ataque +15%
+Rare	Sorte	Velocidade de trabalho +15%  ·  Ataque +15%
 TrainerATK_UP_1	Comandante de ataque	Ataque do jogador +10%
 TrainerDEF_UP_1	Estrategista defensivo	Defesa do jogador +10%
 TrainerLogging_up1	Líder de corte	Eficiência de corte do jogador +25%

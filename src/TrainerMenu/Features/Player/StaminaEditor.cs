@@ -18,7 +18,7 @@ internal sealed class StaminaEditor
     {
         if (!enabled)
         {
-            Reset();
+            ResetActivation();
             return;
         }
 
@@ -120,6 +120,12 @@ internal sealed class StaminaEditor
     }
 
     public void Reset()
+    {
+        _cachedFunctions = null;
+        ResetActivation();
+    }
+
+    private void ResetActivation()
     {
         _component = 0;
         _maximumSp = null;

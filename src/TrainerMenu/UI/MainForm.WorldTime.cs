@@ -6,6 +6,10 @@ internal sealed partial class MainForm
     private readonly PremiumButton _nightButton = new() { Text = "Deixar de noite", Enabled = false };
     private bool _changingTime;
     private bool _clockHeld;
+    private readonly System.Windows.Forms.Timer _clockRenewal = new() { Interval = 3000 };
+    private (int Process, ulong World) _clockContext;
+    private long _clockGeneration;
+    private Action? _clearClockDisplay;
     private Task? _renewalTask;
     private readonly PremiumButton _freezeTime = new() { Text = "Congelar tempo", Enabled = false };
     private readonly PremiumButton _resumeTime = new() { Text = "Retomar ciclo", Enabled = false };
@@ -16,6 +20,20 @@ internal sealed partial class MainForm
         AccessibleName = "Hora personalizada", DropDownStyle = ComboBoxStyle.DropDownList,
         FlatStyle = FlatStyle.Flat, Enabled = false, BackColor = CardRaised, ForeColor = TextMain
     };
+
+    private void RefreshClock()
+    {
+        var current = _session.CanChangeTime ? (_session.ProcessId, _session.GetMinimapWorld()) : default;
+        if (current != _clockContext)
+        {
+            _clockGeneration++;
+            _clockContext = current;
+            _clockHeld = false;
+            _clockRenewal.Stop();
+            _clearClockDisplay?.Invoke();
+        }
+        EnableClock(_clockContext.World != 0 && !_changingTime);
+    }
 
     private void EnableClock(bool enabled) =>
         _dayButton.Enabled = _nightButton.Enabled = _applyHour.Enabled =
@@ -56,7 +74,13 @@ internal sealed partial class MainForm
         }
         card.SizeChanged += (_, _) => Arrange();
         Arrange();
-        var renewal = new System.Windows.Forms.Timer { Interval = 3000 };
+        _clearClockDisplay = () =>
+        {
+            clock.Text = "--:--";
+            period.Text = "Última leitura";
+            period.ForeColor = status.ForeColor = TextMuted;
+            status.Text = "Disponível em mundo solo.";
+        };
         _dayButton.Click += async (_, _) => await ChangeTime("day");
         _nightButton.Click += async (_, _) => await ChangeTime("night");
         _readClock.Click += async (_, _) => await ChangeTime("read");
@@ -64,8 +88,8 @@ internal sealed partial class MainForm
         _freezeTime.Click += async (_, _) => await ChangeTime("freeze");
         _resumeTime.Click += async (_, _) => await ChangeTime("resume");
 
-        card.Disposed += (_, _) => renewal.Dispose();
-        renewal.Tick += async (_, _) =>
+        card.Disposed += (_, _) => _clockRenewal.Dispose();
+        _clockRenewal.Tick += async (_, _) =>
         {
             if (_changingTime || !_clockHeld || _renewalTask != null) return;
             _renewalTask = ChangeTime("keep");
@@ -76,24 +100,31 @@ internal sealed partial class MainForm
 
         async Task ChangeTime(string mode)
         {
-            if (_changingTime) return;
-            if (mode != "keep")
-            {
-                _changingTime = true;
-                EnableClock(false);
-                if (_renewalTask != null) await _renewalTask;
-                if (card.IsDisposed) return;
-                status.Text = "Conferindo o horário no jogo…";
-                status.ForeColor = TextMuted;
-            }
+            if (_changingTime || card.IsDisposed) return;
+            var generation = _clockGeneration;
+            RefreshClock();
+            if (_clockContext.World == 0 || generation != _clockGeneration) return;
             try
             {
+                if (mode != "keep")
+                {
+                    _changingTime = true;
+                    EnableClock(false);
+                    if (_renewalTask != null) await _renewalTask;
+                    if (card.IsDisposed) return;
+                    RefreshClock();
+                    if (generation != _clockGeneration) return;
+                    status.Text = "Conferindo o horário no jogo…";
+                    status.ForeColor = TextMuted;
+                }
                 var result = await _session.ChangeTimeAsync(mode);
                 if (card.IsDisposed) return;
+                RefreshClock();
+                if (generation != _clockGeneration) return;
                 if (mode is "freeze" or "resume" or "keep")
                 {
                     _clockHeld = result.Success && mode != "resume";
-                    renewal.Enabled = _clockHeld;
+                    _clockRenewal.Enabled = _clockHeld;
                 }
                 status.Text = result.Success && _clockHeld ? result.Message + " · Congelado" :
                     mode == "keep" && !result.Success ? "Pausa não confirmada. Consulte o horário." : result.Message;
@@ -111,7 +142,7 @@ internal sealed partial class MainForm
                 if (mode != "keep")
                 {
                     _changingTime = false;
-                    if (!card.IsDisposed) EnableClock(_session.CanChangeTime);
+                    if (!card.IsDisposed) RefreshClock();
                 }
             }
         }

@@ -68,6 +68,24 @@ var old = new ActiveSkillProfile("Teste",Guid.Empty,"Test",[131,137,319],DateTim
 var resolved=PalWazaCatalog.ResolveProfile(old);
 if(!resolved.Skills.SequenceEqual(new ushort[]{140,146,328})||PalWazaCatalog.ResolveProfile(resolved)!=resolved||PalWazaCatalog.GetCatalog().Count!=406)throw new Exception("migration");
 Console.WriteLine("Migration OK");
+var allAttacks = PalWazaCatalog.GetCatalog();
+var roll = allAttacks.Single(s => s.Value == 18);
+if (!PalWazaCatalog.CanEquip(roll.Value) || f._activeSkillSlots.Any(box => box.Items.Count != 342 ||
+    box.Items.Cast<ActiveSkill>().Any(s => !PalWazaCatalog.CanEquip(s.Value))))
+    throw new Exception("attack catalog filtering");
+foreach (ushort blocked in new ushort[] { 2, 3, 4, 5, 72 })
+{
+    if (!PalWazaCatalog.TryGetName(blocked, out _) || PalWazaCatalog.CanEquip(blocked))
+        throw new Exception("legacy attack must be readable but unavailable");
+    var broken = new ActiveSkillSnapshot(0, 1, [allAttacks.Single(s => s.Value == blocked)]);
+    f.ShowActiveSkillSnapshot(broken);
+    if (f.TryGetSelectedSkillValues(broken, out _) || !f._activeSkillSlots[0].Text.Contains("indisponível"))
+        throw new Exception("blocked attack retained as a valid selection");
+    f._activeSkillSlots[0].SelectedItem = roll;
+    if (!f.TryGetSelectedSkillValues(broken, out var fixedIds) || !fixedIds.SequenceEqual(new ushort[] { 18 }))
+        throw new Exception("manual repair of blocked attack");
+}
+Console.WriteLine("Unavailable attacks and Lamball repair OK");
 var skills=PalWazaCatalog.GetCatalog().Where(s => s.Value is 43 or 65 or 315).ToArray();
 var snap=new ActiveSkillSnapshot(0,3,skills);
 f.ShowActiveSkillSnapshot(snap);
@@ -128,6 +146,20 @@ var full = watch.Elapsed.TotalMilliseconds;
 watch.Restart();
 for (int i = 0; i < 10000; i++) f.UpdateAttackConnection();
 Console.WriteLine($"10000 idle updates, disconnected: full={full:F2} ms, guarded={watch.Elapsed.TotalMilliseconds:F3} ms");
+var missing = new PassiveSkillTable().Resolve(123, 0);
+var lucky = new PalPassive(456, "Rare");
+if (!missing.IsInvalid || missing.Value != 123 || lucky.Label != "Sorte")
+    throw new Exception("passive slot or localized label");
+f.ShowPassiveSnapshot(new(0, 1, [missing], [lucky]));
+f._currentPassives.SelectedIndex = 0;
+foreach (var label in new[] { "Sorte", "Raro", "Rare" })
+{
+    f._availablePassives.Text = label;
+    if (f.FindNewPassive() != lucky || f._currentPassives.SelectedItem as PalPassive != missing)
+        throw new Exception($"passive selection: {label}");
+}
+f.ClearPassiveSnapshot();
+Console.WriteLine("Passive slot and aliases OK");
 foreach (var box in f._activeSkillSlots.Append(f._availablePassives))
 {
     if (box.DropDownStyle != ComboBoxStyle.DropDown || box.AutoCompleteMode != AutoCompleteMode.SuggestAppend ||
@@ -163,5 +195,94 @@ using (var host = new Form { Opacity=0, ShowInTaskbar=false })
     if(editor.Text!="FlareArrow") throw new Exception("selector commit");
 }
 Console.WriteLine("Amber selectors OK");
+if (f._noClipTurbo.Value != 2m || f._noClipTurbo.Bottom >= f._noClipToggle.Top ||
+    f._noClipTurbo.Left < f._noClipTurboInfo.Right || f._noClipTurbo.Top <= f._speedInput.Bottom)
+    throw new Exception("NoClip turbo layout or default");
+f._noClipTurbo.Value = 100;
+if (f._noClipTurbo.Value != 50) throw new Exception("NoClip turbo ceiling");
+f._noClipTurbo.Value = 0;
+if (f._noClipTurbo.Value != 1) throw new Exception("NoClip turbo minimum");
+f._noClipTurbo.Value = 2m;
+if (f._noClipToggle.Enabled || f._noClipReturn.Enabled || f._noClipToggle.Top <= f._speedInput.Bottom ||
+    f._noClipReturn.Left <= f._noClipToggle.Right || f._noClipHint.Bottom > f._noClipToggle.Parent!.Height)
+    throw new Exception("NoClip layout or disconnected state");
+var linkDir = Directory.CreateTempSubdirectory("PalTrainer-NoClip-");
+try
+{
+    var link = new NoClipLink(linkDir.FullName, 123, 456);
+    var request = Path.Combine(linkDir.FullName, "request.txt");
+    var result = Path.Combine(linkDir.FullName, "result.txt");
+    link.Start(0);
+    var fields = File.ReadAllText(request).Split(' ');
+    if (!link.Pending || link.Active || fields[2] != "start" || fields[6] != "200") throw new Exception("unconfirmed NoClip");
+    File.WriteAllText(result, "wrong 1 active");
+    link.Poll(100);
+    if (link.Active) throw new Exception("stale NoClip response");
+    File.WriteAllText(result, fields[4] + " 1 active:200");
+    link.Poll(200);
+    link.Poll(1500);
+    if (!link.Active || File.ReadAllText(request).Split(' ')[2] != "keep") throw new Exception("NoClip renewal");
+    link.Stop(false, 1600);
+    File.WriteAllText(result, fields[4] + " 2 active:200");
+    link.Poll(1700);
+    if (!link.Pending) throw new Exception("late NoClip renewal");
+    File.WriteAllText(result, fields[4] + " 3 off");
+    link.Poll(1800);
+    if (!link.Finished || link.Active) throw new Exception("NoClip stop");
+    var adjustable = new NoClipLink(linkDir.FullName, 123, 456) { Turbo = 1.25m };
+    adjustable.Start(0);
+    var first = File.ReadAllText(request).Split(' ');
+    if (first[6] != "125") throw new Exception("NoClip decimal encoding");
+    File.WriteAllText(result, first[4] + " 1 active:125");
+    adjustable.Poll(10);
+    adjustable.Turbo = 50;
+    adjustable.Poll(20);
+    if (!adjustable.Active || File.ReadAllText(request).Split(' ') is not [_, _, "keep", _, _, "2", "5000"])
+        throw new Exception("NoClip live turbo update");
+    adjustable.Turbo = 4;
+    adjustable.Turbo = 2.25m;
+    adjustable.Poll(30);
+    if (File.ReadAllText(request).Split(' ')[5] != "2") throw new Exception("NoClip inflight overwrite");
+    File.WriteAllText(result, first[4] + " 2 active:5000");
+    adjustable.Poll(40);
+    if (File.ReadAllText(request).Split(' ') is not [_, _, "keep", _, _, "3", "225"])
+        throw new Exception("NoClip latest value lost");
+    File.WriteAllText(result, first[4] + " 3 active:225");
+    adjustable.Poll(50);
+    if (!adjustable.Active || !adjustable.Status.Contains("× confirmado")) throw new Exception("NoClip ack");
+    var timeout = new NoClipLink(linkDir.FullName, 123, 456);
+    timeout.Start(0);
+    timeout.Poll(3600);
+    if (!timeout.Finished || File.ReadAllText(request).Split(' ')[2] != "back")
+        throw new Exception("NoClip timeout");
+}
+finally
+{
+    File.Delete(Path.Combine(linkDir.FullName, "request.txt"));
+    File.Delete(Path.Combine(linkDir.FullName, "result.txt"));
+    linkDir.Delete();
+}
+Console.WriteLine("NoClip layout, lease, stale replies and timeout OK");
+if (f._wildGenerate.Enabled || f._wildSpecies.SelectedItem is not WildSpecies { Id: "SheepBall" } ||
+    f._wildLevel.Value != 10 || f._wildSpecies.Items.Count != 304 ||
+    f._wildSpecies.Bottom >= f._wildLevel.Top || f._wildLevel.Bottom >= f._wildGenerate.Top ||
+    f._wildGenerate.Bottom >= f._wildGenerate.Parent!.Height)
+    throw new Exception("Wild Pal catalog, default or layout");
+Console.WriteLine("Wild Pal offline UI OK");
+f._clockContext = (1, 65536);
+f._clockHeld = true;
+f._clockRenewal.Start();
+f.RefreshClock();
+if (f._clockHeld || f._clockRenewal.Enabled || f._clockContext != default)
+    throw new Exception("clock survived disconnect");
+f.BeginTravelOperation();
+if (f._timer.Enabled || f._connectButton.Enabled || !f._travelBusy)
+    throw new Exception("travel guard");
+f.Close();
+if (f.IsDisposed || !f._closeAfterTravel) throw new Exception("closed during travel");
+f.EndTravelOperation();
+if (!f.IsDisposed || f._timer.Enabled || f._overlayTimer.Enabled)
+    throw new Exception("deferred close failed");
+Console.WriteLine("Clock reset and deferred close OK");
 Console.WriteLine("UI smoke OK");
 }}

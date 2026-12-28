@@ -26,11 +26,15 @@ internal static class PalWazaCatalog
 {
     private static readonly Dictionary<ushort, ushort> Legacy = [];
     private static readonly Dictionary<ushort, string> Unique = [];
+    private static readonly HashSet<ushort> Selectable = [];
     private static readonly ActiveSkill[] Catalog = Load();
     private static readonly IReadOnlyDictionary<ushort, ActiveSkill> ById =
         Catalog.ToDictionary(skill => skill.Value);
 
     public static IReadOnlyList<ActiveSkill> GetCatalog() => Catalog;
+
+    // Os IDs indisponíveis continuam legíveis para permitir o reparo de slots e perfis antigos.
+    public static bool CanEquip(ushort id) => Selectable.Contains(id);
 
     public static bool TryGetName(ushort value, out string name)
     {
@@ -52,11 +56,13 @@ internal static class PalWazaCatalog
         _ = reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
-            var columns = line.Split('\t', 3);
-            if (columns.Length == 3 && ushort.TryParse(columns[0], NumberStyles.None,
+            var columns = line.Split('\t', 4);
+            if (columns.Length == 4 && ushort.TryParse(columns[0], NumberStyles.None,
                     CultureInfo.InvariantCulture, out var value))
             {
                 result.Add(new ActiveSkill(value, FormatName(columns[1])));
+                if (columns[3] == "ok")
+                    Selectable.Add(value);
                 if (ushort.TryParse(columns[2], out var old) && old != 0)
                     Legacy.Add(old, value);
                 if (columns[1].StartsWith("Unique_", StringComparison.Ordinal))
@@ -150,6 +156,8 @@ internal sealed class PalActiveSkillEditor
             return false;
         }
         Status = snapshot.Current.Length == 0 ? "Este Pal não tem ataques ativos equipados." :
+            snapshot.Current.Any(skill => !PalWazaCatalog.CanEquip(skill.Value)) ?
+                "Substitua o ataque indisponível e clique em Aplicar ataques." :
             $"{snapshot.Current.Length} ataque(s) ativo(s) lido(s).";
         return true;
     }
@@ -174,7 +182,7 @@ internal sealed class PalActiveSkillEditor
         }
         if (original.Current.Length is < 1 or > MaximumSkills || selectedSkills.Count != original.Current.Length ||
             selectedSkills.Distinct().Count() != selectedSkills.Count ||
-            selectedSkills.Any(skill => !PalWazaCatalog.TryGetName(skill, out _)))
+            selectedSkills.Any(skill => !PalWazaCatalog.CanEquip(skill)))
         {
             Status = "Escolha ataques diferentes para cada slot ativo antes de salvar.";
             return false;
@@ -223,9 +231,9 @@ internal sealed class PalActiveSkillEditor
         }
         if (profile.Skills is null || profile.Skills.Length is < 1 or > MaximumSkills ||
             profile.Skills.Distinct().Count() != profile.Skills.Length ||
-            profile.Skills.Any(skill => !PalWazaCatalog.TryGetName(skill, out _)))
+            profile.Skills.Any(skill => !PalWazaCatalog.CanEquip(skill)))
         {
-            Status = "O perfil contém ataques inválidos e não pode ser aplicado.";
+            Status = "O perfil contém ataques indisponíveis. Use Editar cópia para substituí-los.";
             return false;
         }
         return TryApplySkills(memory, worldStorage, controller, individual, pal, original, profile.Skills,
@@ -245,7 +253,7 @@ internal sealed class PalActiveSkillEditor
         updated = null!;
         if (selectedSkills.Count is < 1 or > MaximumSkills ||
             selectedSkills.Distinct().Count() != selectedSkills.Count ||
-            selectedSkills.Any(skill => !PalWazaCatalog.TryGetName(skill, out _)))
+            selectedSkills.Any(skill => !PalWazaCatalog.CanEquip(skill)))
         {
             Status = "Escolha ataques válidos e diferentes para cada slot ativo.";
             return false;

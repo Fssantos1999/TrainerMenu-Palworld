@@ -36,6 +36,8 @@ internal static class NamePoolLocator
             return 0;
 
         var pe = BitConverter.ToInt32(headers, 0x3C);
+        if (pe is < 0x40 or > 0x1000 || BitConverter.ToUInt32(headers, pe) != 0x4550)
+            return 0;
         var sectionCount = BitConverter.ToUInt16(headers, pe + 6);
         var sections = pe + 24 + BitConverter.ToUInt16(headers, pe + 20);
         if (sections + sectionCount * 40 > headers.Length)

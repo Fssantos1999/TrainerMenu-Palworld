@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace TrainerMenuExternal;
 
 internal sealed record PassivePal(ulong Address, Guid InstanceId, string Species, byte Level)
@@ -12,6 +10,8 @@ internal sealed record PalPassive(ulong Value, string Name)
     private static readonly Dictionary<string, (string Label, string Effect)> Entries = LoadCatalog();
 
     public static readonly string[] CatalogIds = Entries.Keys.ToArray();
+    internal bool IsCatalogued => Entries.ContainsKey(Name);
+    internal bool IsInvalid { get; init; }
     public string Label => Entries.TryGetValue(Name, out var entry) ? entry.Label : Name;
     public string Effect => Entries.TryGetValue(Name, out var entry) ? entry.Effect : "Efeito ainda não catalogado.";
     public override string ToString() => Label;
@@ -38,8 +38,6 @@ internal sealed class PalPassiveMemoryEditor
     private const ulong InstanceIdOffset = GameProfile.IndividualInstanceGuid;
     private const int PassiveSlots = 4;
     private readonly PalCare _party = new();
-    private MemoryReader? _catalogMemory;
-    private PalPassive[] _catalog = [];
 
     public string Status { get; internal set; } = "Conecte em um mundo solo e atualize a equipe.";
 
@@ -70,7 +68,6 @@ internal sealed class PalPassiveMemoryEditor
                 team.Add(pal);
         }
         pals = team.ToArray();
-        _catalogMemory = null;
         Status = pals.Length == 0 ? "Nenhum Pal da equipe pôde ser identificado." : $"{pals.Length} Pal(s) na equipe.";
         return pals.Length > 0;
     }
@@ -81,24 +78,21 @@ internal sealed class PalPassiveMemoryEditor
         snapshot = null!;
         if (!TryValidate(memory, worldStorage, controller, individual, pal))
             return false;
-        if (!TryReadSlots(memory, pal.Address, out var data, out var capacity, out var current))
+        if (!PassiveSkillTable.TryLoad(memory, worldStorage, out var table))
+        {
+            Status = "Não foi possível validar a tabela de passivas do jogo. Atualize a equipe.";
+            return false;
+        }
+        if (!TryReadSlots(memory, pal.Address, table, out var data, out var capacity, out var current))
         {
             Status = "Não foi possível ler a lista de passivas deste Pal.";
             return false;
         }
 
-        if (!ReferenceEquals(memory, _catalogMemory))
-        {
-            FNameReader.TryFindNameIndices(memory, PalPassive.CatalogIds, out var names);
-            _catalog = names.Where(pair => FNameReader.TryReadName(memory, pair.Value, out var name) && name == pair.Key)
-                .Select(pair => new PalPassive(pair.Value, pair.Key))
-                .OrderBy(passive => passive.Label, StringComparer.CurrentCultureIgnoreCase).ToArray();
-            _catalogMemory = memory;
-        }
-
-        snapshot = new(data, capacity, current, _catalog);
+        snapshot = new(data, capacity, current, table.Catalog());
         Status = current.Length == 0 ? "Este Pal não tem passivas para substituir." :
-            _catalog.Length == 0 ? "Passivas lidas. Nenhuma opção de substituição foi localizada neste processo." :
+            snapshot.Catalog.Length == 0 ? "Passivas lidas. Nenhuma opção de substituição foi localizada neste processo." :
+            current.Any(p => p.IsInvalid) ? "Selecione a passiva inválida e escolha uma substituta." :
             "Selecione uma passiva atual e a substituta.";
         return true;
     }
@@ -125,6 +119,11 @@ internal sealed class PalPassiveMemoryEditor
         }
 
         var slot = latest.Data + (ulong)(index * sizeof(ulong));
+        if (!SlotMatches(latest, old))
+        {
+            Status = "A seleção mudou. Atualize a equipe antes de substituir.";
+            return false;
+        }
         if (!memory.TryWrite(slot, replacement.Value))
         {
             Status = "A gravação da passiva falhou. Atualize a leitura antes de tentar novamente.";
@@ -142,9 +141,10 @@ internal sealed class PalPassiveMemoryEditor
             return true;
         }
 
-        if (verification is not null && verification.Data == latest.Data && verification.Capacity == latest.Capacity &&
+        if (!old.IsInvalid && verification is not null && verification.Data == latest.Data && verification.Capacity == latest.Capacity &&
             verification.Current.Length == expected.Length && verification.Current[index] == replacement &&
-            memory.TryWrite(slot, old.Value) && memory.TryRead(slot, out ulong restored) && restored == old.Value)
+            SlotMatches(verification, replacement) && memory.TryWrite(slot, old.Value) &&
+            memory.TryRead(slot, out ulong restored) && restored == old.Value)
         {
             Status = "A verificação falhou. A passiva anterior foi restaurada.";
             return false;
@@ -152,6 +152,17 @@ internal sealed class PalPassiveMemoryEditor
 
         Status = "A alteração não pôde ser confirmada. Recarregue as passivas antes de tentar novamente.";
         return false;
+
+        bool SlotMatches(PalPassiveSnapshot snapshot, PalPassive expectedSlot)
+        {
+            var header = new byte[16];
+            return TryValidate(memory, worldStorage, controller, individual, pal) &&
+                memory.TryReadBlock(pal.Address + PassiveArrayOffset, header) &&
+                BitConverter.ToUInt64(header) == snapshot.Data &&
+                BitConverter.ToInt32(header, 8) == snapshot.Current.Length &&
+                BitConverter.ToInt32(header, 12) == snapshot.Capacity &&
+                memory.TryRead(slot, out ulong actual) && actual == expectedSlot.Value;
+        }
     }
 
     private bool TryValidate(MemoryReader memory, ulong worldStorage, ulong controller, ulong individual, PassivePal pal)
@@ -175,7 +186,7 @@ internal sealed class PalPassiveMemoryEditor
         return true;
     }
 
-    private static bool TryReadSlots(MemoryReader memory, ulong address, out ulong data, out int capacity,
+    private static bool TryReadSlots(MemoryReader memory, ulong address, PassiveSkillTable table, out ulong data, out int capacity,
         out PalPassive[] current)
     {
         current = [];
@@ -204,17 +215,9 @@ internal sealed class PalPassiveMemoryEditor
         for (var i = 0; i < count; i++)
         {
             var value = BitConverter.ToUInt64(bytes, i * sizeof(ulong));
-            var number = (uint)(value >> 32);
-            if (!FNameReader.TryReadName(memory, (uint)value, out var name) || name == "None")
-                return false;
-            if (number != 0)
-                name += "_" + (number - 1).ToString(CultureInfo.InvariantCulture);
-            result[i] = new(value, name);
+            result[i] = table.Resolve(value, i);
         }
         current = result;
         return true;
     }
-
-
-
 }

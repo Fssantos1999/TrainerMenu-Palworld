@@ -168,15 +168,15 @@ internal sealed partial class MainForm : Form
     private ILookup<string, MinimapPoi>? _minimapCatalog;
     private IReadOnlyList<EspMarker>? _lastMinimapMarkers;
     private Vector3? _lastMinimapPlayer;
-    private ulong _lastMinimapWorld;
+    private ulong? _lastMinimapWorld;
     private bool _loadingMinimapCatalog;
     private readonly List<MinimapTarget> _minimapStaticTargets = [];
-    private bool _readingMinimap;
+    private bool _travelBusy;
+    private bool _closeAfterTravel;
     private readonly ListBox _palTravelList = new() { IntegralHeight = false };
     private readonly PremiumButton _refreshPalTravel = new();
     private readonly PremiumButton _teleportToPal = new();
     private readonly Label _palTravelStatus = new();
-    private bool _readingPalTravel;
     private readonly FeatureSwitch _experienceMultiplierSwitch = new("Multiplicador de EXP", "Aplica ao personagem e aos Pals da equipe", "14");
     private readonly NumberStepper _experienceMultiplierInput = new("EXP geral", 1, 900000, 2, 0.25M, 2) { Enabled = false };
     private readonly FeatureSwitch _playerExperienceSwitch = new("Somente personagem", "Substitui a taxa geral para o personagem", "15");
@@ -311,13 +311,14 @@ internal sealed partial class MainForm : Form
             overlaySwitch.ValueChanged += (_, _) => UpdateOverlayState();
         FormClosing += (_, e) =>
         {
-            if (_readingPalTravel || _readingMinimap)
-            {
-                e.Cancel = true;
-                return;
-            }
-            _overlayTimer.Stop();
-            _timer.Stop();
+            if (!_travelBusy) return;
+            e.Cancel = true;
+            _closeAfterTravel = true;
+        };
+        Disposed += (_, _) =>
+        {
+            _overlayTimer.Dispose();
+            _timer.Dispose();
             _chestOverlay.Dispose();
             _session.Dispose();
         };
@@ -448,9 +449,10 @@ internal sealed partial class MainForm : Form
 
     private void TeleportToSelectedPal()
     {
-        if (_readingPalTravel || !_connectButton.Enabled || _palTravelList.SelectedItem is not PalTravelTarget target)
+        if (_travelBusy || !_connectButton.Enabled || _palTravelList.SelectedItem is not PalTravelTarget target)
             return;
 
+        if (NoClipBlocksTravel(_palTravelStatus)) return;
         var succeeded = _session.TeleportToPal(target);
         _palTravelStatus.Text = _session.PalTravelStatus;
         _palTravelStatus.ForeColor = succeeded ? Success : Warning;
@@ -458,7 +460,7 @@ internal sealed partial class MainForm : Form
 
     private void ReviveDownedPals()
     {
-        if (!_session.IsAttached || !_session.HasPlayer || !_reviveDownedPalsButton.Enabled)
+        if (_travelBusy || !_session.IsAttached || !_session.HasPlayer || !_reviveDownedPalsButton.Enabled)
             return;
 
         _reviveDownedPalsButton.Enabled = false;
@@ -486,7 +488,7 @@ internal sealed partial class MainForm : Form
 
     private void RecoverPlayerNeeds()
     {
-        if (!_session.IsAttached || !_session.HasPlayer || !_recoverPlayerNeedsButton.Enabled)
+        if (_travelBusy || !_session.IsAttached || !_session.HasPlayer || !_recoverPlayerNeedsButton.Enabled)
             return;
 
         _recoverPlayerNeedsButton.Enabled = false;
@@ -595,7 +597,8 @@ internal sealed partial class MainForm : Form
             BuildWorldCard(),
             BuildWorldTimeCard(),
             BuildTeamCard(),
-            BuildTechnologyCard()
+            BuildTechnologyCard(),
+            BuildWildPalCard()
         };
         var grid = new Panel { Dock = DockStyle.Top, BackColor = Background };
         host.Controls.Add(grid);
@@ -698,6 +701,7 @@ internal sealed partial class MainForm : Form
         card.Controls.AddRange([speedLabel, jumpLabel, _speedInput, _jumpInput]);
         card.SizeChanged += (_, _) => Arrange();
         Arrange();
+        AddNoClipControls(card);
         return card;
 
         void Arrange()
@@ -956,6 +960,7 @@ internal sealed partial class MainForm : Form
     }
     private void ConnectButton_Click(object? sender, EventArgs e)
     {
+        if (_travelBusy) return;
         if (_session.IsAttached)
         {
             _connectionFailed = false;
@@ -1005,7 +1010,7 @@ internal sealed partial class MainForm : Form
         _connectButton.Text = attached ? "Desconectar" : _connectionFailed ? "Tentar novamente" : "Conectar ao jogo";
         _connectButton.BackColor = attached ? CardRaised : Accent;
         _connectButton.ForeColor = attached ? TextMain : Background;
-        _connectButton.Enabled = true;
+        _connectButton.Enabled = !_travelBusy;
         _staminaSwitch.Enabled = enabled;
         _invulnerabilitySwitch.Enabled = enabled;
         _speedSwitch.Enabled = enabled;
@@ -1020,6 +1025,13 @@ internal sealed partial class MainForm : Form
 
         if (!attached)
         {
+            if (_lastMinimapWorld is > 0 || _minimapDestinations.Length != 0)
+            {
+                _minimapDestinations = [];
+                _minimapSurface.ClearSelection();
+                _lastMinimapWorld = null;
+                _lastMinimapMarkers = null;
+            }
             _staminaSwitch.Checked = false;
             _invulnerabilitySwitch.Checked = false;
             _speedSwitch.Checked = false;
@@ -1054,7 +1066,9 @@ internal sealed partial class MainForm : Form
         _instantCraftSwitch.Enabled = _session.RegistryAvailable && enabled;
         _revealMapSwitch.Enabled = _session.RegistryAvailable && enabled;
         _locateChestsSwitch.Enabled = _session.RegistryAvailable && enabled;
-        EnableClock(enabled && !_changingTime && _session.CanChangeTime);
+        RefreshClock();
+        RefreshNoClipControls();
+        RefreshWildPal();
         _ignoreChestKeysSwitch.Enabled = _session.RegistryAvailable && enabled;
         _locateResourcesSwitch.Enabled = _session.RegistryAvailable && enabled;
         _resourceEspFilter.Enabled = _session.RegistryAvailable && enabled;
@@ -1181,7 +1195,7 @@ internal sealed partial class MainForm : Form
         var notices = new[] { _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
         _footerStatus.Text = enabled && notices.Any(x => x is not null)
             ? string.Join("  ", notices.Where(x => x is not null))
-            : !enabled && (attached || _connectionFailed || _session.BuildOverlapStatus is not null)
+            : !enabled && (attached || _connectionFailed || _session.BuildOverlapStatus is not null || _session.ProcessCheckFailed)
                 ? _session.Status : string.Empty;
         _footerStatus.ForeColor = _connectionFailed ? Warning : TextMuted;
 

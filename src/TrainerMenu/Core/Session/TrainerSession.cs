@@ -7,6 +7,8 @@ internal sealed partial class TrainerSession : IDisposable
     private MemoryReader? _memory;
     private ulong _gWorldStorage;
     private ulong _player;
+    private ulong _playerWorld;
+    private bool _playerSuspended;
     private ulong _parameterComponent;
     private ulong _individualParameter;
     private ulong _movementComponent;
@@ -92,10 +94,11 @@ internal sealed partial class TrainerSession : IDisposable
     public int ProcessId => _memory?.ProcessId ?? 0;
     public string? GameExecutablePath => _memory?.ExecutablePath;
     public bool IsAttached => _memory?.IsOpen == true;
+    internal bool ProcessCheckFailed { get; private set; }
     private bool _registrySupported;
     public bool RegistryAvailable => HasPlayer && _registrySupported;
     public bool ProfileAvailable => HasPlayer && _memory is not null && GameProfile.MatchesBuild(_memory);
-    public bool HasPlayer => _player != 0;
+    public bool HasPlayer => _player != 0 && !_playerSuspended;
 
     public bool Attach()
     {
@@ -106,18 +109,24 @@ internal sealed partial class TrainerSession : IDisposable
             return false;
         }
 
-        if (!GWorldResolver.TryResolve(memory, out var storage, out status))
+        try
         {
-            memory.Dispose();
-            Status = status;
-            return false;
-        }
+            if (!GWorldResolver.TryResolve(memory, out var storage, out status))
+            {
+                Status = status;
+                return false;
+            }
 
-        _memory = memory;
-        _registrySupported = GameObjectRegistry.IsSupportedExecutable(memory);
-        _gWorldStorage = storage;
-        Status = status;
-        return true;
+            _registrySupported = GameObjectRegistry.IsSupportedExecutable(memory);
+            _gWorldStorage = storage;
+            _memory = memory;
+            Status = status;
+            return true;
+        }
+        finally
+        {
+            if (_memory != memory) memory.Dispose();
+        }
     }
 
     public void Update(bool infiniteStamina, bool invulnerable, bool speedEnabled, float speedMultiplier, bool noHunger,
@@ -134,10 +143,11 @@ internal sealed partial class TrainerSession : IDisposable
             return;
         }
 
-        if (_memory.HasExited)
+        if (!_memory.IsRunning(out var error))
         {
-            Detach();
-            Status = "O jogo foi fechado.";
+            DetachCore(processUnavailable: true);
+            ProcessCheckFailed = error != 0;
+            Status = error == 0 ? "O jogo foi fechado." : $"Falha ao verificar o processo (Win32 {error}).";
             return;
         }
 
@@ -149,74 +159,71 @@ internal sealed partial class TrainerSession : IDisposable
 
         if (!TryGetPlayerComponents(out var pawn, out var parameters, out var individual, out var movement, out var controllerAddress))
         {
-            LosePlayer("Personagem local ainda nao encontrado; carregue um mundo solo.");
+            LosePlayer("Personagem local ainda nao encontrado; carregue um mundo solo.", solo && expWorld == _playerWorld);
             return;
         }
 
-        if (!_memory.TryRead(_gWorldStorage, out ulong activeWorld) || !Addressing.IsPlausible(activeWorld) ||
+        if (!solo || !_memory.TryRead(_gWorldStorage, out ulong activeWorld) || activeWorld != expWorld ||
             !_memory.TryRead(activeWorld + GameProfile.WorldNetDriver, out ulong activeNetDriver) || activeNetDriver != 0)
         {
             LosePlayer("Os controles de personagem estão disponíveis somente em mundo solo.");
             return;
         }
 
-        if (!_memory.TryRead(parameters + GameProfile.ParameterInfiniteStamina, out byte staminaFlag) || staminaFlag > 1 ||
-            !_memory.TryRead(parameters + GameProfile.ParameterInvulnerable, out byte invulnerableFlag) || invulnerableFlag > 1)
+        var samePlayer = activeWorld == _playerWorld && pawn == _player;
+        if (!TryReadFlags(_memory, parameters, out var staminaFlag, out var invulnerableFlag))
         {
-            LosePlayer("Dados do personagem fora do esperado; escrita bloqueada.");
+            LosePlayer("Dados do personagem fora do esperado; escrita bloqueada.", samePlayer);
             return;
+        }
+
+        if (!samePlayer)
+        {
+            ClearPlayer();
+            _staminaEditor.Reset();
+            _playerWorld = activeWorld;
+            _player = pawn;
+        }
+        if (parameters != _parameterComponent)
+        {
+            _parameterComponent = parameters;
+            _originalStamina = staminaFlag;
+            _originalInvulnerable = invulnerableFlag;
+        }
+        if (individual != _individualParameter)
+        {
+            _individualParameter = individual;
+            _fullStomachWasChanged = false;
+        }
+        if (movement != _movementComponent)
+        {
+            _walkSpeed.Clear();
+            _jumpHeight.Clear();
+            _movementComponent = movement;
         }
 
         float fullStomach = 0;
         float maxFullStomach = 0;
         if ((noHunger || _fullStomachWasChanged) &&
-            (!_memory.TryRead(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, out fullStomach) ||
-             !_memory.TryRead(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveMaxFullStomach, out maxFullStomach) ||
-             !float.IsFinite(fullStomach) || fullStomach < 0 || fullStomach > 100000 ||
-             !float.IsFinite(maxFullStomach) || maxFullStomach < 1 || maxFullStomach > 10000))
+            !TryReadStomach(_memory, individual, out fullStomach, out maxFullStomach))
         {
-            LosePlayer("Dados de saciedade fora do esperado; escrita bloqueada.");
+            LosePlayer("Dados de saciedade fora do esperado; escrita bloqueada.", suspend: true);
             return;
         }
 
-        if (pawn != _player || parameters != _parameterComponent || individual != _individualParameter || movement != _movementComponent)
-        {
-            RestorePlayer();
-            _player = pawn;
-            _parameterComponent = parameters;
-            _individualParameter = individual;
-            _movementComponent = movement;
-            _originalStamina = staminaFlag;
-            _originalInvulnerable = invulnerableFlag;
-            fullStomach = 0;
-            maxFullStomach = 0;
-        }
-
+        _playerSuspended = false;
         var invulnerableValue = invulnerable ? (byte)1 : _originalInvulnerable;
 
         if (noHunger)
         {
-            if (!_fullStomachWasChanged)
-            {
-                if (!_memory.TryRead(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, out fullStomach) ||
-                    !_memory.TryRead(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveMaxFullStomach, out maxFullStomach) ||
-                    !float.IsFinite(fullStomach) || fullStomach < 0 || fullStomach > 100000 ||
-                    !float.IsFinite(maxFullStomach) || maxFullStomach < 1 || maxFullStomach > 10000)
-                {
-                    LosePlayer("Dados de saciedade fora do esperado; escrita bloqueada.");
-                    return;
-                }
-
-                _originalFullStomach = fullStomach;
+            if (!_fullStomachWasChanged) _originalFullStomach = fullStomach;
+            if (_memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, maxFullStomach))
                 _fullStomachWasChanged = true;
-            }
-
-            _memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, maxFullStomach);
         }
         else if (_fullStomachWasChanged)
         {
-            _memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach);
-            _fullStomachWasChanged = false;
+            if (_memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach))
+                _fullStomachWasChanged = false;
         }
 
         var staminaValue = infiniteStamina ? (byte)1 : _originalStamina;
@@ -247,37 +254,44 @@ internal sealed partial class TrainerSession : IDisposable
         Status = "Conectado ao personagem local. Use somente em mundo solo.";
     }
 
-    public void Detach()
+    public void Detach() => DetachCore(processUnavailable: false);
+
+    private void DetachCore(bool processUnavailable)
     {
-        _experienceMultiplierBridge?.Dispose();
-        _experienceMultiplierBridge = null;
-        if (_memory?.HasExited == false)
-            RestorePlayer();
-        if (_memory is not null)
+        ReleaseNoClip();
+        var memory = _memory;
+        _worldEspLocator.Reset();
+        try
         {
-            _buildMaterials.Reset(_memory);
-            _instantBuild.Reset(_memory);
-            _buildOverlap.Reset(_memory);
-            _captureChance.Reset(_memory);
-            _freeCrafting.Reset(_memory);
-            _instantCrafting.Reset(_memory);
-            _mapReveal.Reset(_memory, detaching: true);
-            _worldChests.Reset(_memory);
-            _worldEspLocator.Reset();
-            _palCare.Reset(_memory);
-            _noWeightLimit.Reset(_memory);
+            _experienceMultiplierBridge?.Dispose();
+            if (memory is null) return;
+            if (processUnavailable || memory.HasExited) memory.Dispose();
+            else RestorePlayer();
+            _buildMaterials.Reset(memory);
+            _instantBuild.Reset(memory);
+            _buildOverlap.Reset(memory);
+            _captureChance.Reset(memory);
+            _freeCrafting.Reset(memory);
+            _instantCrafting.Reset(memory);
+            _mapReveal.Reset(memory, detaching: true);
+            _worldChests.Reset(memory);
+            _palCare.Reset(memory);
+            _noWeightLimit.Reset(memory);
         }
-        _palReviveEditor.Reset();
-        _playerNeedsEditor.Reset();
-        _staminaEditor.Reset();
-        _player = 0;
-        _parameterComponent = 0;
-        _individualParameter = 0;
-        _movementComponent = 0;
-        _gWorldStorage = 0;
-        _memory?.Dispose();
-        _memory = null;
-        Status = _buildOverlap.Status ?? "Desconectado";
+        finally
+        {
+            _memory = null;
+            if (memory?.IsOpen == true) memory.Dispose();
+            _experienceMultiplierBridge = null;
+            _registrySupported = false;
+            ProcessCheckFailed = false;
+            _gWorldStorage = 0;
+            _palReviveEditor.Reset();
+            _playerNeedsEditor.Reset();
+            _staminaEditor.Reset();
+            ClearPlayer();
+            Status = _buildOverlap.Status ?? "Desconectado";
+        }
     }
 
     public void Dispose() => Detach();
@@ -384,9 +398,26 @@ internal sealed partial class TrainerSession : IDisposable
         return false;
     }
 
-    private void LosePlayer(string message)
+    private static bool TryReadFlags(MemoryReader memory, ulong parameters, out byte stamina, out byte invulnerable)
     {
-        RestorePlayer();
+        invulnerable = 0;
+        return memory.TryRead(parameters + GameProfile.ParameterInfiniteStamina, out stamina) && stamina <= 1 &&
+            memory.TryRead(parameters + GameProfile.ParameterInvulnerable, out invulnerable) && invulnerable <= 1;
+    }
+
+    private static bool TryReadStomach(MemoryReader memory, ulong individual, out float current, out float maximum)
+    {
+        maximum = 0;
+        var save = individual + GameProfile.IndividualSaveParameter;
+        return memory.TryRead(save + GameProfile.SaveFullStomach, out current) && current is >= 0 and <= 100000 &&
+            memory.TryRead(save + GameProfile.SaveMaxFullStomach, out maximum) && maximum is >= 1 and <= 10000;
+    }
+
+    private void LosePlayer(string message, bool suspend = false)
+    {
+        // Uma leitura incompleta não pode transformar valores aplicados em novos valores originais.
+        if (suspend) _playerSuspended = true;
+        else ClearPlayer();
         _palReviveEditor.Reset();
         _playerNeedsEditor.Reset();
         _staminaEditor.Reset();
@@ -404,34 +435,42 @@ internal sealed partial class TrainerSession : IDisposable
             _palCare.Reset(_memory);
             _noWeightLimit.Reset(_memory);
         }
-        _player = 0;
-        _parameterComponent = 0;
-        _individualParameter = 0;
-        _movementComponent = 0;
         Status = message;
+    }
+
+    private void ClearPlayer()
+    {
+        _playerSuspended = false;
+        _playerWorld = _player = _parameterComponent = _individualParameter = _movementComponent = 0;
+        _originalStamina = _originalInvulnerable = 0;
+        _originalFullStomach = 0;
+        _fullStomachWasChanged = false;
+        _walkSpeed.Clear();
+        _jumpHeight.Clear();
     }
 
     private void RestorePlayer()
     {
-        if (_memory is null || _player == 0)
+        try
         {
-            return;
-        }
+            // Uma troca de mundo pode invalidar os componentes antes do próximo tick.
+            if (_memory is null || _player == 0 ||
+                !TryGetPlayerComponents(out var player, out var parameters, out var individual, out var movement, out _) ||
+                player != _player || parameters != _parameterComponent || individual != _individualParameter ||
+                !_memory.TryRead(_gWorldStorage, out ulong world) || world != _playerWorld ||
+                !TryReadFlags(_memory, parameters, out _, out _))
+                return;
 
-        _memory.TryWrite(_parameterComponent + GameProfile.ParameterInfiniteStamina, _originalStamina);
-        _memory.TryWrite(_parameterComponent + GameProfile.ParameterInvulnerable, _originalInvulnerable);
-        if (_memory.TryRead(_player + GameProfile.CharacterMovement, out ulong currentMovement) &&
-            currentMovement == _movementComponent)
-        {
-            _walkSpeed.Restore(_memory, _movementComponent);
-            _jumpHeight.Restore(_memory, _movementComponent);
+            _memory.TryWrite(parameters + GameProfile.ParameterInfiniteStamina, _originalStamina);
+            _memory.TryWrite(parameters + GameProfile.ParameterInvulnerable, _originalInvulnerable);
+            if (movement == _movementComponent)
+            {
+                _walkSpeed.Restore(_memory, movement);
+                _jumpHeight.Restore(_memory, movement);
+            }
+            if (_fullStomachWasChanged && TryReadStomach(_memory, individual, out _, out _))
+                _memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach);
         }
-        _walkSpeed.Clear();
-        _jumpHeight.Clear();
-        if (_fullStomachWasChanged && Addressing.IsPlausible(_individualParameter))
-        {
-            _memory.TryWrite(_individualParameter + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach);
-            _fullStomachWasChanged = false;
-        }
+        finally { ClearPlayer(); }
     }
 }

@@ -17,6 +17,7 @@ internal static unsafe class NativeEntry
     private const int StatusHookFailed = 5;
     private const int StatusMultiplierApplied = 6;
     private const int StatusWorkerFailed = 8;
+    private const int StatusProtectionFailed = 9;
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct SharedControl
@@ -69,6 +70,8 @@ internal static unsafe class NativeEntry
         catch
         {
             SetStatus(StatusWorkerFailed);
+            ReleaseUnusedControl();
+            Volatile.Write(ref _trainerProcessId, 0);
             Volatile.Write(ref _started, 0);
             return 0;
         }
@@ -90,23 +93,24 @@ internal static unsafe class NativeEntry
                 control->ProcessId == Environment.ProcessId && control->TrainerProcessId == trainerProcessId)
                 return true;
 
-            _view.SafeMemoryMappedViewHandle.ReleasePointer();
-            _view.Dispose();
-            _mapping.Dispose();
-            _view = null;
-            _mapping = null;
-            _controlPointer = 0;
+            ReleaseUnusedControl();
             return false;
         }
         catch
         {
-            _view?.Dispose();
-            _mapping?.Dispose();
-            _view = null;
-            _mapping = null;
-            _controlPointer = 0;
+            ReleaseUnusedControl();
             return false;
         }
+    }
+
+    private static void ReleaseUnusedControl()
+    {
+        if (Interlocked.Exchange(ref _controlPointer, 0) != 0)
+            _view!.SafeMemoryMappedViewHandle.ReleasePointer();
+        _view?.Dispose();
+        _mapping?.Dispose();
+        _view = null;
+        _mapping = null;
     }
 
     // Steam build 27405241. The award routine multiplies RDX (EXP) by XMM3 (rate).
@@ -141,10 +145,18 @@ internal static unsafe class NativeEntry
         }
 
         _gameModule = module;
-        SetStatus(InstallAwardHook(module + AwardRva) ? StatusReady : StatusHookFailed);
+        try
+        {
+            SetStatus(InstallAwardHook(module + AwardRva));
+        }
+        finally
+        {
+            if (Volatile.Read(ref _originalAward) == 0)
+                CloseHandle(Interlocked.Exchange(ref _trainerHandle, 0));
+        }
     }
 
-    private static bool InstallAwardHook(nint entry)
+    private static int InstallAwardHook(nint entry)
     {
         // Replace the aligned entry in one operation. The adjacent function has
         // only one padding byte, so its tail must not be used for the jump.
@@ -152,11 +164,11 @@ internal static unsafe class NativeEntry
             signature != ExpectedEntry || !TryRead(entry + 8, out byte lastByte) || lastByte != 0 ||
             !TryRead(entry + 9, out uint bodyStart) || bodyStart != 0x48C48B48 ||
             !TryRead(entry + 9 + 0x2AE, out byte earlyReturn) || earlyReturn != 0xC3)
-            return false;
+            return StatusHookFailed;
 
         var relay = AllocateRelay(entry);
         if (relay == 0)
-            return false;
+            return StatusHookFailed;
 
         var trampoline = relay + 16;
         var callback = (nint)(delegate* unmanaged<nint, long, nint, float, byte, byte, byte, byte, void>)&AwardHook;
@@ -179,22 +191,33 @@ internal static unsafe class NativeEntry
             !VirtualProtect(entry, 8, 0x40, out var protection))
         {
             VirtualFree(relay, 0, 0x8000);
-            return false;
+            return StatusHookFailed;
         }
 
         const long upperBytes = unchecked((long)0xFFFFFF0000000000UL);
         var patchedEntry = (signature & upperBytes) | ((long)(uint)displacement << 8) | 0xE9;
-        Volatile.Write(ref _originalAward, trampoline);
-        var installed = Interlocked.CompareExchange(ref *(long*)entry, patchedEntry, signature) == signature;
-        if (installed)
-            FlushInstructionCache(GetCurrentProcess(), entry, 8);
-        VirtualProtect(entry, 8, protection, out _);
-        if (!installed)
+        var installed = false;
+        var flushed = false;
+        bool restored;
+        try
         {
-            Volatile.Write(ref _originalAward, 0);
-            VirtualFree(relay, 0, 0x8000);
+            Volatile.Write(ref _originalAward, trampoline);
+            installed = Interlocked.CompareExchange(ref *(long*)entry, patchedEntry, signature) == signature;
+            if (installed)
+                flushed = FlushInstructionCache(GetCurrentProcess(), entry, 8);
         }
-        return installed;
+        finally
+        {
+            restored = VirtualProtect(entry, 8, protection, out _);
+            if (!installed)
+            {
+                Volatile.Write(ref _originalAward, 0);
+                VirtualFree(relay, 0, 0x8000);
+            }
+        }
+        if (!restored || (installed && !flushed))
+            return StatusProtectionFailed;
+        return installed ? StatusReady : StatusHookFailed;
     }
 
     private static nint AllocateRelay(nint entry)
@@ -235,7 +258,8 @@ internal static unsafe class NativeEntry
         {
             var control = (SharedControl*)Volatile.Read(ref _controlPointer);
             var rates = control == null ? 0L : Volatile.Read(ref control->RecipientRates);
-            if (rates != 0 && exp > 0 && WaitForSingleObject(_trainerHandle, 0) == 0x102 &&
+            if (rates != 0 && exp > 0 && Volatile.Read(ref control->Status) is StatusReady or StatusMultiplierApplied &&
+                WaitForSingleObject(_trainerHandle, 0) == 0x102 &&
                 TryGetEligibleIndividual(database, handle, out individual, out isLocalPlayer))
             {
                 var multiplier = BitConverter.Int32BitsToSingle(
@@ -419,7 +443,11 @@ internal static unsafe class NativeEntry
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
 
-    [DllImport("kernel32.dll")]
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(nint handle);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     private static extern uint WaitForSingleObject(nint handle, uint milliseconds);
 
     [DllImport("kernel32.dll", SetLastError = true)]

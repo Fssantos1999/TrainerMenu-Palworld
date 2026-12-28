@@ -37,6 +37,8 @@ internal static class GameProfile
     public const ulong TechnologyPoint = 0x150; // Script/Pal/PalTechnologyData.hpp
     public const ulong AncientTechnologyPoint = 0x154; // Script/Pal/PalTechnologyData.hpp
     public const ulong PalGameInstanceMasterDataTables = 0x4C8; // Script/Pal/PalGameInstance.hpp
+    public const ulong PalGameInstancePassiveSkillManager = 0x5D0; // Script/Pal/PalGameInstance.hpp
+    public const ulong PassiveSkillDataTable = 0x28; // Script/Pal/PalPassiveSkillManager.hpp
     public const ulong PalMasterDataTablesItemRecipeAccess = 0x40; // Script/Pal/PalMasterDataTables.hpp
     public const ulong PalMasterDataTablesItemRecipeData = 0x38; // Script/Pal/PalMasterDataTables.hpp
     public const ulong PalMasterDataTableAccessDataTable = 0x28; // Script/Pal/PalMasterDataTableAccessBase.hpp
@@ -124,14 +126,14 @@ internal static class GWorldResolver
 
         var instructionOffset = matches[0];
         var displacement = BitConverter.ToInt32(image, instructionOffset + GameProfile.GWorldDisplacementOffset);
-        var resolved = unchecked((long)memory.ModuleBase + instructionOffset + GameProfile.GWorldInstructionSize + displacement);
-        if (resolved <= 0 || !Addressing.IsPlausible((ulong)resolved))
+        var offset = (long)instructionOffset + GameProfile.GWorldInstructionSize + displacement;
+        if (offset < 0 || offset > image.Length - sizeof(ulong))
         {
             status = "Referencia GWorld fora do intervalo esperado.";
             return false;
         }
 
-        var candidateStorage = (ulong)resolved;
+        var candidateStorage = checked(memory.ModuleBase + (ulong)offset);
         if (!memory.TryRead(candidateStorage, out ulong world) || !Addressing.IsPlausible(world))
         {
             status = "A assinatura foi encontrada, mas GWorld nao passou na validacao.";

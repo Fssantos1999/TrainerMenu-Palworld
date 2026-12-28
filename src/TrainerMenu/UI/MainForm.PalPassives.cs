@@ -195,6 +195,8 @@ internal sealed partial class MainForm
     private PalPassive? FindNewPassive() =>
         _passiveSnapshot?.Catalog.FirstOrDefault(passive =>
             string.Equals(passive.Label, _availablePassives.Text, StringComparison.CurrentCultureIgnoreCase) ||
+            (passive.Name.Equals("Rare", StringComparison.OrdinalIgnoreCase) &&
+             _availablePassives.Text.Equals("Raro", StringComparison.CurrentCultureIgnoreCase)) ||
             string.Equals(passive.Name, _availablePassives.Text, StringComparison.OrdinalIgnoreCase));
 
     private void ReplacePassive()

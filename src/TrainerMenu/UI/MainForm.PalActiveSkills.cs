@@ -94,7 +94,7 @@ internal sealed partial class MainForm
             combo.MaxDropDownItems = 12;
             combo.DropDownWidth = 360;
             combo.AccessibleName = $"Ataque {i + 1}";
-            combo.Items.AddRange(PalWazaCatalog.GetCatalog().Cast<object>().ToArray());
+            combo.Items.AddRange(PalWazaCatalog.GetCatalog().Where(s => PalWazaCatalog.CanEquip(s.Value)).ToArray());
             combo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             combo.Margin = new Padding(0, 1, 0, 1);
             slotGrid.Controls.Add(combo, 1, 2 * i);
@@ -171,7 +171,7 @@ internal sealed partial class MainForm
         {
             if (_activeSkillPalSelector.SelectedItem is not ActiveSkillPal pal ||
                 _activeSkillSnapshot is not { } snap || !TryGetSelectedSkillValues(snap, out var ids)) return;
-            var alternatives = new ushort[] { 11, 5, 22 }.Except(ids).GetEnumerator();
+            var alternatives = new ushort[] { 11, 12, 22 }.Where(PalWazaCatalog.CanEquip).Except(ids).GetEnumerator();
             using (alternatives)
             {
                 for (var i = 0; i < ids.Length; i++)
@@ -210,7 +210,7 @@ internal sealed partial class MainForm
         {
             if (_activeSkillProfiles.SelectedItem is not ActiveSkillProfile profile || !_editProfile.Enabled) return;
             for (var i = 0; i < profile.Skills.Length; i++)
-                _activeSkillSlots[i].SelectedItem = PalWazaCatalog.GetCatalog().First(s => s.Value == profile.Skills[i]);
+                ShowAttackChoice(_activeSkillSlots[i], PalWazaCatalog.GetCatalog().First(s => s.Value == profile.Skills[i]));
             _activeSkillProfileName.Clear();
             _activeSkillStatus.Text = "Cópia carregada para edição. Dê um novo nome para salvá-la.";
             UpdateActiveSkillButtons();
@@ -517,10 +517,20 @@ internal sealed partial class MainForm
         {
             var combo = _activeSkillSlots[i];
             combo.Enabled = i < snapshot.Current.Length;
-            combo.SelectedItem = i < snapshot.Current.Length ? snapshot.Current[i] : null;
-            // WinForms retains edited text when the selection index stays the same.
-            combo.Text = i < snapshot.Current.Length ? snapshot.Current[i].Name : string.Empty;
+            ShowAttackChoice(combo, i < snapshot.Current.Length ? snapshot.Current[i] : null);
         }
+    }
+
+    private static void ShowAttackChoice(AmberFilter combo, ActiveSkill? skill)
+    {
+        if (skill != null && !PalWazaCatalog.CanEquip(skill.Value))
+        {
+            combo.SelectedIndex = -1;
+            combo.Text = $"{skill.Name} (indisponível)";
+            return;
+        }
+        combo.SelectedItem = skill;
+        combo.Text = skill?.Name ?? string.Empty;
     }
 
     private bool TryGetSelectedSkillValues(ActiveSkillSnapshot snapshot, out ushort[] values)
@@ -532,7 +542,7 @@ internal sealed partial class MainForm
         for (var i = 0; i < snapshot.Current.Length; i++)
         {
             var combo = _activeSkillSlots[i];
-            if (combo.SelectedItem is not ActiveSkill skill ||
+            if (combo.SelectedItem is not ActiveSkill skill || !PalWazaCatalog.CanEquip(skill.Value) ||
                 !string.Equals(combo.Text, skill.Name, StringComparison.CurrentCultureIgnoreCase))
                 return false;
             if (selected[..i].Contains(skill.Value)) return false;
@@ -560,10 +570,11 @@ internal sealed partial class MainForm
         var profile = _activeSkillProfiles.SelectedItem as ActiveSkillProfile;
         var current = _activeSkillSnapshot?.Current ?? [];
         var ids = profile?.Skills ?? [];
-        var compatible = hasSnapshot && profile != null &&
+        var editable = hasSnapshot && profile != null &&
             _activeSkillPalSelector.SelectedItem is ActiveSkillPal owner && owner.InstanceId == profile.PalInstanceId &&
             string.Equals(owner.Species, profile.Species, StringComparison.OrdinalIgnoreCase) && ids.Length == current.Length &&
             ids.Distinct().Count() == ids.Length && ids.All(id => PalWazaCatalog.TryGetName(id, out _));
+        var compatible = editable && ids.All(PalWazaCatalog.CanEquip);
         var dirty = false;
         var invalid = false;
         var review = false;
@@ -601,7 +612,12 @@ internal sealed partial class MainForm
             _draftHint.Text = "Use Sugerir para testar golpes comuns.";
         }
         _resetAttacks.Enabled = hasSnapshot && dirty;
-        _editProfile.Enabled = compatible;
+        _editProfile.Enabled = editable;
+        if (editable && !compatible && !dirty)
+        {
+            _draftHint.Text = "Perfil indisponível. Use Editar cópia.";
+            _draftHint.ForeColor = Color.Gold;
+        }
         _emptyActiveProfiles.Text = hasSnapshot ? "Salve sua primeira combinação abaixo." : "Selecione um Pal para ver os perfis.";
         _activeSkillPalSelector.Enabled = connected;
         _activeSkillPalSelector.Visible = _activeSkillPalSelector.Items.Count > 0;

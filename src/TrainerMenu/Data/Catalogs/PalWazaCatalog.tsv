@@ -1,407 +1,407 @@
-id	name	legacyId
-1	Human_Punch	1
-2	WorkAttack	2
-3	Throw	3
-4	Scratch	4
-5	EnergyShot	5
-6	Unique_Anubis_LowRoundKick	6
-7	Unique_Anubis_GroundPunch	7
-8	Unique_Anubis_Tackle	8
-9	Unique_Deer_PushupHorn	9
-10	HyperBeam	10
-11	PowerShot	11
-12	PowerBall	12
-13	Unique_Garm_Bite	13
-14	Intimidate	14
-15	Unique_Boar_Tackle	15
-16	Unique_PinkCat_CatPunch	16
-17	Unique_FlowerDinosaur_Whip	17
-18	Unique_SheepBall_Roll	18
-19	Unique_ChickenPal_ChickenPeck	19
-20	Unique_Gorilla_GroundPunch	20
-21	Unique_Grassmammoth_Earthquake	21
-22	AirCanon	22
-23	Unique_GrassPanda_MusclePunch	23
-24	Unique_RobinHood_BowSnipe	24
-25	Unique_Alpaca_Tackle	25
-26	Unique_KingAlpaca_BodyPress	26
-27	Unique_Werewolf_Scratch	27
-28	Unique_FengyunDeeper_CloudTempest	28
-29	Unique_Baphomet_SwallowKite	29
-30	Unique_HerculesBeetle_BeetleTackle	30
-31	Unique_HawkBird_Storm	31
-32	Unique_Eagle_GlidingNail	32
-33	SelfDestruct	33
-34	SelfDestruct_Bee	34
-35	SelfExplosion	35
-36	Unique_Garm_BiteV2	36
-37	Unique_GuardianDog_Bite	37
-38	Unique_GuardianDog_BiteV2	38
-39	RadiantBarrage	39
-40	FireBlast	40
-41	Flamethrower	41
-42	FireBall	42
-43	FlareArrow	43
-44	FireSeed	44
-45	Unique_Horus_FlareBird	45
-46	FlareTornado	46
-47	Inferno	47
-48	Unique_FireKirin_Tackle	48
-49	Unique_AmaterasuWolf_FireCharge	49
-50	Unique_VolcanicMonster_MagmaAttack	50
-51	Unique_FlameBuffalo_FlameHorn	51
-52	Eruption	52
-53	FlameWall	53
-54	FlameFunnel	54
-55	Unique_AmaterasuWolf_Bite	55
-56	Unique_AmaterasuWolf_BiteV2	56
-57	WaterGun	57
-58	WaterWave	58
-59	HydroPump	59
-60	WaterBall	60
-61	TidalWave	61
-62	AquaJet	62
-63	BubbleShot	63
-64	AcidRain	64
-65	SeaGush	65
-66	RipTide	66
-67	DiversionLaser	67
-68	HydroSlicer	68
-69	Unique_KingWhale_HomingBubble	69
-70	Unique_KingWhale_AquaBlade	70
-71	CreepingBubble	71
-72	Unique_KingWhale_Ripple	72
-73	Unique_KingWhale_Maelstrom	73
-74	Unique_KingWhale_TidalWave	74
-75	Unique_KingWhale_AquaTornado	75
-76	Unique_KingWhale_TidalBore	76
-77	Unique_KingWhale_TidalBore_Ultra	0
-78	Unique_KingWhale_SuperTidalBore	77
-79	Unique_KingWhale_SuperTidalBore_Ultra	0
-80	Unique_KingWhale_WaveTackle	78
-81	Unique_KingWhale_Breaching	79
-82	Unique_KingWhale_Breaching_P3	80
-83	Unique_KingWhale_BaseCampAttack	81
-84	Unique_KingWhale_HomingBubble_Ultra	0
-85	Unique_KingWhale_AquaBlade_Ultra	0
-86	CreepingBubble_Ultra	0
-87	Unique_KingWhale_Maelstrom_Ultra	0
-88	Unique_KingWhale_AquaTornado_Ultra	0
-89	Unique_KingWhale_WaveTackle_Ultra	0
-90	Unique_KingWhale_Breaching_Ultra	0
-91	Unique_BluePlatypus_Toboggan	82
-92	Unique_TentacleTurtle_HydroSpin	83
-93	Unique_SakuraSaurus_Water_SplashTackle	84
-94	WindCutter	85
-95	GrassTornado	86
-96	SolarBeam	87
-97	SeedMachinegun	88
-98	SeedMine	89
-99	RootAttack	90
-100	SpecialCutter	91
-101	CrossWind	92
-102	ReflectiveShuriken	93
-103	HealingTree	94
-104	Unique_QueenBee_SpinLance	95
-105	ThunderRain	96
-106	ThunderBall	97
-107	LineThunder	98
-108	CrossThunder	99
-109	ThreeThunder	100
-110	ElecWave	101
-111	Thunderbolt	102
-112	ThunderFunnel	103
-113	SpreadPulse	104
-114	LockonLaser	105
-115	LightningStrike	106
-116	ThunderSpear	107
-117	Unique_ElecPanda_ElecScratch	108
-118	Unique_Kirin_LightningTackle	109
-119	Unique_FlowerDinosaur_Electric_ThunderWhip	110
-120	Unique_ThunderDog_Bite	111
-121	Unique_ThunderDog_BiteV2	112
-122	IceMissile	113
-123	BlizzardLance	114
-124	SnowStorm	115
-125	IcicleThrow	116
-126	IceBlade	117
-127	Unique_IceHorse_IceBladeAttack	118
-128	Unique_IceNarwhal_JumpingHorn	119
-129	Unique_KingAlpaca_Ice_IcePress	120
-130	SandTornado	121
-131	ThrowRock	122
-132	RockLance	123
-133	MudShot	124
-134	StoneShotgun	125
-135	Unique_DrillGame_ShellAttack	126
-136	Unique_Deer_Ground_DirtyHorn	127
-137	Unique_Gorilla_Ground_EarthPunch	128
-138	Unique_GoldenHorse_Bite	129
-139	Unique_GoldenHorse_BiteV2	130
-140	DarkLaser	131
-141	DarkWave	132
-142	ShadowBall	133
-143	Psychokinesis	134
-144	PoisonShot	135
-145	GhostFlame	136
-146	GravityShot	137
-147	Unique_DarkCrow_TelePoke	138
-148	Unique_Baphomet_Dark_DarkKite	139
-149	Unique_IceHorse_Dark_DarkBladeAttack	140
-150	Unique_AmaterasuWolf_Dark_Bite	141
-151	Unique_AmaterasuWolf_Dark_BiteV2	142
-152	Unique_BlackPuppy_Bite	143
-153	Unique_BlackPuppy_BiteV2	144
-154	DragonMeteor	145
-155	DragonBreath	146
-156	DragonWave	147
-157	DragonCanon	148
-158	Unique_FairyDragon_FairyTornado	149
-159	Funnel_DreamDemon	150
-160	Funnel_RaijinDaughter	151
-161	Funnel_RaijinDaughter_Water	152
-162	StardustArrow	153
-163	Tremor	154
-164	FrostBreath	155
-165	DiamondFall	156
-166	BeamSlicer	157
-167	Commet	158
-168	DarkBall	159
-169	PoisonFog	160
-170	DarkLegion	161
-171	DarkCanon	162
-172	DarkArrow	163
-173	DarkPulse	164
-174	Apocalypse	165
-175	StarMine	166
-176	AirBlade	167
-177	HolyBlast	168
-178	RootLance	169
-179	LineGeyser	170
-180	WallSplash	171
-181	TriSpark	172
-182	ThunderStorm	173
-183	SandTwister	174
-184	IcicleLine	175
-185	ThreeCommet	176
-186	CommetRain	177
-187	BlastCanon	178
-188	ChargeCanon	179
-189	RangeThunder	180
-190	Railbolt	181
-191	ShokeiLaser	182
-192	BubbleShower	183
-193	WaterBalloon	184
-194	IciclePierce	185
-195	DoubleIcicleThrow	186
-196	IceAge	187
-197	RaidCutter	188
-198	WindEdge	189
-199	FlareTwister	190
-200	TrisRing	191
-201	Unique_BirdDragon_FireBreath	192
-202	Unique_BlackMetalDragon_FirePunch	193
-203	Unique_DarkScorpion_Pierce	194
-204	Unique_GhostBeast_Tossin	195
-205	Unique_JetDragon_JumpBeam	196
-206	Unique_ThunderBird_ThunderStorm	197
-207	Unique_Yeti_SnowBall	198
-208	Unique_NaughtyCat_CatPress	199
-209	Unique_IceDeer_IceHorn	200
-210	Unique_KingBahamut_AirCrash	201
-211	Unique_Manticore_InfernoStrike	202
-212	Unique_SoldierBee_NeedleLance	203
-213	Unique_ThunderDog_InazumaShorai	204
-214	Unique_BlackCentaur_TwoSpearRushes	205
-215	Unique_BlackGriffon_TackleLaser	206
-216	Unique_SakuraSaurus_SideTackle	207
-217	Unique_ThunderDragonMan_ThunderSwordAttack	208
-218	Unique_RedArmorBird_TriplePeck	209
-219	Unique_CaptainPenguin_BodySlide	210
-220	Unique_CaptainPenguin_Black_BodySlide_Electric	211
-221	Unique_Ronin_Iai	212
-222	Unique_GrassRabbitMan_GrassRoundKick	213
-223	Unique_SaintCentaur_OneSpearRushes	214
-224	Unique_Umihebi_WindingTackle	215
-225	Unique_WeaselDragon_FlyingTackle	216
-226	Unique_WhiteTiger_IceScratch	217
-227	Unique_IceCrocodile_SpitAttack	218
-228	Unique_BirdDragon_Ice_IceBreath	219
-229	Unique_FireKirin_Dark_DarkTossin	220
-230	Unique_VolcanicMonster_Ice_IceAttack	221
-231	Unique_LeafMomonga_SomerSault	222
-232	Unique_Yeti_Grass_GrassBall	223
-233	Unique_GrassPanda_Electric_ElectricPunch	224
-234	Unique_NightLady_WarpBeam	225
-235	Unique_NightLady_WarpBeam_Straight	226
-236	Unique_NightLady_FlameNightmare	227
-237	Unique_MoonQueen_MoonBeam	228
-238	Unique_MoonQueen_MoonBlade	229
-239	Unique_KingBahamut_ArmSmash	230
-240	Unique_WingGolem_RoundCutter	231
-241	Unique_ScorpionMan_Uppercut	232
-242	Unique_FeatherOstrich_Tossin	233
-243	Unique_DarkAlien_JumpScractch	234
-244	Unique_SifuDog_Counter	235
-245	Unique_ThunderDragonMan_NumerousSwordAttack	236
-246	Unique_ElecPanda_GatlingAttack	237
-247	Unique_LilyQueen_LilyHealing	238
-248	Unique_LilyQueen_LilyHealing_Boss	239
-249	Unique_LilyQueen_WindBarrier	240
-250	Unique_Horus_PerfectStorm	241
-251	Unique_BlackGriffon_TackleLaser2	242
-252	Unique_MoonQueen_IceMoonBlade	243
-253	Unique_DarkMechaDragon_SetFunnel	244
-254	Unique_DarkMechaDragon_ConvergentBeam	245
-255	Unique_DarkMechaDragon_FunnelLaser	246
-256	Unique_DarkMechaDragon_BeamSlash	247
-257	Unique_DarkMechaDragon_WarpComet	248
-258	Unique_Umihebi_Fire_FireWindingTackle	249
-259	Unique_PurpleSpider_SpiderRaid	250
-260	Unique_MysteryMask_LifeSteal	251
-261	Unique_GrimGirl_BrutalMachete	252
-262	Unique_SnowTigerBeastman_TrampleSlash	253
-263	Unique_SnowTigerBeastman_SnowImpact	254
-264	Unique_WhiteShieldDragon_ShieldTackle	255
-265	Unique_NightBlueHorse_DeathStep	256
-266	Unique_BlueThunderHorse_FlashDash	257
-267	Unique_WhiteDeer_HolyPillar	258
-268	Unique_GoldenHorse_StoneDash	259
-269	Unique_WhiteTiger_Ground_IronScratch	260
-270	Unique_FengyunDeeper_Electric_ThunderTempest	261
-271	Unique_Werewolf_Ice_SnowScratch	262
-272	Unique_Horus_Water_AquaStorm	263
-273	Unique_AmaterasuWolf_Dark_DarkCharge	264
-274	Unique_OctopursGirl_InkJet	265
-275	Unique_StuffedShark_HiddenWeapon	266
-276	Unique_Plesiosaur_LongBreath	267
-277	Unique_TropicalOstrich_DashKick	268
-278	Unique_GhostAnglerfish_SweepBait	269
-279	Unique_GhostAnglerfish_Fire_SweepBait_Fire	270
-280	Unique_PoseidonOrca_TorrentLaser	271
-281	Unique_VolcanoDragon_VolcanicLaser	272
-282	Unique_VolcanoDragon_MagmaSpit	273
-283	Unique_Sekhmet_RollingScratch	274
-284	Unique_Sekhmet_SomersaultScratch	275
-285	Unique_LegendDeer_WarpPillarBurst	276
-286	Unique_LegendDeer_BarrierRelease_Normal	277
-287	Unique_LegendDeer_BarrierRelease_Grass	278
-288	Unique_LegendDeer_BarrierRelease_Water	279
-289	Unique_LegendDeer_RadiantPurge	280
-290	Unique_LegendDeer_RadiantWingRush	281
-291	Unique_LegendDeer_RadiantPurge_Otomo	282
-292	PredatorBeam	283
-293	PredatorWave	284
-294	PredatorLockon	285
-295	RockBeat	286
-296	IceWall	287
-297	WindBurst	288
-298	Unique_SamuraiDog_Bite	289
-299	Unique_SamuraiDog_BiteV2	290
-300	Unique_NightBlueHorse_Neutral_Tossin	291
-301	Unique_NightBlueHorse_Neutral_AirStep	292
-302	Unique_Kirin_Ice_IceTackle	293
-303	Unique_ThunderDog_Ice_KoriShorai	294
-304	Unique_ScorpionMan_Erectric_UpperThunder	295
-305	Unique_ThunderDog_Ice_Bite	296
-306	Unique_ThunderDog_Ice_BiteV2	297
-307	Unique_BluePlatypus_Toboggan_Fire	298
-308	Unique_NightBlueHorse_Tossin	299
-309	Unique_BlueThunderHorse_Tossin	300
-310	Unique_MonochromeQueen_BalletJump	301
-311	Unique_CuteMole_DiggingAttack	302
-312	Unique_SamuraiDog_DashSlash	303
-313	Unique_GrassGolem_ArmCannon	304
-314	Unique_GrassGolem_RocketPunch	305
-315	Unique_SnakeGirl_SnakeShot	306
-316	Unique_MummyPal_MummyAttack	307
-317	Unique_ClownRabbit_TrickShow	308
-318	Unique_CubeTurtle_CubePress	309
-319	Unique_SumoDog_SumoStomp	310
-320	Unique_ElecSnail_ShellCharge	311
-321	Unique_LotusDragon_LotusBloom	312
-322	Unique_DomeArmorDragon_ExplosiveMissile	313
-323	Unique_GhostDragon_TailSlash	314
-324	Unique_GhostDragon_PhosphorousBeam	315
-325	Unique_GrassMinotaur_BullRush	316
-326	Unique_GrassMinotaur_Ice_BullRush	317
-327	Unique_PandaGirl_RapidKick	318
-328	Unique_LanternButler_LanternFlame	319
-329	Unique_RockBeast_RockHorn	320
-330	Unique_RockBeast_Ice_IceHorn	321
-331	Unique_ElecPomeranian_Bite	322
-332	Unique_ElecPomeranian_BiteV2	323
-333	Unique_BlueSkyDragon_Tossin	324
-334	Unique_BlueSkyDragon_SweepBreath	325
-335	Unique_BlueSkyDragon_DrainStorm	326
-336	Unique_RedFlowerBird_JumpKick	327
-337	Unique_WhiteDeer_Dark_DarkPillar	328
-338	Unique_GrassGolem_Dark_DarkArmCannon	329
-339	Unique_WingGolem_Fire_FlameCutter	330
-340	Unique_ThunderBird_Ice_SnowStrom	331
-341	Unique_CubeTurtle_Neutral_HolyPress	332
-342	Unique_VolcanoDragon_Ice_IcicleSpit	333
-343	Unique_VolcanoDragon_Ice_IceLaser	334
-344	Unique_GrassMinotaur_BullRush_Lower	335
-345	Unique_GrassMinotaur_Ice_BullRush_Lower	336
-346	Unique_Mothman_GiantSpore	337
-347	Unique_Mothman_SporeScatter	338
-348	Unique_FlowerPrince_PoisonGasDance	339
-349	Unique_FlowerPrince_PoisonGasTackle	340
-350	Unique_WorldTreeDragon_PaldiumShot	341
-351	Unique_WorldTreeDragon_PaldiumCannon	342
-352	Unique_WorldTreeDragon_PaldiumExplosion	343
-353	Unique_WorldTreeDragon_HaloBeam	344
-354	Unique_WorldTreeDragon_BigBang	345
-355	Unique_WorldTreeDragon_Supernova	346
-356	Unique_WorldTreeDragon_PaldiumRain	347
-357	Unique_WorldTreeDragon_HaloCutter	348
-358	Unique_WorldTreeDragon_LaserGliding	349
-359	Unique_LilyQueen_GYM_Act	350
-360	Unique_ThunderDragonMan_GYM_Act	351
-361	Unique_MoonQueen_GYM_Act	352
-362	Unique_MoonQueen_GYM_Hard_Act	353
-363	Unique_BlueSkyDragon_GYM_Act	354
-364	BlueThunderHorse_PartnerSkill	355
-365	Unique_Ronin_Iai_PartnerSkill	356
-366	PoseidonOrca_PartnerSkill_SpearBullet	357
-367	PoseidonOrca_PartnerSkill	358
-368	GrassGolem_PartnerSkill	359
-369	GrassGolem_Dark_PartnerSkill	360
-370	WorldTreeDragon_PartnerSkill	0
-371	Human_Rolling	361
-372	Weapon_Use	362
-373	Unique_Yakushima_SummonServant	363
-374	Unique_Yakushima_EyeTossin	364
-375	Unique_Yakushima_MouthTossin	365
-376	Unique_YakushimaMonster001_SlimePress_Normal	366
-377	Unique_YakushimaMonster001_SlimePress_Leaf	367
-378	Unique_YakushimaMonster001_SlimePress_Water	368
-379	Unique_YakushimaMonster001_SlimePress_Fire	369
-380	Unique_YakushimaMonster001_SlimePress_Dark	370
-381	Unique_YakushimaMonster001_SlimePress_Rainbow	371
-382	Unique_YakushimaBoss001_Small_DemonEyeCharge	372
-383	Unique_YakushimaMonster002_SwordCharge	373
-384	Unique_YakushimaMonster003_BatCharge	374
-385	Unique_YakushimaBoss001_Green_PhantasmalBolt	375
-386	Unique_YakushimaBoss001_Green_PhantasmalEye	376
-387	Unique_YakushimaBoss001_Green_PhantasmalSphere	377
-388	Unique_YakushimaBoss001_Green_PhantasmalDeathray	378
-389	Unique_YakushimaBoss002_PhantasmalBolt	379
-390	Unique_YakushimaBoss002_PhantasmalEye	380
-391	Unique_YakushimaBoss002_PhantasmalSphere	381
-392	Unique_YakushimaBoss002_PhantasmalDeathray	382
-393	Unique_YakushimaBoss001_Green_2_PhantasmalBolt	383
-394	Unique_YakushimaBoss001_Green_2_PhantasmalEye	384
-395	Unique_YakushimaBoss001_Green_2_PhantasmalSphere	385
-396	Unique_YakushimaBoss001_Green_2_PhantasmalDeathray	386
-397	Unique_YakushimaBoss002_2_PhantasmalBolt	387
-398	Unique_YakushimaBoss002_2_PhantasmalEye	388
-399	Unique_YakushimaBoss002_2_PhantasmalSphere	389
-400	Unique_YakushimaBoss002_2_PhantasmalDeathray	390
-401	Unique_TowerBoss_Otomo_MeleeCombo	0
-402	Unique_WorldTreeDragon_ElementBarrier	0
-403	Unique_ForestBoss_Otomo_MeleeCombo	0
-404	Unique_SakurajimaBoss_Otomo_MeleeCombo	0
-405	Unique_VikingBoss_Otomo_MeleeCombo	0
-406	Unique_SorajimaBoss_Otomo_MeleeCombo	0
+id	name	legacyId	availability
+1	Human_Punch	1	ok
+2	WorkAttack	2	no-key
+3	Throw	3	placeholder
+4	Scratch	4	placeholder
+5	EnergyShot	5	disabled
+6	Unique_Anubis_LowRoundKick	6	ok
+7	Unique_Anubis_GroundPunch	7	ok
+8	Unique_Anubis_Tackle	8	ok
+9	Unique_Deer_PushupHorn	9	ok
+10	HyperBeam	10	ok
+11	PowerShot	11	ok
+12	PowerBall	12	ok
+13	Unique_Garm_Bite	13	ok
+14	Intimidate	14	disabled
+15	Unique_Boar_Tackle	15	ok
+16	Unique_PinkCat_CatPunch	16	ok
+17	Unique_FlowerDinosaur_Whip	17	ok
+18	Unique_SheepBall_Roll	18	ok
+19	Unique_ChickenPal_ChickenPeck	19	ok
+20	Unique_Gorilla_GroundPunch	20	ok
+21	Unique_Grassmammoth_Earthquake	21	ok
+22	AirCanon	22	ok
+23	Unique_GrassPanda_MusclePunch	23	ok
+24	Unique_RobinHood_BowSnipe	24	ok
+25	Unique_Alpaca_Tackle	25	ok
+26	Unique_KingAlpaca_BodyPress	26	ok
+27	Unique_Werewolf_Scratch	27	ok
+28	Unique_FengyunDeeper_CloudTempest	28	ok
+29	Unique_Baphomet_SwallowKite	29	ok
+30	Unique_HerculesBeetle_BeetleTackle	30	ok
+31	Unique_HawkBird_Storm	31	ok
+32	Unique_Eagle_GlidingNail	32	ok
+33	SelfDestruct	33	ok
+34	SelfDestruct_Bee	34	ok
+35	SelfExplosion	35	ok
+36	Unique_Garm_BiteV2	36	ok
+37	Unique_GuardianDog_Bite	37	ok
+38	Unique_GuardianDog_BiteV2	38	ok
+39	RadiantBarrage	39	ok
+40	FireBlast	40	ok
+41	Flamethrower	41	ok
+42	FireBall	42	ok
+43	FlareArrow	43	ok
+44	FireSeed	44	ok
+45	Unique_Horus_FlareBird	45	ok
+46	FlareTornado	46	ok
+47	Inferno	47	ok
+48	Unique_FireKirin_Tackle	48	ok
+49	Unique_AmaterasuWolf_FireCharge	49	ok
+50	Unique_VolcanicMonster_MagmaAttack	50	ok
+51	Unique_FlameBuffalo_FlameHorn	51	ok
+52	Eruption	52	ok
+53	FlameWall	53	ok
+54	FlameFunnel	54	ok
+55	Unique_AmaterasuWolf_Bite	55	ok
+56	Unique_AmaterasuWolf_BiteV2	56	ok
+57	WaterGun	57	ok
+58	WaterWave	58	disabled
+59	HydroPump	59	ok
+60	WaterBall	60	ok
+61	TidalWave	61	disabled
+62	AquaJet	62	ok
+63	BubbleShot	63	ok
+64	AcidRain	64	ok
+65	SeaGush	65	ok
+66	RipTide	66	ok
+67	DiversionLaser	67	ok
+68	HydroSlicer	68	ok
+69	Unique_KingWhale_HomingBubble	69	ok
+70	Unique_KingWhale_AquaBlade	70	ok
+71	CreepingBubble	71	ok
+72	Unique_KingWhale_Ripple	72	missing
+73	Unique_KingWhale_Maelstrom	73	ok
+74	Unique_KingWhale_TidalWave	74	missing
+75	Unique_KingWhale_AquaTornado	75	ok
+76	Unique_KingWhale_TidalBore	76	no-key
+77	Unique_KingWhale_TidalBore_Ultra	0	missing
+78	Unique_KingWhale_SuperTidalBore	77	no-key
+79	Unique_KingWhale_SuperTidalBore_Ultra	0	no-key
+80	Unique_KingWhale_WaveTackle	78	ok
+81	Unique_KingWhale_Breaching	79	ok
+82	Unique_KingWhale_Breaching_P3	80	missing
+83	Unique_KingWhale_BaseCampAttack	81	missing
+84	Unique_KingWhale_HomingBubble_Ultra	0	ok
+85	Unique_KingWhale_AquaBlade_Ultra	0	ok
+86	CreepingBubble_Ultra	0	ok
+87	Unique_KingWhale_Maelstrom_Ultra	0	ok
+88	Unique_KingWhale_AquaTornado_Ultra	0	ok
+89	Unique_KingWhale_WaveTackle_Ultra	0	ok
+90	Unique_KingWhale_Breaching_Ultra	0	ok
+91	Unique_BluePlatypus_Toboggan	82	ok
+92	Unique_TentacleTurtle_HydroSpin	83	ok
+93	Unique_SakuraSaurus_Water_SplashTackle	84	ok
+94	WindCutter	85	ok
+95	GrassTornado	86	ok
+96	SolarBeam	87	ok
+97	SeedMachinegun	88	ok
+98	SeedMine	89	ok
+99	RootAttack	90	ok
+100	SpecialCutter	91	ok
+101	CrossWind	92	ok
+102	ReflectiveShuriken	93	ok
+103	HealingTree	94	disabled
+104	Unique_QueenBee_SpinLance	95	ok
+105	ThunderRain	96	ok
+106	ThunderBall	97	ok
+107	LineThunder	98	ok
+108	CrossThunder	99	disabled
+109	ThreeThunder	100	ok
+110	ElecWave	101	ok
+111	Thunderbolt	102	ok
+112	ThunderFunnel	103	ok
+113	SpreadPulse	104	ok
+114	LockonLaser	105	ok
+115	LightningStrike	106	ok
+116	ThunderSpear	107	ok
+117	Unique_ElecPanda_ElecScratch	108	ok
+118	Unique_Kirin_LightningTackle	109	ok
+119	Unique_FlowerDinosaur_Electric_ThunderWhip	110	ok
+120	Unique_ThunderDog_Bite	111	ok
+121	Unique_ThunderDog_BiteV2	112	ok
+122	IceMissile	113	ok
+123	BlizzardLance	114	ok
+124	SnowStorm	115	disabled
+125	IcicleThrow	116	ok
+126	IceBlade	117	ok
+127	Unique_IceHorse_IceBladeAttack	118	ok
+128	Unique_IceNarwhal_JumpingHorn	119	ok
+129	Unique_KingAlpaca_Ice_IcePress	120	ok
+130	SandTornado	121	ok
+131	ThrowRock	122	ok
+132	RockLance	123	ok
+133	MudShot	124	ok
+134	StoneShotgun	125	ok
+135	Unique_DrillGame_ShellAttack	126	ok
+136	Unique_Deer_Ground_DirtyHorn	127	ok
+137	Unique_Gorilla_Ground_EarthPunch	128	ok
+138	Unique_GoldenHorse_Bite	129	ok
+139	Unique_GoldenHorse_BiteV2	130	ok
+140	DarkLaser	131	ok
+141	DarkWave	132	ok
+142	ShadowBall	133	ok
+143	Psychokinesis	134	ok
+144	PoisonShot	135	ok
+145	GhostFlame	136	ok
+146	GravityShot	137	ok
+147	Unique_DarkCrow_TelePoke	138	ok
+148	Unique_Baphomet_Dark_DarkKite	139	ok
+149	Unique_IceHorse_Dark_DarkBladeAttack	140	ok
+150	Unique_AmaterasuWolf_Dark_Bite	141	ok
+151	Unique_AmaterasuWolf_Dark_BiteV2	142	ok
+152	Unique_BlackPuppy_Bite	143	ok
+153	Unique_BlackPuppy_BiteV2	144	ok
+154	DragonMeteor	145	ok
+155	DragonBreath	146	ok
+156	DragonWave	147	ok
+157	DragonCanon	148	ok
+158	Unique_FairyDragon_FairyTornado	149	ok
+159	Funnel_DreamDemon	150	no-key
+160	Funnel_RaijinDaughter	151	no-key
+161	Funnel_RaijinDaughter_Water	152	no-key
+162	StardustArrow	153	missing
+163	Tremor	154	ok
+164	FrostBreath	155	ok
+165	DiamondFall	156	ok
+166	BeamSlicer	157	ok
+167	Commet	158	ok
+168	DarkBall	159	ok
+169	PoisonFog	160	ok
+170	DarkLegion	161	ok
+171	DarkCanon	162	ok
+172	DarkArrow	163	ok
+173	DarkPulse	164	ok
+174	Apocalypse	165	ok
+175	StarMine	166	ok
+176	AirBlade	167	ok
+177	HolyBlast	168	ok
+178	RootLance	169	ok
+179	LineGeyser	170	ok
+180	WallSplash	171	ok
+181	TriSpark	172	ok
+182	ThunderStorm	173	ok
+183	SandTwister	174	ok
+184	IcicleLine	175	ok
+185	ThreeCommet	176	ok
+186	CommetRain	177	ok
+187	BlastCanon	178	ok
+188	ChargeCanon	179	ok
+189	RangeThunder	180	ok
+190	Railbolt	181	ok
+191	ShokeiLaser	182	ok
+192	BubbleShower	183	ok
+193	WaterBalloon	184	disabled
+194	IciclePierce	185	ok
+195	DoubleIcicleThrow	186	ok
+196	IceAge	187	ok
+197	RaidCutter	188	ok
+198	WindEdge	189	ok
+199	FlareTwister	190	disabled
+200	TrisRing	191	missing
+201	Unique_BirdDragon_FireBreath	192	ok
+202	Unique_BlackMetalDragon_FirePunch	193	ok
+203	Unique_DarkScorpion_Pierce	194	ok
+204	Unique_GhostBeast_Tossin	195	ok
+205	Unique_JetDragon_JumpBeam	196	ok
+206	Unique_ThunderBird_ThunderStorm	197	ok
+207	Unique_Yeti_SnowBall	198	ok
+208	Unique_NaughtyCat_CatPress	199	ok
+209	Unique_IceDeer_IceHorn	200	ok
+210	Unique_KingBahamut_AirCrash	201	ok
+211	Unique_Manticore_InfernoStrike	202	ok
+212	Unique_SoldierBee_NeedleLance	203	ok
+213	Unique_ThunderDog_InazumaShorai	204	ok
+214	Unique_BlackCentaur_TwoSpearRushes	205	ok
+215	Unique_BlackGriffon_TackleLaser	206	ok
+216	Unique_SakuraSaurus_SideTackle	207	ok
+217	Unique_ThunderDragonMan_ThunderSwordAttack	208	ok
+218	Unique_RedArmorBird_TriplePeck	209	ok
+219	Unique_CaptainPenguin_BodySlide	210	ok
+220	Unique_CaptainPenguin_Black_BodySlide_Electric	211	ok
+221	Unique_Ronin_Iai	212	ok
+222	Unique_GrassRabbitMan_GrassRoundKick	213	ok
+223	Unique_SaintCentaur_OneSpearRushes	214	ok
+224	Unique_Umihebi_WindingTackle	215	ok
+225	Unique_WeaselDragon_FlyingTackle	216	ok
+226	Unique_WhiteTiger_IceScratch	217	ok
+227	Unique_IceCrocodile_SpitAttack	218	ok
+228	Unique_BirdDragon_Ice_IceBreath	219	ok
+229	Unique_FireKirin_Dark_DarkTossin	220	ok
+230	Unique_VolcanicMonster_Ice_IceAttack	221	ok
+231	Unique_LeafMomonga_SomerSault	222	ok
+232	Unique_Yeti_Grass_GrassBall	223	ok
+233	Unique_GrassPanda_Electric_ElectricPunch	224	ok
+234	Unique_NightLady_WarpBeam	225	ok
+235	Unique_NightLady_WarpBeam_Straight	226	ok
+236	Unique_NightLady_FlameNightmare	227	ok
+237	Unique_MoonQueen_MoonBeam	228	ok
+238	Unique_MoonQueen_MoonBlade	229	ok
+239	Unique_KingBahamut_ArmSmash	230	ok
+240	Unique_WingGolem_RoundCutter	231	ok
+241	Unique_ScorpionMan_Uppercut	232	ok
+242	Unique_FeatherOstrich_Tossin	233	ok
+243	Unique_DarkAlien_JumpScractch	234	ok
+244	Unique_SifuDog_Counter	235	ok
+245	Unique_ThunderDragonMan_NumerousSwordAttack	236	ok
+246	Unique_ElecPanda_GatlingAttack	237	ok
+247	Unique_LilyQueen_LilyHealing	238	ok
+248	Unique_LilyQueen_LilyHealing_Boss	239	no-key
+249	Unique_LilyQueen_WindBarrier	240	ok
+250	Unique_Horus_PerfectStorm	241	ok
+251	Unique_BlackGriffon_TackleLaser2	242	ok
+252	Unique_MoonQueen_IceMoonBlade	243	ok
+253	Unique_DarkMechaDragon_SetFunnel	244	ok
+254	Unique_DarkMechaDragon_ConvergentBeam	245	ok
+255	Unique_DarkMechaDragon_FunnelLaser	246	ok
+256	Unique_DarkMechaDragon_BeamSlash	247	ok
+257	Unique_DarkMechaDragon_WarpComet	248	ok
+258	Unique_Umihebi_Fire_FireWindingTackle	249	ok
+259	Unique_PurpleSpider_SpiderRaid	250	ok
+260	Unique_MysteryMask_LifeSteal	251	ok
+261	Unique_GrimGirl_BrutalMachete	252	ok
+262	Unique_SnowTigerBeastman_TrampleSlash	253	ok
+263	Unique_SnowTigerBeastman_SnowImpact	254	ok
+264	Unique_WhiteShieldDragon_ShieldTackle	255	ok
+265	Unique_NightBlueHorse_DeathStep	256	ok
+266	Unique_BlueThunderHorse_FlashDash	257	ok
+267	Unique_WhiteDeer_HolyPillar	258	ok
+268	Unique_GoldenHorse_StoneDash	259	ok
+269	Unique_WhiteTiger_Ground_IronScratch	260	ok
+270	Unique_FengyunDeeper_Electric_ThunderTempest	261	ok
+271	Unique_Werewolf_Ice_SnowScratch	262	ok
+272	Unique_Horus_Water_AquaStorm	263	ok
+273	Unique_AmaterasuWolf_Dark_DarkCharge	264	ok
+274	Unique_OctopursGirl_InkJet	265	ok
+275	Unique_StuffedShark_HiddenWeapon	266	ok
+276	Unique_Plesiosaur_LongBreath	267	ok
+277	Unique_TropicalOstrich_DashKick	268	ok
+278	Unique_GhostAnglerfish_SweepBait	269	ok
+279	Unique_GhostAnglerfish_Fire_SweepBait_Fire	270	ok
+280	Unique_PoseidonOrca_TorrentLaser	271	ok
+281	Unique_VolcanoDragon_VolcanicLaser	272	ok
+282	Unique_VolcanoDragon_MagmaSpit	273	ok
+283	Unique_Sekhmet_RollingScratch	274	ok
+284	Unique_Sekhmet_SomersaultScratch	275	ok
+285	Unique_LegendDeer_WarpPillarBurst	276	ok
+286	Unique_LegendDeer_BarrierRelease_Normal	277	no-key
+287	Unique_LegendDeer_BarrierRelease_Grass	278	no-key
+288	Unique_LegendDeer_BarrierRelease_Water	279	no-key
+289	Unique_LegendDeer_RadiantPurge	280	no-key
+290	Unique_LegendDeer_RadiantWingRush	281	ok
+291	Unique_LegendDeer_RadiantPurge_Otomo	282	ok
+292	PredatorBeam	283	ok
+293	PredatorWave	284	ok
+294	PredatorLockon	285	ok
+295	RockBeat	286	ok
+296	IceWall	287	ok
+297	WindBurst	288	ok
+298	Unique_SamuraiDog_Bite	289	ok
+299	Unique_SamuraiDog_BiteV2	290	ok
+300	Unique_NightBlueHorse_Neutral_Tossin	291	ok
+301	Unique_NightBlueHorse_Neutral_AirStep	292	ok
+302	Unique_Kirin_Ice_IceTackle	293	ok
+303	Unique_ThunderDog_Ice_KoriShorai	294	ok
+304	Unique_ScorpionMan_Erectric_UpperThunder	295	ok
+305	Unique_ThunderDog_Ice_Bite	296	ok
+306	Unique_ThunderDog_Ice_BiteV2	297	ok
+307	Unique_BluePlatypus_Toboggan_Fire	298	ok
+308	Unique_NightBlueHorse_Tossin	299	ok
+309	Unique_BlueThunderHorse_Tossin	300	ok
+310	Unique_MonochromeQueen_BalletJump	301	ok
+311	Unique_CuteMole_DiggingAttack	302	ok
+312	Unique_SamuraiDog_DashSlash	303	ok
+313	Unique_GrassGolem_ArmCannon	304	ok
+314	Unique_GrassGolem_RocketPunch	305	ok
+315	Unique_SnakeGirl_SnakeShot	306	ok
+316	Unique_MummyPal_MummyAttack	307	ok
+317	Unique_ClownRabbit_TrickShow	308	ok
+318	Unique_CubeTurtle_CubePress	309	ok
+319	Unique_SumoDog_SumoStomp	310	ok
+320	Unique_ElecSnail_ShellCharge	311	ok
+321	Unique_LotusDragon_LotusBloom	312	ok
+322	Unique_DomeArmorDragon_ExplosiveMissile	313	ok
+323	Unique_GhostDragon_TailSlash	314	ok
+324	Unique_GhostDragon_PhosphorousBeam	315	ok
+325	Unique_GrassMinotaur_BullRush	316	ok
+326	Unique_GrassMinotaur_Ice_BullRush	317	ok
+327	Unique_PandaGirl_RapidKick	318	ok
+328	Unique_LanternButler_LanternFlame	319	ok
+329	Unique_RockBeast_RockHorn	320	ok
+330	Unique_RockBeast_Ice_IceHorn	321	ok
+331	Unique_ElecPomeranian_Bite	322	ok
+332	Unique_ElecPomeranian_BiteV2	323	ok
+333	Unique_BlueSkyDragon_Tossin	324	ok
+334	Unique_BlueSkyDragon_SweepBreath	325	ok
+335	Unique_BlueSkyDragon_DrainStorm	326	ok
+336	Unique_RedFlowerBird_JumpKick	327	ok
+337	Unique_WhiteDeer_Dark_DarkPillar	328	ok
+338	Unique_GrassGolem_Dark_DarkArmCannon	329	ok
+339	Unique_WingGolem_Fire_FlameCutter	330	ok
+340	Unique_ThunderBird_Ice_SnowStrom	331	ok
+341	Unique_CubeTurtle_Neutral_HolyPress	332	ok
+342	Unique_VolcanoDragon_Ice_IcicleSpit	333	ok
+343	Unique_VolcanoDragon_Ice_IceLaser	334	ok
+344	Unique_GrassMinotaur_BullRush_Lower	335	ok
+345	Unique_GrassMinotaur_Ice_BullRush_Lower	336	ok
+346	Unique_Mothman_GiantSpore	337	ok
+347	Unique_Mothman_SporeScatter	338	ok
+348	Unique_FlowerPrince_PoisonGasDance	339	ok
+349	Unique_FlowerPrince_PoisonGasTackle	340	ok
+350	Unique_WorldTreeDragon_PaldiumShot	341	ok
+351	Unique_WorldTreeDragon_PaldiumCannon	342	ok
+352	Unique_WorldTreeDragon_PaldiumExplosion	343	no-key
+353	Unique_WorldTreeDragon_HaloBeam	344	ok
+354	Unique_WorldTreeDragon_BigBang	345	no-key
+355	Unique_WorldTreeDragon_Supernova	346	no-key
+356	Unique_WorldTreeDragon_PaldiumRain	347	ok
+357	Unique_WorldTreeDragon_HaloCutter	348	ok
+358	Unique_WorldTreeDragon_LaserGliding	349	no-key
+359	Unique_LilyQueen_GYM_Act	350	no-key
+360	Unique_ThunderDragonMan_GYM_Act	351	no-key
+361	Unique_MoonQueen_GYM_Act	352	no-key
+362	Unique_MoonQueen_GYM_Hard_Act	353	no-key
+363	Unique_BlueSkyDragon_GYM_Act	354	no-key
+364	BlueThunderHorse_PartnerSkill	355	no-key
+365	Unique_Ronin_Iai_PartnerSkill	356	ok
+366	PoseidonOrca_PartnerSkill_SpearBullet	357	no-key
+367	PoseidonOrca_PartnerSkill	358	no-key
+368	GrassGolem_PartnerSkill	359	no-key
+369	GrassGolem_Dark_PartnerSkill	360	no-key
+370	WorldTreeDragon_PartnerSkill	0	no-key
+371	Human_Rolling	361	no-key
+372	Weapon_Use	362	ok
+373	Unique_Yakushima_SummonServant	363	ok
+374	Unique_Yakushima_EyeTossin	364	ok
+375	Unique_Yakushima_MouthTossin	365	ok
+376	Unique_YakushimaMonster001_SlimePress_Normal	366	ok
+377	Unique_YakushimaMonster001_SlimePress_Leaf	367	ok
+378	Unique_YakushimaMonster001_SlimePress_Water	368	ok
+379	Unique_YakushimaMonster001_SlimePress_Fire	369	ok
+380	Unique_YakushimaMonster001_SlimePress_Dark	370	ok
+381	Unique_YakushimaMonster001_SlimePress_Rainbow	371	ok
+382	Unique_YakushimaBoss001_Small_DemonEyeCharge	372	ok
+383	Unique_YakushimaMonster002_SwordCharge	373	ok
+384	Unique_YakushimaMonster003_BatCharge	374	ok
+385	Unique_YakushimaBoss001_Green_PhantasmalBolt	375	no-key
+386	Unique_YakushimaBoss001_Green_PhantasmalEye	376	no-key
+387	Unique_YakushimaBoss001_Green_PhantasmalSphere	377	no-key
+388	Unique_YakushimaBoss001_Green_PhantasmalDeathray	378	no-key
+389	Unique_YakushimaBoss002_PhantasmalBolt	379	no-key
+390	Unique_YakushimaBoss002_PhantasmalEye	380	no-key
+391	Unique_YakushimaBoss002_PhantasmalSphere	381	no-key
+392	Unique_YakushimaBoss002_PhantasmalDeathray	382	no-key
+393	Unique_YakushimaBoss001_Green_2_PhantasmalBolt	383	no-key
+394	Unique_YakushimaBoss001_Green_2_PhantasmalEye	384	no-key
+395	Unique_YakushimaBoss001_Green_2_PhantasmalSphere	385	no-key
+396	Unique_YakushimaBoss001_Green_2_PhantasmalDeathray	386	no-key
+397	Unique_YakushimaBoss002_2_PhantasmalBolt	387	no-key
+398	Unique_YakushimaBoss002_2_PhantasmalEye	388	no-key
+399	Unique_YakushimaBoss002_2_PhantasmalSphere	389	no-key
+400	Unique_YakushimaBoss002_2_PhantasmalDeathray	390	no-key
+401	Unique_TowerBoss_Otomo_MeleeCombo	0	no-key
+402	Unique_WorldTreeDragon_ElementBarrier	0	missing
+403	Unique_ForestBoss_Otomo_MeleeCombo	0	ok
+404	Unique_SakurajimaBoss_Otomo_MeleeCombo	0	ok
+405	Unique_VikingBoss_Otomo_MeleeCombo	0	ok
+406	Unique_SorajimaBoss_Otomo_MeleeCombo	0	ok

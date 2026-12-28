@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.Marshalling;
+using Microsoft.Win32.SafeHandles;
 
 namespace TrainerMenuExternal;
 
@@ -14,10 +14,11 @@ internal sealed class MemoryReader : IDisposable
     private const uint ProcessSynchronize = 0x00100000;
     private const uint WaitObject0 = 0x00000000;
 
-    private static readonly IntPtr InvalidHandleValue = new(-1);
-    private IntPtr _handle;
+    private const uint WaitTimeout = 0x102;
+    private readonly SafeProcessHandle _handle;
+    private int _closed;
 
-    private MemoryReader(IntPtr handle, int processId, string executablePath, ulong moduleBase, int moduleSize)
+    private MemoryReader(SafeProcessHandle handle, int processId, string executablePath, ulong moduleBase, int moduleSize)
     {
         _handle = handle;
         ProcessId = processId;
@@ -30,43 +31,47 @@ internal sealed class MemoryReader : IDisposable
     public string ExecutablePath { get; }
     public ulong ModuleBase { get; }
     public int ModuleSize { get; }
-    public bool IsOpen => _handle != IntPtr.Zero && _handle != InvalidHandleValue;
+    public bool IsOpen => Volatile.Read(ref _closed) == 0 && !_handle.IsClosed && !_handle.IsInvalid;
     public string LastProcessEventStatus { get; private set; } = "Nenhuma chamada ProcessEvent realizada.";
 
     public static bool TryOpenPalworld(out MemoryReader? reader, out string status, bool readOnly = false)
     {
         reader = null;
-        Process? process = null;
+        Process[] processes = [];
+        SafeProcessHandle? handle = null;
         try
         {
-            process = Process.GetProcessesByName("Palworld-Win64-Shipping").FirstOrDefault();
+            processes = Process.GetProcessesByName("Palworld-Win64-Shipping");
+            var process = processes.FirstOrDefault();
             if (process is null)
             {
                 status = "Palworld-Win64-Shipping.exe nao encontrado.";
                 return false;
             }
 
-            var module = process.MainModule;
+            using var module = process.MainModule;
             if (module is null || module.BaseAddress == IntPtr.Zero || module.ModuleMemorySize <= 0)
             {
                 status = "Nao foi possivel ler o modulo principal do jogo.";
                 return false;
             }
 
-            var handle = NativeMethods.OpenProcess(
+            handle = NativeMethods.OpenProcess(
                 ProcessVmRead | ProcessQueryInformation | ProcessSynchronize |
                 (readOnly ? 0u : ProcessCreateThread | ProcessVmOperation | ProcessVmWrite),
                 false,
                 (uint)process.Id);
 
-            if (handle == IntPtr.Zero || handle == InvalidHandleValue)
+            var error = Marshal.GetLastPInvokeError();
+            if (handle.IsInvalid)
             {
-                status = "Sem acesso ao processo. Execute o trainer com a mesma permissao do jogo.";
+                status = $"Sem acesso ao processo (Win32 {error}). Confira as permissões do jogo e do trainer.";
                 return false;
             }
 
-            reader = new MemoryReader(handle, process.Id, module.FileName ?? process.MainModule!.FileName!,
+            reader = new MemoryReader(handle, process.Id, module.FileName,
                 unchecked((ulong)module.BaseAddress.ToInt64()), module.ModuleMemorySize);
+            handle = null;
             status = "Processo aberto; procurando o mundo do jogo...";
             return true;
         }
@@ -77,36 +82,49 @@ internal sealed class MemoryReader : IDisposable
         }
         finally
         {
-            process?.Dispose();
+            handle?.Dispose();
+            foreach (var process in processes) process.Dispose();
         }
     }
 
-    public bool HasExited => !IsOpen || NativeMethods.WaitForSingleObject(_handle, 0) == WaitObject0;
+    public bool HasExited => !IsRunning(out _);
+
+    internal bool IsRunning(out int error)
+    {
+        error = 0;
+        if (!IsOpen) return false;
+        try
+        {
+            var result = NativeMethods.WaitForSingleObject(_handle, 0);
+            if (result == uint.MaxValue) error = Marshal.GetLastPInvokeError();
+            return result == WaitTimeout;
+        }
+        catch (ObjectDisposedException) { return false; }
+    }
 
     public bool TryRead<T>(ulong address, out T value) where T : unmanaged
     {
         value = default;
-        if (!IsOpen || !Addressing.IsPlausible(address))
-        {
-            return false;
-        }
-
-        var buffer = new byte[Marshal.SizeOf<T>()];
-        if (!NativeMethods.ReadProcessMemory(_handle, Addressing.ToIntPtr(address), buffer, (nuint)buffer.Length, out var bytesRead) ||
-            bytesRead != (nuint)buffer.Length)
-        {
-            return false;
-        }
-
-        value = MemoryMarshal.Read<T>(buffer);
+        T temporary = default;
+        if (!ReadExact(address, MemoryMarshal.AsBytes(new Span<T>(ref temporary)))) return false;
+        value = temporary;
         return true;
     }
 
-    public bool TryReadBlock(ulong address, byte[] buffer) =>
-        IsOpen && buffer.Length > 0 && Addressing.IsPlausible(address) &&
-        Addressing.IsPlausible(address + (ulong)buffer.Length - 1) &&
-        NativeMethods.ReadProcessMemory(_handle, Addressing.ToIntPtr(address), buffer, (nuint)buffer.Length, out var read) &&
-        read == (nuint)buffer.Length;
+    public bool TryReadBlock(ulong address, byte[] buffer) => ReadExact(address, buffer);
+
+    private bool ReadExact(ulong address, Span<byte> buffer)
+    {
+        if (!IsOpen || !Addressing.ContainsRange(address, buffer.Length)) return false;
+        try
+        {
+            // A leitura em segundo plano pode coincidir com o descarte da sessão.
+            var size = (nuint)buffer.Length;
+            return NativeMethods.ReadProcessMemory(_handle, Addressing.ToIntPtr(address),
+                ref MemoryMarshal.GetReference(buffer), size, out var read) && read == size;
+        }
+        catch (ObjectDisposedException) { return false; }
+    }
 
     public bool TryInjectDll(string path, out string status) => TryInjectDll(path, "TrainerExpStart", out status);
 
@@ -190,7 +208,7 @@ internal sealed class MemoryReader : IDisposable
             return false;
         }
 
-        if (!NativeMethods.WriteProcessMemory(_handle, remotePath, pathBytes, (nuint)pathBytes.Length, out var written) || written != (nuint)pathBytes.Length)
+        if (!TryWriteBlock((ulong)remotePath, pathBytes))
         {
             NativeMethods.VirtualFreeEx(_handle, remotePath, 0, 0x8000);
             status = "Não foi possível preparar o caminho do bridge.";
@@ -208,13 +226,12 @@ internal sealed class MemoryReader : IDisposable
         var completed = false;
         try
         {
-            if (NativeMethods.WaitForSingleObject(thread, 15000) != WaitObject0 ||
-                !NativeMethods.GetExitCodeThread(thread, out var moduleHandle) || moduleHandle == 0)
+            completed = NativeMethods.WaitForSingleObject(thread, 15000) == WaitObject0;
+            if (!completed || !NativeMethods.GetExitCodeThread(thread, out var moduleHandle) || moduleHandle == 0)
             {
                 status = "O carregamento do bridge C# NativeAOT não foi confirmado.";
                 return false;
             }
-            completed = true;
             return true;
         }
         finally
@@ -286,11 +303,22 @@ internal sealed class MemoryReader : IDisposable
         }
     }
 
-    public bool TryWriteBlock(ulong address, byte[] buffer) =>
-        IsOpen && buffer.Length > 0 && Addressing.IsPlausible(address) &&
-        Addressing.IsPlausible(address + (ulong)buffer.Length - 1) &&
-        NativeMethods.WriteProcessMemory(_handle, Addressing.ToIntPtr(address), buffer, (nuint)buffer.Length, out var written) &&
-        written == (nuint)buffer.Length;
+    public bool TryWriteBlock(ulong address, byte[] buffer) => WriteExact(address, buffer, out _);
+
+    private bool WriteExact(ulong address, Span<byte> buffer, out int error)
+    {
+        error = 0;
+        if (!IsOpen || !Addressing.ContainsRange(address, buffer.Length)) return false;
+        try
+        {
+            var size = (nuint)buffer.Length;
+            if (NativeMethods.WriteProcessMemory(_handle, Addressing.ToIntPtr(address),
+                ref MemoryMarshal.GetReference(buffer), size, out var written)) return written == size;
+            error = Marshal.GetLastPInvokeError();
+            return false;
+        }
+        catch (ObjectDisposedException) { return false; }
+    }
 
     public bool TryWriteGameInstructionByte(ulong address, byte expected, byte value)
     {
@@ -303,18 +331,8 @@ internal sealed class MemoryReader : IDisposable
         return wrote && flushed && TryRead(address, out byte actual) && actual == value;
     }
 
-    public bool TryWrite<T>(ulong address, T value) where T : unmanaged
-    {
-        if (!IsOpen || !Addressing.IsPlausible(address))
-        {
-            return false;
-        }
-
-        var buffer = new byte[Marshal.SizeOf<T>()];
-        MemoryMarshal.Write(buffer, in value);
-        return NativeMethods.WriteProcessMemory(_handle, Addressing.ToIntPtr(address), buffer, (nuint)buffer.Length, out var bytesWritten) &&
-               bytesWritten == (nuint)buffer.Length;
-    }
+    public bool TryWrite<T>(ulong address, T value) where T : unmanaged =>
+        WriteExact(address, MemoryMarshal.AsBytes(new Span<T>(ref value)), out _);
 
     public bool TryCallProcessEvent(ulong objectAddress, ulong functionAddress, ulong processEventAddress,
         byte[] parameters, out byte[] result)
@@ -348,7 +366,8 @@ internal sealed class MemoryReader : IDisposable
         var remote = NativeMethods.VirtualAllocEx(_handle, IntPtr.Zero, (nuint)allocationSize, memCommitReserve, pageExecuteReadWrite);
         if (remote == IntPtr.Zero)
         {
-            LastProcessEventStatus = $"VirtualAllocEx falhou (Win32 {Marshal.GetLastWin32Error()}).";
+            var nativeError = Marshal.GetLastPInvokeError();
+            LastProcessEventStatus = $"VirtualAllocEx falhou (Win32 {nativeError}).";
             return false;
         }
 
@@ -357,15 +376,17 @@ internal sealed class MemoryReader : IDisposable
         var completionAddress = remoteAddress + (ulong)completionOffset;
         BitConverter.GetBytes(parameterAddress).CopyTo(CollectionsMarshal.AsSpan(code).Slice(26, 8));
         BitConverter.GetBytes(completionAddress).CopyTo(CollectionsMarshal.AsSpan(code).Slice(completionImmediateOffset, 8));
-        if (!TryWriteBlock(remoteAddress, code.ToArray()) || !TryWriteBlock(parameterAddress, parameters))
+        if (!WriteExact(remoteAddress, code.ToArray(), out var error) || !WriteExact(parameterAddress, parameters, out error))
         {
-            LastProcessEventStatus = $"Não foi possível escrever o stub ou os parâmetros (Win32 {Marshal.GetLastWin32Error()}).";
+            LastProcessEventStatus = error == 0 ? "Escrita recusada ou incompleta." :
+                $"Não foi possível escrever o stub ou os parâmetros (Win32 {error}).";
             NativeMethods.VirtualFreeEx(_handle, remote, 0, memRelease);
             return false;
         }
         if (!NativeMethods.FlushInstructionCache(_handle, remote, (nuint)code.Count))
         {
-            LastProcessEventStatus = $"FlushInstructionCache falhou (Win32 {Marshal.GetLastWin32Error()}).";
+            var nativeError = Marshal.GetLastPInvokeError();
+            LastProcessEventStatus = $"FlushInstructionCache falhou (Win32 {nativeError}).";
             NativeMethods.VirtualFreeEx(_handle, remote, 0, memRelease);
             return false;
         }
@@ -373,7 +394,8 @@ internal sealed class MemoryReader : IDisposable
         var thread = NativeMethods.CreateRemoteThread(_handle, IntPtr.Zero, 0, remote, IntPtr.Zero, 0, out _);
         if (thread == IntPtr.Zero)
         {
-            LastProcessEventStatus = $"CreateRemoteThread falhou (Win32 {Marshal.GetLastWin32Error()}).";
+            var nativeError = Marshal.GetLastPInvokeError();
+            LastProcessEventStatus = $"CreateRemoteThread falhou (Win32 {nativeError}).";
             NativeMethods.VirtualFreeEx(_handle, remote, 0, memRelease);
             return false;
         }
@@ -382,16 +404,26 @@ internal sealed class MemoryReader : IDisposable
         try
         {
             var waitResult = NativeMethods.WaitForSingleObject(thread, 5000);
+            var waitError = Marshal.GetLastPInvokeError();
             if (waitResult != WaitObject0)
             {
-                LastProcessEventStatus = waitResult == 0x00000102
-                    ? "A chamada ProcessEvent excedeu cinco segundos."
-                    : $"A espera pela thread remota falhou (código 0x{waitResult:X8}).";
+                LastProcessEventStatus = waitResult switch
+                {
+                    WaitTimeout => "A chamada ProcessEvent excedeu cinco segundos.",
+                    uint.MaxValue => $"A espera pela thread remota falhou (Win32 {waitError}).",
+                    _ => $"Resultado de espera inesperado (0x{waitResult:X8})."
+                };
                 return false;
             }
             completed = true;
 
-            if (!NativeMethods.GetExitCodeThread(thread, out var exitCode) || exitCode != 0)
+            if (!NativeMethods.GetExitCodeThread(thread, out var exitCode))
+            {
+                var exitError = Marshal.GetLastPInvokeError();
+                LastProcessEventStatus = $"Falha ao consultar o resultado da thread (Win32 {exitError}).";
+                return false;
+            }
+            if (exitCode != 0)
             {
                 LastProcessEventStatus = $"A thread remota terminou com código 0x{exitCode:X8}.";
                 return false;
@@ -430,14 +462,13 @@ internal sealed class MemoryReader : IDisposable
     public bool TryReadModule(out byte[]? bytes)
     {
         bytes = null;
-        if (!IsOpen || ModuleSize <= 0)
+        if (!IsOpen || !Addressing.ContainsRange(ModuleBase, ModuleSize))
         {
             return false;
         }
 
         var image = new byte[ModuleSize];
-        if (!NativeMethods.ReadProcessMemory(_handle, Addressing.ToIntPtr(ModuleBase), image, (nuint)image.Length, out var bytesRead) ||
-            bytesRead != (nuint)image.Length)
+        if (!TryReadBlock(ModuleBase, image))
         {
             return false;
         }
@@ -448,47 +479,46 @@ internal sealed class MemoryReader : IDisposable
 
     public void Dispose()
     {
-        if (IsOpen)
-        {
-            NativeMethods.CloseHandle(_handle);
-            _handle = IntPtr.Zero;
-        }
+        if (Interlocked.Exchange(ref _closed, 1) == 0) _handle.Dispose();
     }
 }
 
 internal static class NativeMethods
 {
     [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern IntPtr OpenProcess(uint desiredAccess, bool inheritHandle, uint processId);
+    internal static extern SafeProcessHandle OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, uint processId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool ReadProcessMemory(IntPtr process, IntPtr address, [Out] byte[] buffer, nuint size, out nuint bytesRead);
+    internal static extern bool ReadProcessMemory(SafeProcessHandle process, IntPtr address, ref byte buffer, nuint size, out nuint bytesRead);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool WriteProcessMemory(IntPtr process, IntPtr address, byte[] buffer, nuint size, out nuint bytesWritten);
+    internal static extern bool WriteProcessMemory(SafeProcessHandle process, IntPtr address, ref byte buffer, nuint size, out nuint bytesWritten);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    internal static extern uint WaitForSingleObject(SafeProcessHandle handle, uint milliseconds);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     internal static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool FlushInstructionCache(IntPtr process, IntPtr address, nuint size);
+    internal static extern bool FlushInstructionCache(SafeProcessHandle process, IntPtr address, nuint size);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool CloseHandle(IntPtr handle);
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern IntPtr VirtualAllocEx(IntPtr process, IntPtr address, nuint size, uint allocationType, uint protect);
+    internal static extern IntPtr VirtualAllocEx(SafeProcessHandle process, IntPtr address, nuint size, uint allocationType, uint protect);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool VirtualFreeEx(IntPtr process, IntPtr address, nuint size, uint freeType);
+    internal static extern bool VirtualFreeEx(SafeProcessHandle process, IntPtr address, nuint size, uint freeType);
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern IntPtr CreateRemoteThread(IntPtr process, IntPtr threadAttributes, nuint stackSize,
+    internal static extern IntPtr CreateRemoteThread(SafeProcessHandle process, IntPtr threadAttributes, nuint stackSize,
         IntPtr startAddress, IntPtr parameter, uint creationFlags, out uint threadId);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -504,6 +534,9 @@ internal static class NativeMethods
 
 internal static class Addressing
 {
-    public static bool IsPlausible(ulong value) => value >= 0x10000 && value <= 0x00007FFFFFFFFFFF;
+    private const ulong MaxAddress = 0x00007FFFFFFFFFFF;
+    public static bool IsPlausible(ulong value) => value >= 0x10000 && value <= MaxAddress;
+    internal static bool ContainsRange(ulong start, int length) =>
+        length > 0 && IsPlausible(start) && (ulong)(length - 1) <= MaxAddress - start;
     public static IntPtr ToIntPtr(ulong value) => new(unchecked((long)value));
 }

@@ -61,7 +61,7 @@ internal sealed class WorldEspLocator
     private EspMarker[] _mapMarkers = [];
     private Task? _scanTask;
     private ulong _world;
-    private ulong _namePoolModuleBase;
+    private MemoryReader? _namePoolOwner;
     private uint _palMonsterClassName;
     private uint _mapSpawnerBaseClassName;
     private string _resourceFilter = ResourceEspCatalog.All;
@@ -132,7 +132,7 @@ internal sealed class WorldEspLocator
                     string status = "A leitura dos indicadores foi interrompida.";
                     try
                     {
-                        result = Scan(memory, worldStorage, world, player, resources, selectedResource,
+                        result = Scan(generation, memory, worldStorage, world, player, resources, selectedResource,
                             pals, luckyPals, alphaPals, mapResources, selectedMapResource,
                             mapPals, mapLuckyPals, mapAlphaPals, out mapResult, out status);
                     }
@@ -163,7 +163,7 @@ internal sealed class WorldEspLocator
     public EspMarker[] Snapshot()
     {
         lock (_sync)
-            return [.. _markers.Where(marker => marker.VisibleOnOverlay)];
+            return [.. _markers];
     }
 
     public IReadOnlyList<EspMarker> MapSnapshot()
@@ -177,6 +177,7 @@ internal sealed class WorldEspLocator
         lock (_sync)
         {
             _world = 0;
+            _namePoolOwner = null;
             _featureMask = 0;
             _resourceFilter = ResourceEspCatalog.All;
             _markers = [];
@@ -188,14 +189,14 @@ internal sealed class WorldEspLocator
         }
     }
 
-    private EspMarker[] Scan(MemoryReader memory, ulong worldStorage, ulong world, ulong player,
+    private EspMarker[] Scan(int generation, MemoryReader memory, ulong worldStorage, ulong world, ulong player,
         bool resources, string resourceFilter, bool pals, bool luckyPals, bool alphaPals,
         bool mapResources, string mapResourceFilter, bool mapPals, bool mapLuckyPals, bool mapAlphaPals,
         out EspMarker[] mapMarkers, out string status)
     {
         mapMarkers = [];
         status = "Localizando recursos e Pals carregados…";
-        if (!TryGetClassNameIds(memory, out var palMonsterClass, out var mapSpawnerBaseClass))
+        if (!TryGetClassNameIds(generation, memory, out var palMonsterClass, out var mapSpawnerBaseClass))
         {
             status = "Não foi possível resolver as classes de Pals e recursos.";
             return [];
@@ -210,10 +211,13 @@ internal sealed class WorldEspLocator
         var markers = new List<EspMarker>();
         var header = new byte[0x28];
         var typeNameCache = new Dictionary<ulong, string>();
+        byte[]? fullChunk = null;
         for (var first = 0; first < count; first += FastTravelEditor.SlotsPerChunk)
         {
+            if (Volatile.Read(ref _generation) != generation || memory.HasExited) return [];
             var slots = Math.Min(FastTravelEditor.SlotsPerChunk, count - first);
-            var entries = new byte[slots * FastTravelEditor.ObjectSlotSize];
+            var size = slots * FastTravelEditor.ObjectSlotSize;
+            var entries = slots == FastTravelEditor.SlotsPerChunk ? fullChunk ??= new byte[size] : new byte[size];
             if (!memory.TryRead(chunks + (ulong)(first / FastTravelEditor.SlotsPerChunk) * 8, out ulong chunk) ||
                 !memory.TryReadBlock(chunk, entries))
             {
@@ -223,6 +227,7 @@ internal sealed class WorldEspLocator
 
             for (var slot = 0; slot < slots; slot++)
             {
+                if ((slot & 255) == 0 && Volatile.Read(ref _generation) != generation) return [];
                 var actor = BitConverter.ToUInt64(entries, slot * FastTravelEditor.ObjectSlotSize);
                 if (!Addressing.IsPlausible(actor) || !memory.TryReadBlock(actor, header) ||
                     BitConverter.ToInt32(header, 0x0C) != first + slot)
@@ -274,14 +279,16 @@ internal sealed class WorldEspLocator
         status = markers.Count == 0
             ? "Nenhum alvo carregado nas categorias selecionadas."
             : $"{markers.Count} indicador(es) localizado(s).";
-        return markers.ToArray();
+        return overlayMarkers;
     }
 
-    private bool TryGetClassNameIds(MemoryReader memory, out uint palMonsterClass, out uint mapSpawnerBaseClass)
+    private bool TryGetClassNameIds(int generation, MemoryReader memory, out uint palMonsterClass, out uint mapSpawnerBaseClass)
     {
+        palMonsterClass = mapSpawnerBaseClass = 0;
         lock (_sync)
         {
-            if (_namePoolModuleBase == memory.ModuleBase && _palMonsterClassName != 0 && _mapSpawnerBaseClassName != 0)
+            if (_generation != generation) return false;
+            if (_namePoolOwner == memory && _palMonsterClassName != 0 && _mapSpawnerBaseClassName != 0)
             {
                 palMonsterClass = _palMonsterClassName;
                 mapSpawnerBaseClass = _mapSpawnerBaseClassName;
@@ -297,7 +304,8 @@ internal sealed class WorldEspLocator
 
         lock (_sync)
         {
-            _namePoolModuleBase = memory.ModuleBase;
+            if (_generation != generation) return false;
+            _namePoolOwner = memory;
             _palMonsterClassName = palMonsterClass = ids["PalMonsterCharacter"];
             _mapSpawnerBaseClassName = mapSpawnerBaseClass = ids["PalMapObjectSpawnerBase"];
         }

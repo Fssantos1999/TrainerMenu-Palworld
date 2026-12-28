@@ -151,9 +151,35 @@ internal sealed partial class MainForm
         TextRenderer.DrawText(e.Graphics, detail, list.Font, meta, TextMain, flags | TextFormatFlags.HorizontalCenter);
         e.DrawFocusRectangle();
     }
+    private void BeginTravelOperation()
+    {
+        _travelBusy = true;
+        _noClipToggle.Enabled = _noClipReturn.Enabled = false;
+        _timer.Stop();
+        _connectButton.Enabled = _refreshFastTravelButton.Enabled = _travelButton.Enabled = false;
+        _minimapRefresh.Enabled = _minimapAction.Enabled = false;
+        _recoverPlayerNeedsButton.Enabled = _reviveDownedPalsButton.Enabled = false;
+        UpdatePalTravelControls();
+    }
+
+    private void EndTravelOperation()
+    {
+        _travelBusy = false;
+        if (IsDisposed || Disposing) return;
+        if (_closeAfterTravel)
+        {
+            _closeAfterTravel = false;
+            Close();
+            if (IsDisposed || Disposing) return;
+        }
+        _timer.Start();
+        RefreshState();
+        UpdateMinimapSelection();
+    }
+
     private void UpdatePalTravelControls()
     {
-        var ready = !_readingPalTravel && _connectButton.Enabled && _session.IsAttached && _session.RegistryAvailable;
+        var ready = !_travelBusy && _connectButton.Enabled && _session.IsAttached && _session.RegistryAvailable;
         _refreshPalTravel.Enabled = ready;
         _palTravelList.Enabled = ready && _palTravelList.Items.Count > 0;
         _teleportToPal.Enabled = ready && _palTravelList.SelectedItem is PalTravelTarget;
@@ -162,22 +188,18 @@ internal sealed partial class MainForm
 
     private async void RefreshPalTravel()
     {
-        if (_readingPalTravel || !_connectButton.Enabled || !_session.IsAttached || !_session.HasPlayer)
+        if (_travelBusy || !_connectButton.Enabled || !_session.IsAttached || !_session.HasPlayer)
             return;
 
-        _readingPalTravel = true;
-        _connectButton.Enabled = false;
-        _refreshFastTravelButton.Enabled = false;
-        _travelButton.Enabled = false;
+        BeginTravelOperation();
         _workNavigation!.Enabled = false;
-        _timer.Stop();
         _palTravelStatus.Text = "Procurando Pals selvagens no mundo carregado…";
         _palTravelStatus.ForeColor = TextMuted;
         var selectedInstance = (_palTravelList.SelectedItem as PalTravelTarget)?.Instance;
-        UpdatePalTravelControls();
         try
         {
             var targets = await Task.Run(_session.ListPalTravelTargets);
+            if (IsDisposed || Disposing) return;
             _palTravelList.BeginUpdate();
             try
             {
@@ -198,22 +220,21 @@ internal sealed partial class MainForm
         }
         catch (Exception ex)
         {
+            if (IsDisposed || Disposing) return;
             _palTravelList.Items.Clear();
             _palTravelStatus.Text = $"Falha ao atualizar a lista: {ex.Message}";
             _palTravelStatus.ForeColor = Warning;
         }
         finally
         {
-            _readingPalTravel = false;
-            _connectButton.Enabled = true;
-            _workNavigation!.Enabled = true;
-            _timer.Start();
-            RefreshState();
+            if (!IsDisposed && !Disposing) _workNavigation!.Enabled = true;
+            EndTravelOperation();
         }
     }
 
     private async void RefreshFastTravelDestinations()
     {
+        if (_travelBusy) return;
         if (!_session.IsAttached || !_session.HasPlayer)
         {
             _fastTravelStatus.Text = "Conecte o trainer ao personagem em um mundo solo antes de atualizar.";
@@ -222,12 +243,8 @@ internal sealed partial class MainForm
         }
 
         var previous = (_fastTravelSelector.SelectedItem as FastTravelDestination)?.GuidText;
-        _refreshFastTravelButton.Enabled = false;
-        _travelButton.Enabled = false;
-        _connectButton.Enabled = false;
-        UpdatePalTravelControls();
+        BeginTravelOperation();
         _fastTravelStatus.Text = "Lendo os ícones de viagem rápida ativos no mapa...";
-        _timer.Stop();
         try
         {
             var result = await Task.Run(() =>
@@ -235,6 +252,7 @@ internal sealed partial class MainForm
                 var success = _session.TryListFastTravelDestinations(out var destinations);
                 return (success, destinations);
             });
+            if (IsDisposed || Disposing) return;
             if (result.success)
             {
                 var items = result.destinations.ToList();
@@ -264,25 +282,20 @@ internal sealed partial class MainForm
         }
         catch (Exception ex)
         {
+            if (IsDisposed || Disposing) return;
             _fastTravelSelector.Items.Clear();
             _fastTravelStatus.Text = $"Falha ao ler o mapa: {ex.Message}";
             _fastTravelStatus.ForeColor = Warning;
         }
         finally
         {
-            if (_session.IsAttached)
-                _timer.Start();
-            _connectButton.Enabled = true;
-            UpdatePalTravelControls();
-            _refreshFastTravelButton.Enabled = _session.IsAttached && _session.RegistryAvailable;
-            RefreshTravelLists();
-            _fastTravelSelector.Enabled = _fastTravelSelector.Items.Count > 0 && _session.HasPlayer;
-            _travelButton.Enabled = _fastTravelSelector.SelectedItem is FastTravelDestination && _session.HasPlayer;
+            EndTravelOperation();
         }
     }
 
     private void TravelToSelectedDestination()
     {
+        if (_travelBusy || NoClipBlocksTravel(_fastTravelStatus)) return;
         if (_fastTravelSelector.SelectedItem is not FastTravelDestination destination)
         {
             _fastTravelStatus.Text = "Selecione um destino da lista.";

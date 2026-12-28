@@ -5,6 +5,9 @@ namespace TrainerMenuExternal;
 internal static class PalSpeciesNames
 {
     private static readonly Lazy<IReadOnlyDictionary<string, string>> Names = new(Load);
+    internal static IEnumerable<string> WildIds => Names.Value.Keys.Where(id =>
+        !id.Contains("Boss", StringComparison.OrdinalIgnoreCase) &&
+        !id.StartsWith("RAID_", StringComparison.OrdinalIgnoreCase));
 
     public static string GetDisplayName(string codename) =>
         Names.Value.TryGetValue(codename, out var displayName) ? displayName : codename;

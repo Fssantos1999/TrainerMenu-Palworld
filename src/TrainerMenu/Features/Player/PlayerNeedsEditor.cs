@@ -29,7 +29,13 @@ internal sealed class PlayerNeedsEditor
         return healthRecovered && hungerRecovered;
     }
 
-    public void Reset() => Status = "Conecte em um mundo solo para recuperar vida e fome.";
+    public void Reset()
+    {
+        _cachedFunctions = null;
+        _cachedStomachFunctions = null;
+        _cachedComponentStomachFunctions = null;
+        Status = "Conecte em um mundo solo para recuperar vida e fome.";
+    }
 
     private bool RecoverHealth(MemoryReader memory, ulong component, out string status)
     {

@@ -290,7 +290,7 @@ internal sealed partial class MainForm
         if (search.Length > 0)
             targets.RemoveAll(target => !target.Label.Contains(search, StringComparison.OrdinalIgnoreCase));
         _minimapSurface.SetFrame(playerPosition, targets);
-        if (force && !_readingMinimap)
+        if (force && !_travelBusy)
         {
             var source = _minimapCatalog is null ? "Carregando catálogo…" : MinimapPoiCatalog.Status;
             _minimapStatus.Text = $"{source}\nPontos do catálogo são referências. Nós carregados são validados no jogo.";
@@ -330,7 +330,7 @@ internal sealed partial class MainForm
         var target = _minimapSurface.SelectedTarget;
         _focusPlayer.Enabled = _lastMinimapPlayer is { } local && MinimapSurface.IsValidPosition(local);
         _focusDestination.Enabled = target is not null;
-        _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable && !_readingMinimap;
+        _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable && !_travelBusy;
         _minimapSelection.Text = "Clique em um marcador. Clique de novo para alternar pontos próximos.";
         if (target is not null)
         {
@@ -344,7 +344,7 @@ internal sealed partial class MainForm
         }
         _minimapAction.Enabled = (target?.Kind is MinimapTargetKind.FastTravel or MinimapTargetKind.Resource or MinimapTargetKind.CatalogPoi) &&
             (target.Kind != MinimapTargetKind.CatalogPoi || target.World != 0) &&
-            _session.IsAttached && _session.RegistryAvailable && !_readingMinimap &&
+            _session.IsAttached && _session.RegistryAvailable && !_travelBusy &&
             _lastMinimapPlayer is { } player && MinimapSurface.IsValidPosition(player);
         _minimapAction.Text = target?.Kind switch
         {
@@ -358,7 +358,7 @@ internal sealed partial class MainForm
 
     private async Task RefreshMinimapDestinations()
     {
-        if (_readingMinimap) return;
+        if (_travelBusy) return;
         if (!_session.IsAttached || !_session.HasPlayer)
         {
             _minimapStatus.Text = "Conecte ao personagem em um mundo solo antes de atualizar.";
@@ -366,13 +366,9 @@ internal sealed partial class MainForm
             return;
         }
 
-        _readingMinimap = true;
-        _minimapRefresh.Enabled = false;
-        _minimapAction.Enabled = false;
-        _connectButton.Enabled = false;
+        BeginTravelOperation();
         _minimapStatus.Text = "Atualizando os locais oficiais e os alvos carregados no mundo...";
         _minimapStatus.ForeColor = TextMuted;
-        _timer.Stop();
         try
         {
             var result = await Task.Run(() =>
@@ -380,6 +376,7 @@ internal sealed partial class MainForm
                 var success = _session.TryListFastTravelDestinations(out var destinations);
                 return (success, destinations);
             });
+            if (IsDisposed || Disposing) return;
             _minimapDestinations = result.success ? result.destinations.ToArray() : [];
             _minimapStatus.Text = result.success
                 ? $"{_minimapDestinations.Count(destination => destination.Position.LengthSquared() > 1)} ponto(s) oficial(is) com posição."
@@ -389,6 +386,7 @@ internal sealed partial class MainForm
         }
         catch (Exception ex)
         {
+            if (IsDisposed || Disposing) return;
             _minimapDestinations = [];
             _minimapStatus.Text = $"Falha ao atualizar destinos: {ex.Message}";
             _minimapStatus.ForeColor = Warning;
@@ -396,24 +394,16 @@ internal sealed partial class MainForm
         }
         finally
         {
-            _readingMinimap = false;
-            _connectButton.Enabled = true;
-            _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable;
-            if (_session.IsAttached) _timer.Start();
-            UpdateMinimapSelection();
+            EndTravelOperation();
         }
     }
 
     private async Task ExecuteMinimapAction()
     {
         var target = _minimapSurface.SelectedTarget;
-        if (target is null || !_minimapAction.Enabled || _readingMinimap) return;
+        if (target is null || !_minimapAction.Enabled || _travelBusy || NoClipBlocksTravel(_minimapStatus)) return;
 
-        _readingMinimap = true;
-        _minimapRefresh.Enabled = false;
-        _minimapAction.Enabled = false;
-        _connectButton.Enabled = false;
-        _timer.Stop();
+        BeginTravelOperation();
         _minimapSurface.Enabled = false;
         _minimapStatus.Text = $"Validando o destino {target.Label}...";
         _minimapStatus.ForeColor = TextMuted;
@@ -428,24 +418,22 @@ internal sealed partial class MainForm
                 MinimapTargetKind.CatalogPoi => _session.TeleportToMapPoint(target.Position, target.Label, target.World),
                 _ => false
             });
+            if (IsDisposed || Disposing) return;
             _minimapStatus.Text = target.Kind == MinimapTargetKind.FastTravel
                 ? _session.FastTravelStatus : _session.PalTravelStatus;
             _minimapStatus.ForeColor = success ? Success : Warning;
         }
         catch (Exception ex)
         {
+            if (IsDisposed || Disposing) return;
             _minimapStatus.Text = $"Falha ao teleportar: {ex.Message}";
             _minimapStatus.ForeColor = Warning;
         }
         finally
         {
-            _readingMinimap = false;
-            _connectButton.Enabled = true;
-            _minimapRefresh.Enabled = _session.IsAttached && _session.RegistryAvailable;
-            if (_session.IsAttached) _timer.Start();
-            _minimapSurface.Enabled = true;
-            RefreshMinimapFrame(force: false);
-            UpdateMinimapSelection();
+            if (!IsDisposed && !Disposing) _minimapSurface.Enabled = true;
+            EndTravelOperation();
+            if (!IsDisposed && !Disposing) RefreshMinimapFrame(force: false);
         }
     }
 

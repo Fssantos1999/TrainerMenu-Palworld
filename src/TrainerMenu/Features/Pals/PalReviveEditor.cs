@@ -90,7 +90,11 @@ internal sealed class PalReviveEditor
         return false;
     }
 
-    public void Reset() => Status = "Conecte em um mundo solo para reviver os Pals caídos.";
+    public void Reset()
+    {
+        _cachedFunctions = null;
+        Status = "Conecte em um mundo solo para reviver os Pals caídos.";
+    }
 
     private bool TryResolveFunctions(MemoryReader memory, out ulong isDying, out ulong reviveFromDying)
     {

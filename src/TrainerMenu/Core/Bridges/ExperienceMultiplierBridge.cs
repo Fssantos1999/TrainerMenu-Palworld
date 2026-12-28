@@ -135,6 +135,7 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
                         (rates >> 32) != 0 ? _view.ReadInt64(LastPartyExpOffset) : 0)
                     : DescribeWaitingForAward(rates),
                 8 => "O bridge parou durante a inicializa\u00E7\u00E3o; reinicie o jogo e conecte novamente.",
+                9 => "Não foi possível confirmar a proteção ou o cache da página de EXP. Reinicie o jogo.",
                 _ => _initializationStatus
             };
         }
@@ -177,9 +178,13 @@ internal sealed class ExperienceMultiplierBridge : IDisposable
 
     public void Dispose()
     {
-        Set(1.0f, 1.0f);
-        _view?.Dispose();
-        _mapping?.Dispose();
+        try { Set(1.0f, 1.0f); }
+        finally
+        {
+            _injected = false;
+            try { _view?.Dispose(); }
+            finally { _mapping?.Dispose(); }
+        }
     }
 }
 
