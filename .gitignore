@@ -22,3 +22,13 @@ artifacts/releases/
 *-x64/
 *-x64.zip
 *-Fontes.zip
+
+# Local credentials and signing files
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.pubxml.user

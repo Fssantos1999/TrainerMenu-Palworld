@@ -1,8 +1,8 @@
 # PalTrainer — Dark Amber
 
-**1.6.0-preview.9 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
+**1.6.0 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
 
-[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0-preview.9/PalTrainer-1.6.0-preview.9.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
+[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0/PalTrainer-1.6.0.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
 
 Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo solo. A versão Dark Amber unifica as nove abas e os seletores de inventário, kits, equipe, mapa e horário.
 
@@ -10,8 +10,10 @@ Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo
 
 ## Instalação e atualização
 
+Confira o SHA-256 do ZIP com o arquivo SHA256SUMS.txt do [release](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.0).
+
 1. Instale o **.NET Desktop Runtime 10 x64** e extraia o ZIP em uma pasta nova. Mantenha `PalTrainer.exe`, `PalTrainer.dll`, os arquivos JSON, `TrainerExpBridge_1_4_11.dll` e `Assets` juntos.
-2. Para usar os recursos da tabela abaixo, instale o UE4SS separadamente. Com o jogo fechado, copie as duas pastas de `ue4ss/Mods` do ZIP para `Pal/Binaries/Win64/ue4ss/Mods` dentro da instalação do Palworld. Preserve os outros mods.
+2. Para usar os recursos da tabela abaixo, instale o UE4SS separadamente. Com o jogo fechado, copie as pastas de `ue4ss/Mods` do ZIP para `Pal/Binaries/Win64/ue4ss/Mods` dentro da instalação do Palworld. Preserve os outros mods.
 3. Confira se cada módulo contém `enabled.txt` e `Scripts/main.lua`. O arquivo `enabled.txt` vazio é intencional.
 4. Carregue um mundo solo, abra `PalTrainer.exe` e clique em **Conectar ao jogo**. Retome o ciclo do relógio e desconecte antes de trocar de mundo.
 
@@ -19,9 +21,31 @@ Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo
 | --- | --- |
 | TrainerSkillSync | Sincronização dos ataques do Pal invocado |
 | TrainerWorldTime | Consulta do relógio, mudança de horário e pausa do ciclo |
+| TrainerNoClip | Voo sem colisão e turbo ajustável |
+| TrainerWildPal | Encontros selvagens experimentais. Requer species.txt e módulo v6 |
 | TrainerExpBridge_1_4_11.dll | Multiplicadores de EXP. A DLL fica ao lado do executável |
 
 A atualização preserva os dados em `%LOCALAPPDATA%/TrainerMenu`. O trainer verifica o executável do jogo antes de habilitar as operações. Outras builds e servidores multiplayer não são suportados.
+
+## Gerador de Pals selvagens (experimental)
+
+Em **Visão geral → Gerador de Pals selvagens**, selecione uma das 304 espécies e o nível. Fique a pé em terreno aberto, desligue o NoClip e clique uma vez em **Gerar Pal**. O alvo fica 5 m à frente. O padrão é Lamball nível 10. O encontro acontece no mundo e não adiciona o Pal à Palbox.
+
+Use o módulo do ZIP com `species.txt` na raiz de `TrainerWildPal`. Após reiniciar o jogo, confira `[TrainerWildPal] v6 ready` no log do UE4SS. Se a resposta demorar, confira o local antes de repetir. O encontro pode continuar carregado mesmo longe do personagem. Evite gerar vários Pals em sequência.
+
+## NoClip
+
+O módulo TrainerNoClip v3 acompanha o ZIP. Desative o voo perto do chão antes de trocar de mundo ou reiniciar os mods.
+
+Em um mundo solo, fique a pé no chão e selecione **Visão geral → Personagem → Ativar NoClip**. Aguarde a confirmação do jogo. Use as teclas normais de movimento, **PgUp** para subir e **PgDn** para descer.
+
+Em **Turbo · Shift (×)**, use **−** e **+** para ajustar em passos de 0,25 ou digite um valor entre 1 e 50 e pressione **Enter**. O padrão ao abrir o trainer é **2×**. Você pode ajustar durante o voo. O painel confirma o valor quando o módulo responde. O multiplicador vale para todas as direções enquanto **Shift** estiver pressionado. Soltar a tecla retoma o voo normal.
+
+Comece em uma área aberta e aumente aos poucos. Com turbo alto, você pode atravessar uma região antes que o terreno seja carregado. Depois de atualizar o módulo, reinicie o jogo e confira se o log do UE4SS mostra `[TrainerNoClip] v3 ready`.
+
+- Para encerrar no destino, aproxime-se do chão em uma área livre e clique em **Desativar NoClip**. Se o jogo rejeitar a posição, o módulo tenta voltar à origem.
+- **Voltar à origem** encerra o voo e solicita o retorno ao ponto de partida. Ao perder contato com o trainer, o módulo tenta a mesma recuperação enquanto o personagem original ainda é válido.
+- Desative o voo antes de montar, viajar, sair do mundo ou reiniciar os mods. O retorno depende do terreno carregado. Não encerre o voo em altura.
 
 ## Horário do mundo
 
@@ -54,13 +78,13 @@ Em **Meus kits**, monte uma lista de itens e salve a combinação. Se a aplicaç
 
 ![Três campos editáveis com golpes distintos no tema Dark Amber](docs/ataques.png)
 
-A prévia 1.6.0-preview.9 corrige o fundo branco e a sobreposição de nomes ao alternar ataques ou editar passivas. A edição de texto fica a cargo do Windows. O trainer desenha a borda e a seta sem cobrir o campo. A busca e o preenchimento automático continuam disponíveis.
+O tema Dark Amber corrige o fundo branco e a sobreposição de nomes ao alternar ataques ou editar passivas. A edição de texto fica a cargo do Windows. O trainer desenha a borda e a seta sem cobrir o campo. A busca e o preenchimento automático continuam disponíveis.
 
 Selecione um Pal, escolha até três golpes distintos e clique em **Aplicar ataques**. **Salvar perfil** guarda a combinação localmente. Os perfis pertencem ao indivíduo selecionado.
 
 Os menus **•••** reúnem sugestão de golpes, desfazer edição, editar cópia e excluir perfil. **Reaplicar** repete a solicitação de atualização da IA com a combinação atual.
 
-O catálogo contém 406 ataques. Os IDs foram alinhados ao dump UE4SS da build suportada. Perfis antigos são convertidos pelo nome original do golpe ao serem carregados. Golpes exclusivos podem depender de animações e comportamentos da espécie, mesmo quando o ID é válido.
+Dos 406 IDs catalogados, 342 estão disponíveis para seleção. Para substituir um ataque indisponível, use **Editar cópia**. Os IDs foram alinhados ao dump UE4SS da build suportada. Perfis antigos são convertidos pelo nome original do golpe ao serem carregados. Golpes exclusivos podem depender de animações e comportamentos da espécie, mesmo quando o ID é válido.
 
 ### Sincronização automática
 
@@ -111,10 +135,10 @@ dotnet publish .\src\TrainerMenu\PalTrainer.csproj -c Release --self-contained f
 if ($LASTEXITCODE -ne 0) { throw "Falha na publicação do trainer." }
 
 New-Item -ItemType Directory -Force .\artifacts\windows-x64\ue4ss\Mods | Out-Null
-Copy-Item .\ue4ss\TrainerSkillSync,.\ue4ss\TrainerWorldTime .\artifacts\windows-x64\ue4ss\Mods -Recurse -Force
+Copy-Item .\ue4ss\TrainerSkillSync,.\ue4ss\TrainerWorldTime,.\ue4ss\TrainerNoClip,.\ue4ss\TrainerWildPal .\artifacts\windows-x64\ue4ss\Mods -Recurse -Force
 ```
 
-Confira a presença do executável, da DLL de EXP, de Assets/T_WorldMap.png, de Assets/MapData/pois.json e dos dois módulos Lua no pacote. A publicação do projeto C# não instala os módulos na pasta do jogo.
+Confira a presença do executável, da DLL de EXP, de Assets/T_WorldMap.png, de Assets/MapData/pois.json e dos quatro módulos Lua no pacote. A publicação do projeto C# não instala os módulos na pasta do jogo.
 
 O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido nesta versão da aplicação. Consulte também o [workflow de compilação](.github/workflows/windows.yml).
 
@@ -131,6 +155,7 @@ O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido n
 | src/TrainerMenu/Assets | Mapa, ícones e dados locais |
 | src/TrainerExpBridge | Bridge de EXP em C# com Native AOT |
 | ue4ss/TrainerWorldTime | Leitura e controle do ciclo de dia e noite |
+| ue4ss/TrainerNoClip | Voo e restauração da colisão na thread do jogo |
 | ue4ss/TrainerSkillSync | Sincronização dos ataques na thread do jogo |
 
 A interface delega as operações à sessão e aos editores de cada recurso. As operações de memória verificam o perfil e as condições exigidas pelo recurso. A sincronização de ataques combina a edição externa em C# com a notificação pelo UE4SS.
@@ -144,7 +169,7 @@ A interface delega as operações à sessão e aos editores de cada recurso. As 
 | Assets/InventoryIcons/ID.png | Ícones de itens ao lado do executável |
 | ue4ss/Mods/TrainerSkillSync/request.txt | Solicitação transitória de sincronização na pasta do jogo |
 
-Na ausência de um ícone, a interface usa o símbolo da categoria.
+O ZIP não inclui os PNGs individuais dos itens. Na ausência de um ícone, a interface usa o símbolo da categoria.
 
 ## Compatibilidade e diagnóstico
 

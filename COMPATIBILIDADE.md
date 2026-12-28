@@ -1,4 +1,4 @@
-# Compatibilidade — PalTrainer 1.6.0-preview.9
+# Compatibilidade — PalTrainer 1.6.0
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
 
@@ -38,3 +38,9 @@ Extraia o ZIP completo. A distribuição exige .NET Desktop Runtime 10 x64. Mant
 Para os controles de horário, instale ue4ss/Mods/TrainerWorldTime. Para sincronizar ataques, instale ue4ss/Mods/TrainerSkillSync na pasta de mods do UE4SS do jogo. Reinicie os mods ou o jogo e aplique a combinação para registrar o Pal. Golpes exclusivos podem depender da espécie.
 
 Favoritos, kits e perfis permanecem em %LOCALAPPDATA%/TrainerMenu.
+
+## Módulos da versão 1.6.0
+
+- TrainerNoClip v3 controla o voo. A interface e a renovação de sessão foram verificadas offline. O limite de 50× não foi validado em todos os terrenos.
+- TrainerWildPal v6 exige o novo formato de pedido. Atualize o aplicativo e o módulo juntos. O teste do v5 confirmou um Lamball selvagem nível 10, mas o painel indicou tempo esgotado. O v6 passou em simulação com grupo válido e inválido. A confirmação no jogo, a distância inicial do Pal e o descarregamento do encontro seguem pendentes.
+- Os perfis antigos continuam legíveis. Golpes indisponíveis precisam ser substituídos para aplicar o perfil. A passiva Sorte usa o ID Rare.

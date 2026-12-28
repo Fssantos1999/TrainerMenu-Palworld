@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.6.0 — NoClip e encontros selvagens
+
+### Novidades
+
+- NoClip em mundo solo. Use PgUp e PgDn para mudar de altura e segure Shift para ativar o turbo de 1× a 50×. O padrão é 2×.
+- Gerador experimental de Pals selvagens com 304 espécies no catálogo, nível configurável e alvo a 5 m à frente. Gera um encontro no mundo, sem inserir o Pal na Palbox.
+
+### Melhorias
+
+- O catálogo mantém 406 IDs para leitura e oferece 342 ataques selecionáveis. Use **Editar cópia** para substituir golpes indisponíveis em perfis antigos.
+- O mapa suspende a atualização durante viagens. A sessão trata a perda do personagem e o encerramento do processo.
+
+### Correções
+
+- A edição de passivas valida os identificadores na tabela do jogo. A passiva Sorte mantém o ID interno Rare.
+- Os seletores de golpes excluem entradas sem nome válido, incluindo os textos provisórios pt-BR_Text.
+- O gerador aguarda um grupo válido antes de solicitar o encontro.
+
+### Compatibilidade
+
+O módulo TrainerWildPal v6 exige o aplicativo atualizado. O encontro ainda pode permanecer carregado longe do jogador.
+
 ## 1.6.0-preview.9 — Correção dos seletores editáveis
 
 - Corrige o fundo branco e o texto sobreposto nos campos de ataques e passivas do Dark Amber.
