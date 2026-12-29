@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.6.2](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.2) — Gerador de Pals e interface Dark Amber
+
+Esta versão reúne as alterações desde a [1.6.0](https://github.com/Fssantos1999/TrainerMenu-Palworld/compare/v1.6.0...v1.6.2), incluindo a revisão de catálogo da 1.6.1, que não teve pacote público separado.
+
+### Novidades
+
+- Perfis com sexo, estrelas, IVs, até quatro passivas e três ataques. Lucky e Alpha são experimentais.
+- Até três encontros por pedido, com confirmação individual e interrupção na primeira falha. Alpha é limitado a um Pal.
+- Pesquisa por nome, ID, elemento ou número da Paldeck. Favoritos, sorteio filtrado, modelos locais e histórico dos últimos 30 pedidos confirmados.
+
+### Melhorias
+
+- A Visão geral usa colunas independentes. Com dois painéis por linha e sem filtros, o gerador fica abaixo de Progressão.
+- O editor agrupa atributos, destino, IVs e habilidades. A indicação de 5 m fica junto da quantidade. Os rótulos distinguem o ataque à distância do ataque corpo a corpo.
+- Rodapé fixo, ícones nos títulos, navegação por teclado e ajustes de espaçamento no inventário, na equipe, no horário e no mapa.
+
+### Correções
+
+- Anubis, Sekhmet e Suzaku voltam a exibir o nome. A confirmação do jogo aceita diferenças de maiúsculas e minúsculas no identificador da espécie.
+- O módulo verifica o personagem, o mundo solo e a condição de movimento antes do envio. Durante o pedido, o trainer bloqueia o NoClip e o teleporte.
+- O gerador descarta respostas antigas, avisa sobre o intervalo entre pedidos e impede que duas instâncias atualizadas gravem ao mesmo tempo.
+
+### Atualização da 1.6.0
+
+Instale o **TrainerWildPal v8** do ZIP com `species.txt` e `advanced.tsv`. O catálogo passou de 304 para 297 opções. Sete registros incompletos agora ficam apenas para consulta. O [guia do gerador](docs/gerador-pals.md) detalha a análise desses registros e dos outros 19 identificadores investigados.
+
 ## 1.6.0 — NoClip e encontros selvagens
 
 ### Novidades

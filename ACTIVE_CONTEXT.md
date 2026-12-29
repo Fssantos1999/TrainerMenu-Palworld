@@ -1,11 +1,11 @@
 # Active context
 
-PalTrainer 1.6.0 — Dark Amber. Windows x64, Steam build 27405241, solo.
-The Windows Forms UI shares DarkAmber and AmberFilter. UI smoke coverage includes nine pages, catalog filters, selection, formatting, profile migration and undo.
-TrainerSkillSync handles registered solo Pals and checks cooldowns after common attacks. Skill execution depends on target and species.
-TrainerWorldTime uses a renewable pause with automatic release. Resume the cycle before restarting UE4SS.
-Set ATTACK_PREVIEW to a writable PNG path before running UiSmoke to exercise repeated attack selection and check contrast. Local smoke tests passed. Full gameplay regression for the visual update remains outstanding.
+PalTrainer 1.6.2 — Dark Amber. Windows x64, Steam build 27405241, solo. See README.md, COMPATIBILIDADE.md and docs/gerador-pals.md for installation, supported builds and the species audit.
 
-The framework-dependent x64 ZIP requires .NET Desktop Runtime 10 x64. Build the Native AOT EXP bridge first. Ship TrainerSkillSync, TrainerWorldTime, TrainerNoClip v3 and TrainerWildPal v6, including species.txt. Keep the module and app versions together.
-Release build and offline UiSmoke passed. NoClip uses a renewable lease with Shift turbo 1–50x. Check streaming at high speed in gameplay. Only 342 of 406 attack IDs are selectable in this build. Passive IDs are checked against the loaded table.
-Wild encounters are experimental. The v5 solo test created one unowned level 10 Lamball, but timed out in the UI. It remained loaded over 1 km away. The v6 confirmation passed offline with valid and invalid group simulations. Live confirmation, initial distance and encounter lifetime remain unverified. Do not reuse older prototypes.
+Build the EXP bridge with Native AOT first. Publish the framework-dependent app for .NET Desktop Runtime 10 x64 and ship TrainerSkillSync, TrainerWorldTime, TrainerNoClip v3 and TrainerWildPal v8 together. The v8 module requires species.txt and advanced.tsv. Never distribute transient request, result or lock files.
+
+WildPalCatalog.tsv provides 288 numbered entries with optional profiles and 9 simple event encounters. The other 332 records are read-only. Retain the solo, ownership, group and session checks. Do not replay a dispatched request or destroy its spawner after dispatch. Profiles, favorites and the last 30 confirmed requests stay local.
+
+The overview has independent columns. The editor keeps the location beside quantity, distinguishes the attack IVs and uses a fixed footer. UiSmoke covers nine pages, keyboard order, compact layout, catalog parity and file contention. The preview pass now focuses the initial inventory filter explicitly. Lua 5.4 mocks cover encounter validation, cancellation and NoClip restoration.
+
+Remaining validation: native 125% and 150% scaling, live advanced encounters, retention after capture and reload, and world streaming at high NoClip speeds. The offline suite cannot establish these. Resume the clock and turn off NoClip before restarting mods.

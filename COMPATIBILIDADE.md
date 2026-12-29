@@ -1,6 +1,20 @@
-# Compatibilidade — PalTrainer 1.6.0
+# Compatibilidade — PalTrainer 1.6.2
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
+
+## Gerador de Pals
+
+| Recurso | Suporte na 1.6.2 |
+| --- | --- |
+| Geração simples | 288 entradas numeradas e 9 criaturas de evento |
+| Perfis personalizados | 288 entradas numeradas. Requerem TrainerWildPal v8 com `advanced.tsv` |
+| Alpha | Uma unidade, usando a forma de campo da espécie base |
+| Torres, raids e registros incompletos | Apenas consulta |
+| Distância | Alvo de 5 m. A confirmação aceita de 4,75 a 5,25 m no plano horizontal |
+
+Ao atualizar da 1.6.0, substitua o módulo do gerador pelo do ZIP e confira `[TrainerWildPal] v8 ready` no log do UE4SS. A verificação de arquivos do pacote inclui `species.txt` e `advanced.tsv`.
+
+A suíte Lua simula a seleção de 297 IDs disponíveis, a recusa de 332 registros de consulta e a interrupção de pedidos. Esses testes não comprovam os efeitos visuais de Lucky, o uso das habilidades em combate, a captura ou a persistência após recarregar o mundo. Consulte o [guia do gerador](docs/gerador-pals.md).
 
 ## Perfil do executável
 
@@ -27,15 +41,13 @@ A aplicação local apresentou NU1900 por indisponibilidade da auditoria NuGet. 
 
 ## Dark Amber
 
-A correção da 1.6.0-preview.9 é visual. Não altera os IDs, os perfis salvos ou os módulos do jogo. Na atualização da prévia .8, substitua os arquivos do aplicativo com o trainer fechado. Os módulos da .8 podem ser mantidos.
-
-Os testes de interface cobrem navegação nas nove abas, filtros, seletores editáveis e migração de perfis. O relógio foi testado no mundo solo com pausa, retomada e liberação por perda de conexão. A execução de SeaGush e FlareArrow foi observada no Surfent Terra. Isso não confirma todas as combinações de espécie e golpe. A prévia visual não passou por regressão completa em jogo.
+A suíte WinForms percorre as nove abas e verifica os filtros de inventário, a migração de perfis e a ordem de foco no editor de encontros. O editor foi conferido a 96 DPI, com larguras de 470 a 696 px. As escalas nativas de 125% e 150% e a regressão completa em jogo permanecem pendentes.
 
 ## Instalação
 
 Extraia o ZIP completo. A distribuição exige .NET Desktop Runtime 10 x64. Mantenha a DLL de EXP e os assets junto de PalTrainer.exe.
 
-Para os controles de horário, instale ue4ss/Mods/TrainerWorldTime. Para sincronizar ataques, instale ue4ss/Mods/TrainerSkillSync na pasta de mods do UE4SS do jogo. Reinicie os mods ou o jogo e aplique a combinação para registrar o Pal. Golpes exclusivos podem depender da espécie.
+Com o jogo fechado, copie as quatro pastas de `ue4ss/Mods` do pacote para `Pal/Binaries/Win64/ue4ss/Mods` na instalação do jogo. Preserve os demais mods. O UE4SS é instalado separadamente.
 
 Favoritos, kits e perfis permanecem em %LOCALAPPDATA%/TrainerMenu.
 

@@ -1,16 +1,22 @@
 # PalTrainer — Dark Amber
 
-**1.6.0 · Palworld Steam 27405241 · Windows x64 · Mundo solo**
+**Versão 1.6.2 · Windows x64 · Palworld Steam 27405241 · Mundo solo**
 
-[Baixar PalTrainer para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.0/PalTrainer-1.6.0.zip) · [Histórico](CHANGELOG.md) · [Compatibilidade](COMPATIBILIDADE.md) · [Reportar problema](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues)
+[Baixar PalTrainer 1.6.2 para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.2/PalTrainer-1.6.2.zip) · [SHA-256](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.6.2/SHA256SUMS.txt) · [Notas da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.2) · [Compatibilidade](COMPATIBILIDADE.md) · [Histórico](CHANGELOG.md)
 
-Aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo solo. A versão Dark Amber unifica as nove abas e os seletores de inventário, kits, equipe, mapa e horário.
+O PalTrainer é um aplicativo em C# e Windows Forms para gerenciar o personagem, a equipe e o mundo solo. Na versão 1.6.2, o [Gerador de Pals](docs/gerador-pals.md) ganhou perfis, favoritos e geração em sequência. A interface Dark Amber mantém as ações de configuração visíveis mesmo quando a janela precisa de rolagem.
+
+**Atualização da 1.6.0** — Substitua também a pasta `TrainerWildPal` pela versão do ZIP. O módulo v8 lê as regras de perfil em `advanced.tsv`. A versão anterior do módulo não processa esses pedidos.
 
 ![Visão geral do PalTrainer com o tema Dark Amber](docs/dark-amber.png)
 
 ## Instalação e atualização
 
-Confira o SHA-256 do ZIP com o arquivo SHA256SUMS.txt do [release](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.0).
+Baixe `PalTrainer-1.6.2.zip` e `SHA256SUMS.txt` na [página da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.2). Na pasta de download, execute o comando abaixo no PowerShell e compare o resultado com o hash publicado antes de extrair o pacote.
+
+```powershell
+(Get-FileHash .\PalTrainer-1.6.2.zip -Algorithm SHA256).Hash
+```
 
 1. Instale o **.NET Desktop Runtime 10 x64** e extraia o ZIP em uma pasta nova. Mantenha `PalTrainer.exe`, `PalTrainer.dll`, os arquivos JSON, `TrainerExpBridge_1_4_11.dll` e `Assets` juntos.
 2. Para usar os recursos da tabela abaixo, instale o UE4SS separadamente. Com o jogo fechado, copie as pastas de `ue4ss/Mods` do ZIP para `Pal/Binaries/Win64/ue4ss/Mods` dentro da instalação do Palworld. Preserve os outros mods.
@@ -22,16 +28,27 @@ Confira o SHA-256 do ZIP com o arquivo SHA256SUMS.txt do [release](https://githu
 | TrainerSkillSync | Sincronização dos ataques do Pal invocado |
 | TrainerWorldTime | Consulta do relógio, mudança de horário e pausa do ciclo |
 | TrainerNoClip | Voo sem colisão e turbo ajustável |
-| TrainerWildPal | Encontros selvagens experimentais. Requer species.txt e módulo v6 |
+| TrainerWildPal v8 | Geração de Pals no mundo solo. Mantenha `species.txt` e `advanced.tsv` na raiz do módulo. |
 | TrainerExpBridge_1_4_11.dll | Multiplicadores de EXP. A DLL fica ao lado do executável |
 
 A atualização preserva os dados em `%LOCALAPPDATA%/TrainerMenu`. O trainer verifica o executável do jogo antes de habilitar as operações. Outras builds e servidores multiplayer não são suportados.
 
-## Gerador de Pals selvagens (experimental)
+## Gerador de Pals (experimental)
 
-Em **Visão geral → Gerador de Pals selvagens**, selecione uma das 304 espécies e o nível. Fique a pé em terreno aberto, desligue o NoClip e clique uma vez em **Gerar Pal**. O alvo fica 5 m à frente. O padrão é Lamball nível 10. O encontro acontece no mundo e não adiciona o Pal à Palbox.
+![Gerador de Pals com busca, filtros, favoritos e biblioteca](docs/gerador-pals.png)
 
-Use o módulo do ZIP com `species.txt` na raiz de `TrainerWildPal`. Após reiniciar o jogo, confira `[TrainerWildPal] v6 ready` no log do UE4SS. Se a resposta demorar, confira o local antes de repetir. O encontro pode continuar carregado mesmo longe do personagem. Evite gerar vários Pals em sequência.
+Em **Visão geral → Gerador de Pals**, procure uma espécie pelo nome, elemento, ID interno ou número da Paldeck. A busca `#005B`, por exemplo, seleciona Fuack Ignis. O catálogo oferece 288 espécies numeradas e 9 criaturas de evento. As criaturas de evento aceitam apenas a geração simples.
+
+1. Com o NoClip desligado, fique a pé em terreno aberto. A seleção inicial é Lamball, nível 10.
+2. Para uma espécie numerada, abra **Configurar**. Escolha sexo, estrelas, IVs, passivas e ataques. Deixe os valores em **Natural** ou as listas vazias para manter a escolha do jogo.
+3. Clique em **Aplicar perfil** para usar a configuração. Se quiser reutilizá-la, preencha o nome do modelo e clique em **Salvar e aplicar**. Essa etapa ainda não gera o Pal.
+4. Clique em **Gerar Pal** uma vez e aguarde a confirmação. O primeiro Pal aparece no mundo, com alvo a 5 m à sua frente. Para adicioná-lo à Palbox, é preciso capturá-lo.
+
+O perfil permite até três encontros sequenciais. Alpha aceita apenas uma unidade e não pode ser combinado com Lucky. Se o lote parar, confira o contador de confirmações e os Pals no local antes de repetir. Um encontro pode continuar carregado longe do personagem.
+
+**Sortear** troca a seleção dentro dos filtros. A estrela marca favoritos. **Biblioteca** recupera modelos e os últimos 30 pedidos confirmados. Trocar de espécie restaura o perfil natural.
+
+[Ver o editor, os limites e a auditoria do catálogo](docs/gerador-pals.md)
 
 ## NoClip
 
@@ -138,7 +155,9 @@ New-Item -ItemType Directory -Force .\artifacts\windows-x64\ue4ss\Mods | Out-Nul
 Copy-Item .\ue4ss\TrainerSkillSync,.\ue4ss\TrainerWorldTime,.\ue4ss\TrainerNoClip,.\ue4ss\TrainerWildPal .\artifacts\windows-x64\ue4ss\Mods -Recurse -Force
 ```
 
-Confira a presença do executável, da DLL de EXP, de Assets/T_WorldMap.png, de Assets/MapData/pois.json e dos quatro módulos Lua no pacote. A publicação do projeto C# não instala os módulos na pasta do jogo.
+Confira a presença do executável, da DLL de EXP, de `Assets/T_WorldMap.png`, de `Assets/MapData/pois.json` e dos quatro módulos Lua no pacote. A publicação do projeto C# não instala os módulos na pasta do jogo.
+
+Com Lua 5.4 disponível, rode `lua tools/WildPalSmoke.lua` e `lua tools/NoClipSmoke.lua` na raiz do repositório. Os testes usam objetos simulados e não enviam pedidos ao jogo.
 
 O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido nesta versão da aplicação. Consulte também o [workflow de compilação](.github/workflows/windows.yml).
 
@@ -157,6 +176,7 @@ O nome TrainerExpBridge_1_4_11.dll identifica a versão do bridge e é mantido n
 | ue4ss/TrainerWorldTime | Leitura e controle do ciclo de dia e noite |
 | ue4ss/TrainerNoClip | Voo e restauração da colisão na thread do jogo |
 | ue4ss/TrainerSkillSync | Sincronização dos ataques na thread do jogo |
+| ue4ss/TrainerWildPal | Validação da espécie e do perfil, geração e confirmação do encontro |
 
 A interface delega as operações à sessão e aos editores de cada recurso. As operações de memória verificam o perfil e as condições exigidas pelo recurso. A sincronização de ataques combina a edição externa em C# com a notificação pelo UE4SS.
 
@@ -166,6 +186,7 @@ A interface delega as operações à sessão e aos editores de cada recurso. As 
 | --- | --- |
 | %LOCALAPPDATA%/TrainerMenu/Inventory.json | Favoritos, histórico e kits |
 | %LOCALAPPDATA%/TrainerMenu/PalActiveSkillProfiles.json | Perfis de ataques por Pal |
+| %LOCALAPPDATA%/TrainerMenu/WildPals.json | Favoritos, modelos e histórico do gerador |
 | Assets/InventoryIcons/ID.png | Ícones de itens ao lado do executável |
 | ue4ss/Mods/TrainerSkillSync/request.txt | Solicitação transitória de sincronização na pasta do jogo |
 
@@ -175,7 +196,7 @@ O ZIP não inclui os PNGs individuais dos itens. Na ausência de um ícone, a in
 
 O suporte é restrito à build indicada e a mundos solo. O reconhecimento da build e a leitura das estruturas foram conferidos nesse ambiente. A execução dos recursos nesta atualização ainda requer validação em gameplay. O estado dos recursos e os limites estão em [COMPATIBILIDADE.md](COMPATIBILIDADE.md).
 
-Ao abrir uma issue, informe a versão do trainer, a build do jogo, o recurso utilizado, os passos para reproduzir e a mensagem apresentada. Para problemas nos ataques, inclua a espécie, os golpes selecionados e se o Pal estava invocado. Revise os logs antes de anexá-los.
+Ao [abrir uma issue](https://github.com/Fssantos1999/TrainerMenu-Palworld/issues), informe a versão do trainer, a build do jogo, o recurso utilizado, os passos para reproduzir e a mensagem apresentada. Para problemas nos ataques, inclua a espécie, os golpes selecionados e se o Pal estava invocado. Revise os logs antes de anexá-los.
 
 ## Dados e créditos
 
