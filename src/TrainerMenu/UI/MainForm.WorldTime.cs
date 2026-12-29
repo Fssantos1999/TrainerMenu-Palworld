@@ -59,6 +59,7 @@ internal sealed partial class MainForm
         _hourPicker.Items.AddRange(Enumerable.Range(0, 24).Select(h => $"{h:00}:00").ToArray());
         _hourPicker.SelectedIndex = 12;
         card.Controls.AddRange([_dayButton, _nightButton, _applyHour, _readClock, _hourPicker, _freezeTime, _resumeTime, status]);
+        SetTabSequence(_dayButton, _nightButton, _hourPicker, _applyHour, _freezeTime, _resumeTime, _readClock);
         void Arrange()
         {
             int margin = card.LogicalToDeviceUnits(18), gap = card.LogicalToDeviceUnits(10);

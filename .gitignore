@@ -17,6 +17,11 @@
 *.cache
 .analysis_tmp/
 
+# UE4SS runtime communication
+ue4ss/**/request.txt
+ue4ss/**/request.lock
+ue4ss/**/result.txt
+
 # Generated release packages
 artifacts/releases/
 *-x64/

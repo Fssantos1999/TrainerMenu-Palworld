@@ -153,6 +153,8 @@ internal sealed partial class MainForm
         StyleSecondaryButton(kits);
         kits.Click += (_, _) => ShowInventoryKits();
         actions.Controls.AddRange([quick, kits]);
+        SetTabSequence(_favoriteItem, _inventoryAddOperation, _inventoryRemoveOperation,
+            _inventorySetTotalOperation, _inventoryItemCountInput, quick, _addInventoryItemButton, kits);
         actions.SizeChanged += (_, _) =>
         {
             var width = Math.Max(150, actions.ClientSize.Width - 36);
@@ -210,13 +212,14 @@ internal sealed partial class MainForm
         var dialog = new Form
         {
             Text = "Kits do inventário", ClientSize = new Size(600, 465), BackColor = Card,
+            AutoScaleDimensions = new SizeF(96, 96), AutoScaleMode = AutoScaleMode.Dpi, AutoScroll = true,
             ForeColor = TextMain, StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false
         };
         var kits = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Kit salvo" };
         kits.Items.Add("Novo kit");
         kits.Items.AddRange(_library.Kits.Keys.Order().ToArray());
-        var name = new TextBox { PlaceholderText = "Nome do kit", MaxLength = 50 };
+        var name = new TextBox { PlaceholderText = "Nome do kit", MaxLength = 50, BorderStyle = BorderStyle.FixedSingle };
         var choice = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDownList, FormattingEnabled = true,
             AutoCompleteSource = AutoCompleteSource.ListItems, AutoCompleteMode = AutoCompleteMode.SuggestAppend };
         choice.Format += (_, e) =>
@@ -225,8 +228,9 @@ internal sealed partial class MainForm
         };
         choice.Items.AddRange(items.Values.OrderBy(InventoryNames.Display, InventoryNames.SortOrder).ToArray());
         choice.SelectedItem = _inventoryItemList.SelectedItem;
-        var quantity = new NumericUpDown { Minimum = 1, Maximum = 9999, Value = Math.Max(1, _inventoryItemCountInput.Value) };
-        var lines = new ListBox { IntegralHeight = false, HorizontalScrollbar = true };
+        var quantity = new NumericUpDown { Minimum = 1, Maximum = 9999, Value = Math.Max(1, _inventoryItemCountInput.Value),
+            BorderStyle = BorderStyle.FixedSingle };
+        var lines = new ListBox { IntegralHeight = false, HorizontalScrollbar = true, BorderStyle = BorderStyle.FixedSingle };
         var entries = new Dictionary<string, int>();
         var feedback = MakeLabel("Selecione um item e defina a quantidade.", 9, FontStyle.Regular, TextMuted);
         feedback.SetBounds(18, 365, 564, 43);
@@ -246,16 +250,19 @@ internal sealed partial class MainForm
             return button;
         }
         Place(kits, 18, 18, 215);
-        Place(name, 245, 18, 337);
+        Place(name, 245, 18 + (kits.Height - name.PreferredHeight) / 2, 337);
         Place(choice, 18, 65, 313);
-        Place(quantity, 340, 65, 80);
+        choice.DropDownWidth = dialog.LogicalToDeviceUnits(564);
+        kits.DropDownWidth = dialog.LogicalToDeviceUnits(400);
+        Place(quantity, 340, 65 + (choice.Height - quantity.PreferredHeight) / 2, 80);
         Place(lines, 18, 112, 564, 195);
-        var include = ButtonAt("Incluir / atualizar", 430, 60, 152);
+        var include = ButtonAt("Incluir / atualizar", 430, 65 + (choice.Height - 34) / 2, 152);
         var remove = ButtonAt("Retirar do kit", 18, 318, 140);
         var delete = ButtonAt("Excluir kit salvo", 434, 318, 148);
         var save = ButtonAt("Salvar kit", 18, 412, 152);
         var apply = ButtonAt("Adicionar ao inventário", 350, 412, 232);
         StylePrimaryButton(apply);
+        SetTabSequence(kits, name, choice, quantity, include, lines, remove, delete, save, apply);
         void RefreshLines()
         {
             lines.Items.Clear();

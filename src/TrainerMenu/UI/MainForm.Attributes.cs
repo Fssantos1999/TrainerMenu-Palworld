@@ -43,7 +43,7 @@ internal sealed partial class MainForm
         _attributePalSelector.SetBounds(18, 34, 360, 34);
         picker.Controls.Add(_attributePalSelector);
         _refreshAttributePalsButton.Text = "Atualizar lista";
-        _refreshAttributePalsButton.SetBounds(390, 34, 136, 34);
+        _refreshAttributePalsButton.SetBounds(390, _attributePalSelector.Top, 136, _attributePalSelector.Height);
         StyleSecondaryButton(_refreshAttributePalsButton);
         picker.Controls.Add(_refreshAttributePalsButton);
         picker.SizeChanged += (_, _) =>

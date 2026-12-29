@@ -1,7 +1,6 @@
 BadCatgirl
 BlueberryFairy
 BrownRabbit
-ElecLion
 GoldenHorse
 TentacleTurtle
 TentacleTurtle_Ground
@@ -70,7 +69,6 @@ LizardMan
 LizardMan_Fire
 BluePlatypus
 BluePlatypus_Fire
-BlackFurDragon
 BirdDragon
 BirdDragon_Ice
 ChickenPal
@@ -124,7 +122,6 @@ IceFox
 JetDragon
 DreamDemon
 Monkey
-Monkey_Ice
 Monkey_Fire
 Manticore
 Manticore_Dark
@@ -276,16 +273,12 @@ KingSunfish
 KingSunfish_Thunder
 MonochromeQueen
 ElecSnail
-ElecSnail_Fire
 ElecSnail_Ground
 LanternButler
 SumoDog
 VenusFlytrap
-StrawHatCat
-CandleWitch
 FluffyBird
 DandelionGirl
-VolcanicTurtle
 ClioneTwins
 DarkFlameFox
 RedFlowerBird

@@ -6,6 +6,7 @@ namespace TrainerMenuExternal;
 
 internal sealed class FeatureSwitch : Control
 {
+    internal const int CompactHeight = 29;
     private static readonly Color AccentColor = DarkAmber.Gold;
     private bool _checked;
     private readonly string _title;
@@ -21,11 +22,11 @@ internal sealed class FeatureSwitch : Control
     private string Detail => Confirmed ? "✓ Ativo" : _status ?? _description;
     public int RequiredHeight()
     {
-        if (_status == null) return LogicalToDeviceUnits(38);
+        if (_status == null) return LogicalToDeviceUnits(_showDescription ? 38 : CompactHeight);
         using var font = new Font("Segoe UI", 8F);
-        int h = TextRenderer.MeasureText(Detail, font, new Size(Math.Max(1, Width - 60), int.MaxValue),
+        int h = TextRenderer.MeasureText(Detail, font, new Size(Math.Max(1, Width - LogicalToDeviceUnits(60)), int.MaxValue),
             TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
-        return Math.Max(LogicalToDeviceUnits(38), LogicalToDeviceUnits(22) + h);
+        return LogicalToDeviceUnits(28) + h;
     }
     public void SetStatus(string? value)
     {
@@ -106,6 +107,8 @@ internal sealed class FeatureSwitch : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
+        if (Width <= 0 || Height <= 0) return;
+        int D(int value) => LogicalToDeviceUnits(value);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         var opacity = Enabled ? 1f : 0.72f;
 
@@ -117,38 +120,45 @@ internal sealed class FeatureSwitch : Control
         if (Enabled && (_hovered || Checked || Focused))
         {
             using var fill = new SolidBrush(Color.FromArgb(_hovered ? 40 : 24, AccentColor));
-            e.Graphics.FillRoundedRectangle(fill, ClientRectangle, 7);
+            e.Graphics.FillRoundedRectangle(fill, ClientRectangle, D(7));
         }
         if (Checked && Enabled)
         {
             using var indicator = new SolidBrush(AccentColor);
-            e.Graphics.FillRectangle(indicator, 0, 4, 3, Math.Max(1, Height - 8));
+            e.Graphics.FillRectangle(indicator, 0, D(4), D(3), Math.Max(1, Height - D(8)));
         }
         if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, ClientRectangle, AccentColor, BackColor);
         var showDetail = _showDescription || _status != null;
-        var titleY = showDetail ? 0 : Math.Max(0, (Height - (int)Math.Ceiling(titleFont.GetHeight(e.Graphics))) / 2);
+        var titleY = showDetail ? (_status == null ? 0 : D(5))
+            : Math.Max(0, (Height - (int)Math.Ceiling(titleFont.GetHeight(e.Graphics))) / 2);
 
-        TextRenderer.DrawText(e.Graphics, _title, titleFont, new Rectangle(6, titleY, Math.Max(1, Width - 54), Height - titleY), titleBrush.Color, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        var titleBounds = new Rectangle(D(6), titleY, Math.Max(1, Width - D(54)), Height - titleY);
+        const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+        TextRenderer.DrawText(e.Graphics, _title, titleFont, titleBounds, titleBrush.Color, flags | TextFormatFlags.EndEllipsis);
         int hit = _query.Length == 0 ? -1 : System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(_title, _query,
             System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace);
-        if (hit >= 0 && hit + _query.Length <= _title.Length)
+        if (hit >= 0 && hit + _query.Length <= _title.Length &&
+            TextRenderer.MeasureText(e.Graphics, _title, titleFont, Size.Empty, flags).Width <= titleBounds.Width)
         {
-            var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
-            int left = 6 + TextRenderer.MeasureText(e.Graphics, _title[..hit], titleFont, Size.Empty, flags).Width;
+            int left = titleBounds.Left + TextRenderer.MeasureText(e.Graphics, _title[..hit], titleFont, Size.Empty, flags).Width;
             TextRenderer.DrawText(e.Graphics, _title.Substring(hit, _query.Length), titleFont, new Point(left, titleY), AccentColor, flags);
         }
         if (showDetail)
-            TextRenderer.DrawText(e.Graphics, Detail, descFont, new Rectangle(6, LogicalToDeviceUnits(18), Math.Max(1, Width - 60), Math.Max(1, Height - LogicalToDeviceUnits(18))), Confirmed ? AccentColor : descBrush.Color, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        {
+            int detailY = titleY + D(18);
+            TextRenderer.DrawText(e.Graphics, Detail, descFont, new Rectangle(D(6), detailY, Math.Max(1, Width - D(60)), Math.Max(1, Height - detailY)), Confirmed ? AccentColor : descBrush.Color, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        }
 
         using var line = new Pen(Color.FromArgb(90, DarkAmber.Outline));
-        e.Graphics.DrawLine(line, 6, Height - 1, Width - 4, Height - 1);
-        var track = new Rectangle(Math.Max(0, Width - 43), Math.Max(0, (Height - 21) / 2), 40, 21);
+        e.Graphics.DrawLine(line, D(6), Height - 1, Width - D(4), Height - 1);
+        var track = new Rectangle(Math.Max(0, Width - D(43)), Math.Max(0, (Height - D(21)) / 2), D(40), D(21));
         using var trackBrush = new SolidBrush(_checked
             ? Color.FromArgb((int)(opacity * 255), AccentColor)
             : Color.FromArgb((int)(opacity * 255), 76, 76, 77));
-        e.Graphics.FillRoundedRectangle(trackBrush, track, 11);
+        e.Graphics.FillRoundedRectangle(trackBrush, track, D(11));
         using var knobBrush = new SolidBrush(_checked ? DarkAmber.Canvas : DarkAmber.Ink);
-        var knobX = _checked ? track.Right - 18 : track.Left + 3;
-        e.Graphics.FillEllipse(knobBrush, knobX, track.Top + 3, 15, 15);
+        int inset = D(3), diameter = track.Height - 2 * inset;
+        var knobX = _checked ? track.Right - inset - diameter : track.Left + inset;
+        e.Graphics.FillEllipse(knobBrush, knobX, track.Top + inset, diameter, diameter);
     }
 }

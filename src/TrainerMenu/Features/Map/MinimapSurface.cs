@@ -240,11 +240,24 @@ internal sealed class MinimapSurface : Control
 
         using var footerFill = new SolidBrush(Color.FromArgb(218, DarkAmber.Canvas));
         using var footerFont = new Font("Segoe UI", 8F, FontStyle.Bold);
-        var footer = $"ZOOM {_zoom:P0}   ·   {_targets.Length} marcador(es)   ·   roda: zoom   ·   arraste: mover   ·   botão direito: limpar";
-        var footerBounds = new Rectangle(12, Math.Max(8, ClientSize.Height - 34), Math.Max(80, ClientSize.Width - 24), 24);
+        var summary = $"ZOOM {_zoom:P0}   ·   {_targets.Length} marcador(es)";
+        const string gestures = "roda: zoom   ·   arraste: mover   ·   botão direito: limpar";
+        var footer = $"{summary}   ·   {gestures}";
+        const TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix;
+        int inset = LogicalToDeviceUnits(12);
+        int width = Math.Max(1, ClientSize.Width - 2 * inset);
+        var textSize = TextRenderer.MeasureText(graphics, footer, footerFont, Size.Empty, flags);
+        if (textSize.Width > width)
+        {
+            footer = $"{summary}\n{gestures}";
+            textSize = TextRenderer.MeasureText(graphics, footer, footerFont, new Size(width, int.MaxValue),
+                flags | TextFormatFlags.WordBreak);
+        }
+        int height = Math.Max(LogicalToDeviceUnits(24), textSize.Height + LogicalToDeviceUnits(6));
+        var footerBounds = new Rectangle(inset, Math.Max(0, ClientSize.Height - LogicalToDeviceUnits(10) - height), width, height);
         graphics.FillRectangle(footerFill, footerBounds);
-        TextRenderer.DrawText(graphics, footer, footerFont, footerBounds, TextMuted,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        footerBounds.Y += (height - textSize.Height) / 2;
+        TextRenderer.DrawText(graphics, footer, footerFont, footerBounds, TextMuted, flags | TextFormatFlags.WordBreak);
         graphics.ResetClip();
     }
 

@@ -47,9 +47,10 @@ internal sealed partial class MainForm
         var category = MakeLabel($"PALWORLD  /  {section}", 8, FontStyle.Bold, Accent);
         var heading = MakeLabel(title, 23, FontStyle.Bold, TextMain);
         var hint = MakeLabel(description, 9.5F, FontStyle.Regular, TextMuted);
-        category.SetBounds(0, 0, 180, 18);
-        heading.SetBounds(0, 20, 180, 37);
-        hint.SetBounds(2, 59, 180, 21);
+        // The smallest header has 76 logical pixels after the table cell margins.
+        category.SetBounds(0, 0, 180, 16);
+        heading.SetBounds(0, 16, 180, 42);
+        hint.SetBounds(2, 58, 180, 18);
         panel.Controls.AddRange([category, heading, hint]);
         panel.SizeChanged += (_, _) =>
         {
@@ -82,6 +83,11 @@ internal sealed partial class MainForm
             divider.Width = width;
         };
         return card;
+    }
+
+    private static void SetTabSequence(params Control[] controls)
+    {
+        for (int i = 0; i < controls.Length; i++) controls[i].TabIndex = i;
     }
 
     private static NumberStepper CreateMovementInput(string accessibleName) =>

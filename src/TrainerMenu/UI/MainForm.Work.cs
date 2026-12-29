@@ -34,7 +34,7 @@ internal sealed partial class MainForm
         _palSelector.SetBounds(18, 37, 360, 36);
         picker.Controls.Add(_palSelector);
         _refreshPalsButton.Text = "Atualizar lista";
-        _refreshPalsButton.SetBounds(390, 37, 136, 36);
+        _refreshPalsButton.SetBounds(390, _palSelector.Top, 136, _palSelector.Height);
         StyleSecondaryButton(_refreshPalsButton);
         picker.Controls.Add(_refreshPalsButton);
         _workEditorStatus.Text = "Conecte ao Palworld para carregar sua equipe.";
@@ -61,6 +61,7 @@ internal sealed partial class MainForm
         columnHead.Controls.Add(workTitle);
         var levelTitle = MakeLabel("NÍVEL ATUAL       NOVO NÍVEL", 8, FontStyle.Bold, TextMuted);
         levelTitle.TextAlign = ContentAlignment.MiddleRight;
+        levelTitle.Padding = new Padding(0, 0, SystemInformation.VerticalScrollBarWidth, 0);
         levelTitle.SetBounds(0, 5, 300, 20);
         levelTitle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         columnHead.SizeChanged += (_, _) => levelTitle.Left = Math.Max(220, columnHead.ClientSize.Width - levelTitle.Width);

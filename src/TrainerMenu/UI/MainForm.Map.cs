@@ -150,7 +150,7 @@ internal sealed partial class MainForm
             BackColor = Card, Margin = Padding.Empty, Padding = Padding.Empty };
         mapLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
         mapLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var mapToolbar = new Panel { Dock = DockStyle.Fill, BackColor = Card };
+        var mapToolbar = new Panel { Dock = DockStyle.Fill, BackColor = Card, Margin = new Padding(3, 1, 3, 1) };
         var mapLabel = MakeLabel("PALPAGOS  ·  MAPA PRINCIPAL", 8.5F, FontStyle.Bold, TextMuted);
         mapLabel.SetBounds(8, 0, 210, 32);
         mapLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -187,6 +187,7 @@ internal sealed partial class MainForm
             }
             mapLabel.Visible = right >= mapLabel.Right;
         };
+        SetTabSequence(_focusPlayer, _focusDestination, _minimapResetView);
         mapLayout.Controls.Add(mapToolbar, 0, 0);
         mapLayout.Controls.Add(_minimapSurface, 0, 1);
         mapCard.Controls.Add(mapLayout);

@@ -258,6 +258,8 @@ internal sealed partial class TrainerSession : IDisposable
 
     private void DetachCore(bool processUnavailable)
     {
+        _wildChannel?.Dispose();
+        _wildChannel = null;
         ReleaseNoClip();
         var memory = _memory;
         _worldEspLocator.Reset();

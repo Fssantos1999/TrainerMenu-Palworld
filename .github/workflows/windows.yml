@@ -33,7 +33,7 @@ jobs:
         run: |
           $files = @('PalTrainer.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json', 'ue4ss/Mods/TrainerSkillSync/Scripts/main.lua', 'ue4ss/Mods/TrainerSkillSync/enabled.txt', 'ue4ss/Mods/TrainerWorldTime/Scripts/main.lua', 'ue4ss/Mods/TrainerWorldTime/enabled.txt')
           $files += 'ue4ss/Mods/TrainerNoClip/Scripts/main.lua', 'ue4ss/Mods/TrainerNoClip/enabled.txt'
-          $files += 'ue4ss/Mods/TrainerWildPal/Scripts/main.lua', 'ue4ss/Mods/TrainerWildPal/enabled.txt', 'ue4ss/Mods/TrainerWildPal/species.txt'
+          $files += 'ue4ss/Mods/TrainerWildPal/Scripts/main.lua', 'ue4ss/Mods/TrainerWildPal/enabled.txt', 'ue4ss/Mods/TrainerWildPal/species.txt', 'ue4ss/Mods/TrainerWildPal/advanced.tsv'
           foreach ($file in $files) {
             if (!(Test-Path -LiteralPath (Join-Path 'artifacts/windows-x64' $file) -PathType Leaf)) {
               throw "Arquivo ausente na publicação: $file"

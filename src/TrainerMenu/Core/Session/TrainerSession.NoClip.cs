@@ -7,7 +7,7 @@ internal sealed partial class TrainerSession
     internal bool NoClipActive => _noClip?.Active == true;
     internal bool NoClipPending => _noClip?.Pending == true;
     internal string NoClipStatus { get; private set; } = "";
-    internal bool CanNoClip => RegistryAvailable && _memory is { IsOpen: true } memory &&
+    internal bool CanNoClip => !WildSpawnBusy && RegistryAvailable && _memory is { IsOpen: true } memory &&
         GameProfile.MatchesBuild(memory) && GameWorld.IsSolo(memory, _gWorldStorage) &&
         GetMinimapWorld() == _playerWorld;
 

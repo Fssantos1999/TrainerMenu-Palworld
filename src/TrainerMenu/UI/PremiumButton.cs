@@ -13,6 +13,9 @@ internal sealed class PremiumButton : Button
     private NavigationGlyph? _navigationGlyph;
 
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    internal Action<Graphics, Rectangle, int, bool>? DrawAdornment { get; set; }
+
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Color BorderColor { get => _borderColor; set { _borderColor = value; FlatAppearance.BorderColor = value; } }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Color HoverColor { get => _hoverColor; set { _hoverColor = value; FlatAppearance.MouseOverBackColor = value; FlatAppearance.MouseDownBackColor = value; } }
@@ -42,20 +45,43 @@ internal sealed class PremiumButton : Button
         {
             e.Graphics.Clear(DarkAmber.Disabled);
             TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, DarkAmber.Muted,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            DrawAdornment?.Invoke(e.Graphics, ClientRectangle, DeviceDpi, false);
             return;
         }
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        DrawAdornment?.Invoke(e.Graphics, ClientRectangle, DeviceDpi, true);
 
-        if (_navigationGlyph is NavigationGlyph glyph && Width > 35 && Height > 16)
-            DrawNavigationGlyph(e.Graphics, glyph, new Point(17, (Height - 16) / 2),
-                _accentIndicator ? DarkAmber.Highlight : DarkAmber.Muted);
+        int D(int value) => LogicalToDeviceUnits(value);
+        if (_navigationGlyph is NavigationGlyph glyph && Width > D(35) && Height > D(16))
+        {
+            var state = e.Graphics.Save();
+            try
+            {
+                e.Graphics.TranslateTransform(D(17), (Height - D(16)) / 2);
+                e.Graphics.ScaleTransform(DeviceDpi / 96f, DeviceDpi / 96f);
+                // Center the artwork within its 16-unit slot without moving the button.
+                float glyphOffsetY = glyph switch
+                {
+                    NavigationGlyph.Inventory => -1f,
+                    NavigationGlyph.Aptitudes => -0.5f,
+                    NavigationGlyph.ActiveSkills => 0.5f,
+                    _ => 0f
+                };
+                if (glyphOffsetY != 0f)
+                    e.Graphics.TranslateTransform(0f, glyphOffsetY);
+                DrawNavigationGlyph(e.Graphics, glyph, Point.Empty,
+                    _accentIndicator ? DarkAmber.Highlight : DarkAmber.Muted);
+            }
+            finally { e.Graphics.Restore(state); }
+        }
 
-        if (_accentIndicator && Width > 4 && Height > 12)
+        if (_accentIndicator && Width > D(6) && Height > 2 * D(8))
         {
             using var indicator = new SolidBrush(Color.FromArgb(220, DarkAmber.Gold));
-            e.Graphics.FillRoundedRectangle(indicator, new Rectangle(3, 8, 3, Height - 16), 2);
+            e.Graphics.FillRoundedRectangle(indicator, new Rectangle(D(3), D(8), D(3), Height - 2 * D(8)), D(2));
         }
 
         if (Focused && Enabled && Width > 4 && Height > 4)

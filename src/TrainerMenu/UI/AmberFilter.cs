@@ -6,6 +6,8 @@ namespace TrainerMenuExternal;
 internal sealed class AmberFilter : ComboBox
 {
     private bool _hover;
+    [System.ComponentModel.DefaultValue(false)]
+    internal bool InsetFrame { get; set; }
     [System.ComponentModel.DefaultValue("")]
     internal string EmptyText { get; set; } = string.Empty;
 
@@ -89,17 +91,21 @@ internal sealed class AmberFilter : ComboBox
     private void PaintFrame(Graphics g)
     {
         var surface = Parent is RoundedPanel panel ? panel.FillColor : Parent?.BackColor ?? DarkAmber.Surface;
-        using var background = new SolidBrush(surface.A == 0 ? DarkAmber.Surface : surface);
+        using var background = new SolidBrush(InsetFrame ? BackColor : surface.A == 0 ? DarkAmber.Surface : surface);
         g.FillRectangle(background, ClientRectangle);
         if (Width < 24 || Height < 14) return;
-        var active = ContainsFocus || DroppedDown;
+        var active = Enabled && (ContainsFocus || DroppedDown);
+        var hover = Enabled && _hover;
         var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
         int radius = Math.Min(Height / 2, LogicalToDeviceUnits(6));
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using var fill = new SolidBrush(_hover && DropDownStyle == ComboBoxStyle.DropDownList ? DarkAmber.Hover : BackColor);
-        using var border = new Pen(active ? DarkAmber.Gold : _hover ? DarkAmber.Muted : DarkAmber.Outline);
-        g.FillRoundedRectangle(fill, bounds, radius);
-        g.DrawRoundedBorder(border, bounds, radius);
+        using var fill = new SolidBrush(hover && DropDownStyle == ComboBoxStyle.DropDownList ? DarkAmber.Hover : BackColor);
+        using var border = new Pen(active ? DarkAmber.Gold : hover ? DarkAmber.Muted : DarkAmber.Outline);
+        if (!InsetFrame)
+        {
+            g.FillRoundedRectangle(fill, bounds, radius);
+            g.DrawRoundedBorder(border, bounds, radius);
+        }
         bounds.Width -= LogicalToDeviceUnits(22);
         // Editable combos retain the native text child for the caret, IME and suggestions.
         if (DropDownStyle == ComboBoxStyle.DropDownList)
@@ -111,7 +117,7 @@ internal sealed class AmberFilter : ComboBox
         int x = Width - (DropDownStyle == ComboBoxStyle.DropDownList
             ? LogicalToDeviceUnits(16) : SystemInformation.VerticalScrollBarWidth / 2 + 2), y = Height / 2;
         int d = LogicalToDeviceUnits(4), h = DroppedDown ? -d : d;
-        using var pen = new Pen(active || _hover ? DarkAmber.Gold : DarkAmber.Muted, 1.65f * DeviceDpi / 96f)
+        using var pen = new Pen(active || hover ? DarkAmber.Gold : DarkAmber.Muted, 1.65f * DeviceDpi / 96f)
             { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
         g.DrawLines(pen, new Point[] { new(x-d, y-h/2), new(x, y+h/2), new(x+d, y-h/2) });
     }

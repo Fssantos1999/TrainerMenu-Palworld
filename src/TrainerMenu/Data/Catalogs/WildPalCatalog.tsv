@@ -1,0 +1,630 @@
+id	nome	paldeck	elementos	tipo	lendario
+Alpaca	Melpaca	020	Neutro	Pal	0
+AmaterasuWolf	Kitsun	111	Fogo	Pal	0
+AmaterasuWolf_Dark	Kitsun Noct	111B	Sombrio	Pal	0
+Anubis	Anubis	139	Terra	Pal	0
+ArmorWoodlouse	ArmorWoodlouse		Terra	Bloqueado	0
+BOSS_Alpaca	Melpaca	020	Neutro	Alfa	0
+BOSS_AmaterasuWolf	Kitsun	111	Fogo	Alfa	0
+BOSS_AmaterasuWolf_Dark	Kitsun Noct	111B	Sombrio	Alfa	0
+BOSS_BadCatgirl	Nyafia	143	Sombrio	Alfa	0
+BOSS_Baphomet	Incineram	091	Fogo/Sombrio	Alfa	0
+BOSS_Baphomet_Dark	Incineram Noct	091B	Sombrio	Alfa	0
+BOSS_Bastet	Mau	027	Sombrio	Alfa	0
+BOSS_Bastet_Ice	Mau Cryst	027B	Gelo	Alfa	0
+BOSS_BerryGoat	Caprity	034	Planta	Alfa	0
+BOSS_BerryGoat_Dark	Caprity Noct	034B	Sombrio	Alfa	0
+BOSS_BirdDragon	Vanwyrm	064	Fogo/Sombrio	Alfa	0
+BOSS_BirdDragon_Ice	Vanwyrm Cryst	064B	Gelo/Sombrio	Alfa	0
+BOSS_BlackCentaur	Necromus	199	Sombrio	Alfa	0
+BOSS_BlackGriffon	Shadowbeak	189	Sombrio	Alfa	0
+BOSS_BlackMetalDragon	Astegon	158	Dragão/Sombrio	Alfa	0
+BOSS_BlackPuppy	Smokie	149	Sombrio	Alfa	0
+BOSS_BlackPuppy_Ice	Smokie Cryst	149B	Sombrio/Gelo	Alfa	0
+BOSS_BlueDragon	Azurobe	041	Água/Dragão	Alfa	0
+BOSS_BlueDragon_Ice	Azurobe Cryst	041B	Gelo/Dragão	Alfa	0
+BOSS_BluePlatypus	Fuack	005	Água	Alfa	0
+BOSS_BluePlatypus_Fire	Fuack Ignis	005B	Água/Fogo	Alfa	0
+BOSS_BlueSkyDragon	Shaolong	192	Dragão/Água	Alfa	0
+BOSS_BlueThunderHorse	Azurmane	161	Elétrico	Alfa	0
+BOSS_BlueberryFairy	Prunelia	147	Planta/Sombrio	Alfa	0
+BOSS_Boar	Rushoar	028	Terra	Alfa	0
+BOSS_BrownRabbit	Lapiron	165	Terra	Alfa	0
+BOSS_CactusDoll	Needoll	100	Planta	Alfa	0
+BOSS_CactusDoll_Dark	Needoll Noct	100B	Sombrio/Planta	Alfa	0
+BOSS_CandleGhost	Sootseer	135	Sombrio/Fogo	Alfa	0
+BOSS_CaptainPenguin	Penking	018	Água/Gelo	Alfa	0
+BOSS_CaptainPenguin_Black	Penking Lux	018B	Água/Elétrico	Alfa	0
+BOSS_Carbunclo	Lifmunk	004	Planta	Alfa	0
+BOSS_CatBat	Tombat	052	Sombrio	Alfa	0
+BOSS_CatMage	Katress	079	Sombrio	Alfa	0
+BOSS_CatMage_Fire	Katress Ignis	079B	Sombrio/Fogo	Alfa	0
+BOSS_CatVampire	Felbat	065	Sombrio	Alfa	0
+BOSS_ChickenPal	Chikipi	003	Neutro	Alfa	0
+BOSS_ClioneTwins	Amione	047	Água	Alfa	0
+BOSS_CloverFairy	Clovee	014	Planta/Neutro	Alfa	0
+BOSS_ClownRabbit	Dupin	176	Fogo	Alfa	0
+BOSS_ColorfulBird	Tocotoco	053	Neutro	Alfa	0
+BOSS_CowPal	Mozzarina	040	Neutro	Alfa	0
+BOSS_CubeTurtle	Tetroise	142	Terra	Alfa	0
+BOSS_CubeTurtle_Neutral	Tetroise Primo	142B	Neutro	Alfa	0
+BOSS_CuteButterfly	Cinnamoth	061	Planta	Alfa	0
+BOSS_CuteFox	Vixy	006	Neutro	Alfa	0
+BOSS_CuteMole	Fuddler	031	Terra	Alfa	0
+BOSS_DandelionGirl	Souffline	164	Planta	Alfa	0
+BOSS_DarkAlien	Xenovader	145	Sombrio	Alfa	0
+BOSS_DarkCrow	Cawgnito	057	Sombrio	Alfa	0
+BOSS_DarkFlameFox	Majex	115	Sombrio/Fogo	Alfa	0
+BOSS_DarkMechaDragon	Xenolord	196	Sombrio/Dragão	Alfa	0
+BOSS_DarkScorpion	Menasting	099	Sombrio/Terra	Alfa	0
+BOSS_DarkScorpion_Ground	Menasting Terra	099B	Terra	Alfa	0
+BOSS_Deer	Eikthyrdeer	032	Neutro	Alfa	0
+BOSS_Deer_Ground	Eikthyrdeer Terra	032B	Terra	Alfa	0
+BOSS_DomeArmorDragon	Aegidron	184	Dragão/Terra	Alfa	0
+BOSS_DreamDemon	Daedream	022	Sombrio	Alfa	0
+BOSS_DrillGame	Digtoise	107	Terra	Alfa	0
+BOSS_Eagle	Galeclaw	049	Neutro	Alfa	0
+BOSS_ElecCat	Sparkit	042	Elétrico	Alfa	0
+BOSS_ElecLizard	Slowatt	167	Elétrico	Alfa	0
+BOSS_ElecPanda	Grizzbolt	185	Elétrico	Alfa	0
+BOSS_ElecPomeranian	Puffolt	062	Elétrico	Alfa	0
+BOSS_ElecSnail	Snock	163	Elétrico	Alfa	0
+BOSS_ElecSnail_Ground	Snock Terra	163B	Elétrico/Terra	Alfa	0
+BOSS_FairyDragon	Elphidran	063	Dragão	Alfa	0
+BOSS_FairyDragon_Water	Elphidran Aqua	063B	Dragão/Água	Alfa	0
+BOSS_FeatherOstrich	Dazemu	123	Terra	Alfa	0
+BOSS_FengyunDeeper	Fenglope	083	Neutro	Alfa	0
+BOSS_FengyunDeeper_Electric	Fenglope Lux	083B	Elétrico	Alfa	0
+BOSS_FireKirin	Pyrin	093	Fogo	Alfa	0
+BOSS_FireKirin_Dark	Pyrin Noct	093B	Fogo/Sombrio	Alfa	0
+BOSS_FlameBambi	Rooby	026	Fogo	Alfa	0
+BOSS_FlameBuffalo	Arsox	058	Fogo	Alfa	0
+BOSS_FlowerDinosaur	Dinossom	084	Planta/Dragão	Alfa	0
+BOSS_FlowerDinosaur_Electric	Dinossom Lux	084B	Elétrico/Dragão	Alfa	0
+BOSS_FlowerDoll	Petallia	089	Planta	Alfa	0
+BOSS_FlowerDoll_Fire	Petallia Ignis	089B	Planta/Fogo	Alfa	0
+BOSS_FlowerPrince	Dandilord	194	Planta/Sombrio	Alfa	0
+BOSS_FlowerRabbit	Flopie	077	Planta	Alfa	0
+BOSS_FluffyBird	Muffly	059	Gelo	Alfa	0
+BOSS_FlyingManta	Celaray	007	Água	Alfa	0
+BOSS_FlyingManta_Thunder	Celaray Lux	007B	Água/Elétrico	Alfa	0
+BOSS_FoxExorcist	Flaracle	174	Fogo	Alfa	0
+BOSS_FoxMage	Wixen	078	Fogo	Alfa	0
+BOSS_FoxMage_Dark	Wixen Noct	078B	Fogo/Sombrio	Alfa	0
+BOSS_Ganesha	Teafant	011	Água	Alfa	0
+BOSS_Garm	Direhowl	033	Neutro	Alfa	0
+BOSS_GhostAnglerfish	Ghangler	097	Sombrio/Água	Alfa	0
+BOSS_GhostAnglerfish_Fire	Ghangler Ignis	097B	Fogo/Água	Alfa	0
+BOSS_GhostBeast	Maraith	117	Sombrio	Alfa	0
+BOSS_GhostBlackCat	Wispaw	050	Sombrio	Alfa	0
+BOSS_GhostDragon	Eidrolon	171	Dragão/Sombrio	Alfa	0
+BOSS_GhostDragon_Fire	Eidrolon Ignis	171B	Dragão/Fogo	Alfa	0
+BOSS_GhostRabbit	Nitemary	148	Sombrio	Alfa	0
+BOSS_GhostRabbit_Grass	Nitemary Botan	148B	Planta	Alfa	0
+BOSS_GoldenHorse	Gildane	154	Terra	Alfa	0
+BOSS_Gorilla	Gorirat	074	Neutro	Alfa	0
+BOSS_Gorilla_Ground	Gorirat Terra	074B	Terra	Alfa	0
+BOSS_GrassGolem	Dualith	138	Terra/Planta	Alfa	0
+BOSS_GrassGolem_Dark	Dualith Noct	138B	Terra/Sombrio	Alfa	0
+BOSS_GrassMammoth	Mammorest	087	Planta/Terra	Alfa	0
+BOSS_GrassMammoth_Ice	Mammorest Cryst	087B	Gelo/Terra	Alfa	0
+BOSS_GrassMinotaur	Elgrove	081	Planta	Alfa	0
+BOSS_GrassMinotaur_Ice	Elgrove Cryst	081B	Gelo	Alfa	0
+BOSS_GrassPanda	Mossanda	102	Planta	Alfa	0
+BOSS_GrassPanda_Electric	Mossanda Lux	102B	Elétrico	Alfa	0
+BOSS_GrassRabbitMan	Verdash	152	Planta	Alfa	0
+BOSS_GrimGirl	Splatterina	153	Sombrio	Alfa	0
+BOSS_GuardianDog	Yakumo	127	Neutro	Alfa	0
+BOSS_HadesBird	Helzephyr	080	Sombrio	Alfa	0
+BOSS_HadesBird_Electric	Helzephyr Lux	080B	Sombrio/Elétrico	Alfa	0
+BOSS_HawkBird	Nitewing	051	Neutro	Alfa	0
+BOSS_Hedgehog	Jolthog	015	Elétrico	Alfa	0
+BOSS_Hedgehog_Ice	Jolthog Cryst	015B	Gelo	Alfa	0
+BOSS_HerculesBeetle	Warsect	113	Terra/Planta	Alfa	0
+BOSS_HerculesBeetle_Ground	Warsect Terra	113B	Terra	Alfa	0
+BOSS_HoodGhost	Hoodle	166	Sombrio	Alfa	0
+BOSS_Horus	Faleris	188	Fogo	Alfa	0
+BOSS_Horus_Water	Faleris Aqua	188B	Água	Alfa	0
+BOSS_IceCrocodile	Munchill	086	Gelo/Água	Alfa	0
+BOSS_IceDeer	Reindrix	101	Gelo	Alfa	0
+BOSS_IceFox	Foxcicle	095	Gelo	Alfa	0
+BOSS_IceHorse	Frostallion	200	Gelo	Alfa	0
+BOSS_IceHorse_Dark	Frostallion Noct	200B	Sombrio	Alfa	0
+BOSS_IceNarwhal	Whalaska	151	Gelo/Água	Alfa	0
+BOSS_IceNarwhal_Fire	Whalaska Ignis	151B	Gelo/Fogo	Alfa	0
+BOSS_IceSeal	Polapup	072	Gelo/Água	Alfa	0
+BOSS_IceSeal_Ground	Polapup Terra	072B	Gelo/Terra	Alfa	0
+BOSS_IceWitch	Icelyn	119	Gelo	Alfa	0
+BOSS_JellyfishFairy	Jelliette	045	Água	Alfa	0
+BOSS_JellyfishGhost	Jellroy	046	Água/Sombrio	Alfa	0
+BOSS_JetDragon	Jetragon	202	Dragão	Alfa	0
+BOSS_KabukiMan	Renjishi	183	Fogo	Alfa	0
+BOSS_Kelpie	Kelpsea	043	Água	Alfa	0
+BOSS_Kelpie_Fire	Kelpsea Ignis	043B	Fogo	Alfa	0
+BOSS_KendoFrog	Croajiro	009	Água	Alfa	0
+BOSS_KendoFrog_Dark	Croajiro Noct	009B	Água/Sombrio	Alfa	0
+BOSS_KingAlpaca	Kingpaca	021	Neutro	Alfa	0
+BOSS_KingAlpaca_Ice	Kingpaca Cryst	021B	Gelo	Alfa	0
+BOSS_KingBahamut	Blazamut	137	Fogo	Alfa	0
+BOSS_KingBahamut_Dragon	Blazamut Ryu	137B	Dragão/Fogo	Alfa	0
+BOSS_KingSunfish	Solmora	169	Água	Alfa	0
+BOSS_KingSunfish_Thunder	Solmora Lux	169B	Água/Elétrico	Alfa	0
+BOSS_KingWhale	Panthalus	203	Água	Alfa	0
+BOSS_Kirin	Univolt	054	Elétrico	Alfa	0
+BOSS_Kirin_Ice	Univolt Cryst	054B	Gelo	Alfa	0
+BOSS_Kitsunebi	Foxparks	029	Fogo	Alfa	0
+BOSS_Kitsunebi_Ice	Foxparks Cryst	029B	Gelo	Alfa	0
+BOSS_LanternButler	Loomen	180	Sombrio/Fogo	Alfa	0
+BOSS_LavaGirl	Flambelle	025	Fogo	Alfa	0
+BOSS_LazyCatfish	Dumud	109	Terra/Água	Alfa	0
+BOSS_LazyCatfish_Gold	Dumud Gild	109B	Terra/Água	Alfa	0
+BOSS_LazyDragon	Relaxaurus	094	Dragão/Água	Alfa	0
+BOSS_LazyDragon_Electric	Relaxaurus Lux	094B	Dragão/Elétrico	Alfa	0
+BOSS_LeafMomonga	Herbil	010	Planta/Neutro	Alfa	0
+BOSS_LeafPrincess	Lullu	125	Planta	Alfa	0
+BOSS_LegendDeer	Hartalis	197	Neutro	Alfa	0
+BOSS_LilyQueen	Lyleen	186	Planta	Alfa	0
+BOSS_LilyQueen_Dark	Lyleen Noct	186B	Sombrio	Alfa	0
+BOSS_LittleBriarRose	Bristla	060	Planta	Alfa	0
+BOSS_LizardMan	Leezpunk	073	Sombrio	Alfa	0
+BOSS_LizardMan_Fire	Leezpunk Ignis	073B	Fogo	Alfa	0
+BOSS_LongCat	Valentail	162	Neutro	Alfa	0
+BOSS_LotusDragon	Ophydia	175	Planta/Água	Alfa	0
+BOSS_Manticore	Blazehowl	112	Fogo	Alfa	0
+BOSS_Manticore_Dark	Blazehowl Noct	112B	Fogo/Sombrio	Alfa	0
+BOSS_MimicDog	Mimog	144	Neutro	Alfa	0
+BOSS_Monkey	Tanzee	023	Planta	Alfa	0
+BOSS_Monkey_Fire	Tanzee Ignis	023B	Fogo	Alfa	0
+BOSS_MonochromeQueen	Solenne	182	Sombrio/Neutro	Alfa	0
+BOSS_MoonChild	Wistella	181	Sombrio	Alfa	0
+BOSS_MoonQueen	Selyne	190	Sombrio/Neutro	Alfa	0
+BOSS_MopBaby	Swee	035	Gelo	Alfa	0
+BOSS_MopKing	Sweepa	036	Gelo	Alfa	0
+BOSS_Mothman	Silvance	193	Planta	Alfa	0
+BOSS_MummyPal	Gildra	120	Sombrio/Terra	Alfa	0
+BOSS_MushroomDragon	Shroomer	118	Planta	Alfa	0
+BOSS_MushroomDragon_Dark	Shroomer Noct	118B	Planta/Sombrio	Alfa	0
+BOSS_MushroomLady	Mycora	179	Planta	Alfa	0
+BOSS_Mutant	Lunaris	082	Neutro	Alfa	0
+BOSS_MysteryMask	Omascul	150	Sombrio	Alfa	0
+BOSS_NaughtyCat	Grintale	070	Neutro	Alfa	0
+BOSS_NegativeKoala	Depresso	016	Sombrio	Alfa	0
+BOSS_NegativeOctopus	Killamari	030	Sombrio/Água	Alfa	0
+BOSS_NegativeOctopus_Neutral	Killamari Primo	030B	Neutro/Água	Alfa	0
+BOSS_NightBlueHorse	Starryon	130	Sombrio	Alfa	0
+BOSS_NightBlueHorse_Neutral	Starryon Primo	130B	Neutro	Alfa	0
+BOSS_NightFox	Nox	024	Sombrio	Alfa	0
+BOSS_NightLady	Bellanoir	195	Sombrio	Alfa	0
+BOSS_NightLady_Dark	Bellanoir Libero	195B	Sombrio	Alfa	0
+BOSS_OctopusGirl	Gloopie	048	Água/Sombrio	Alfa	0
+BOSS_OctopusGirl_Neutral	Gloopie Primo	048B	Água/Neutro	Alfa	0
+BOSS_OniGhostGirl	Bakemi	168	Sombrio	Alfa	0
+BOSS_PandaGirl	Leafan	090	Planta	Alfa	0
+BOSS_Penguin	Pengullet	017	Água/Gelo	Alfa	0
+BOSS_Penguin_Electric	Pengullet Lux	017B	Água/Elétrico	Alfa	0
+BOSS_PinkCat	Cattiva	002	Neutro	Alfa	0
+BOSS_PinkLizard	Lovander	069	Sombrio	Alfa	0
+BOSS_PinkRabbit	Ribbuny	044	Neutro	Alfa	0
+BOSS_PinkRabbit_Grass	Ribbuny Botan	044B	Planta	Alfa	0
+BOSS_PlantSlime	Gumoss	012	Planta/Terra	Alfa	0
+BOSS_Plesiosaur	Braloha	110	Planta/Terra	Alfa	0
+BOSS_PoseidonOrca	Neptilius	201	Água	Alfa	0
+BOSS_PurpleSpider	Tarantriss	071	Sombrio	Alfa	0
+BOSS_QueenBee	Elizabee	068	Planta	Alfa	0
+BOSS_RaijinDaughter	Dazzi	092	Elétrico	Alfa	0
+BOSS_RaijinDaughter_Water	Dazzi Noct	092B	Sombrio/Elétrico	Alfa	0
+BOSS_RedArmorBird	Ragnahawk	104	Fogo	Alfa	0
+BOSS_RedFlowerBird	Tropicaw	173	Planta	Alfa	0
+BOSS_RobinHood	Robinquill	076	Planta	Alfa	0
+BOSS_RobinHood_Ground	Robinquill Terra	076B	Planta/Terra	Alfa	0
+BOSS_RockBeast	Pierdon	131	Terra	Alfa	0
+BOSS_RockBeast_Ice	Pierdon Cryst	131B	Gelo	Alfa	0
+BOSS_Ronin	Bushi	085	Fogo	Alfa	0
+BOSS_Ronin_Dark	Bushi Noct	085B	Fogo/Sombrio	Alfa	0
+BOSS_SaintCentaur	Paladius	198	Neutro	Alfa	0
+BOSS_SakuraSaurus	Broncherry	108	Planta	Alfa	0
+BOSS_SakuraSaurus_Water	Broncherry Aqua	108B	Planta/Água	Alfa	0
+BOSS_SamuraiDog	Pupperai	013	Terra	Alfa	0
+BOSS_ScorpionMan	Prixter	141	Sombrio/Terra	Alfa	0
+BOSS_ScorpionMan_Electric	Prixter Lux	141B	Elétrico/Terra	Alfa	0
+BOSS_Sekhmet	Sekhmet	140	Terra	Alfa	0
+BOSS_Serpent	Surfent	075	Água	Alfa	0
+BOSS_Serpent_Ground	Surfent Terra	075B	Terra	Alfa	0
+BOSS_SharkKid	Gobfin	055	Água	Alfa	0
+BOSS_SharkKid_Fire	Gobfin Ignis	055B	Fogo	Alfa	0
+BOSS_SheepBall	Lamball	001	Neutro	Alfa	0
+BOSS_SifuDog	Dogen	155	Neutro	Alfa	0
+BOSS_SkyDragon	Quivern	124	Dragão	Alfa	0
+BOSS_SkyDragon_Grass	Quivern Botan	124B	Dragão/Planta	Alfa	0
+BOSS_SleeveRabbit	Lapure	170	Neutro	Alfa	0
+BOSS_SmallArmadillo	Kikit	126	Terra	Alfa	0
+BOSS_SmallYeti	Snugloo	133	Gelo	Alfa	0
+BOSS_SnakeGirl	Venusa	178	Sombrio	Alfa	0
+BOSS_SnowPeafowl	Frostplume	114	Gelo	Alfa	0
+BOSS_SnowTigerBeastman	Bastigor	191	Gelo	Alfa	0
+BOSS_SoldierBee	Beegarde	067	Planta	Alfa	0
+BOSS_StuffedShark	Finsider	088	Água	Alfa	0
+BOSS_StuffedShark_Fire	Finsider Ignis	088B	Água/Fogo	Alfa	0
+BOSS_SumoDog	Bulldosu	156	Terra	Alfa	0
+BOSS_Suzaku	Suzaku	122	Fogo	Alfa	0
+BOSS_Suzaku_Water	Suzaku Aqua	122B	Água	Alfa	0
+BOSS_SweetsSheep	Woolipop	039	Neutro	Alfa	0
+BOSS_SweetsSheep_Ground	Woolipop Terra	039B	Terra	Alfa	0
+BOSS_SwordCutlassfish	Skutlass	128	Água	Alfa	0
+BOSS_SwordCutlassfish_Fire	Skutlass Ignis	128B	Água/Fogo	Alfa	0
+BOSS_TentacleTurtle	Turtacle	037	Água	Alfa	0
+BOSS_TentacleTurtle_Ground	Turtacle Terra	037B	Água/Terra	Alfa	0
+BOSS_ThiefBird	Roujay	177	Sombrio	Alfa	0
+BOSS_ThunderBird	Beakon	096	Elétrico	Alfa	0
+BOSS_ThunderBird_Ice	Beakon Cryst	096B	Gelo	Alfa	0
+BOSS_ThunderDog	Rayhound	098	Elétrico	Alfa	0
+BOSS_ThunderDog_Ice	Rayhound Cryst	098B	Gelo	Alfa	0
+BOSS_ThunderDragonMan	Orserk	187	Dragão/Elétrico	Alfa	0
+BOSS_ThunderFluffyBird	Dynamoff	172	Elétrico	Alfa	0
+BOSS_TropicalOstrich	Palumba	106	Planta	Alfa	0
+BOSS_Umihebi	Jormuntide	121	Dragão/Água	Alfa	0
+BOSS_Umihebi_Fire	Jormuntide Ignis	121B	Dragão/Fogo	Alfa	0
+BOSS_VenusFlytrap	Carnibora	136	Planta	Alfa	0
+BOSS_VioletFairy	Vaelet	066	Planta	Alfa	0
+BOSS_VolcanicMonster	Reptyro	129	Fogo/Terra	Alfa	0
+BOSS_VolcanicMonster_Ice	Reptyro Cryst	129B	Gelo/Terra	Alfa	0
+BOSS_VolcanoDragon	Moldron	105	Fogo/Terra	Alfa	0
+BOSS_VolcanoDragon_Ice	Moldron Cryst	105B	Gelo/Terra	Alfa	0
+BOSS_WeaselDragon	Chillet	103	Gelo/Dragão	Alfa	0
+BOSS_WeaselDragon_Fire	Chillet Ignis	103B	Fogo/Dragão	Alfa	0
+BOSS_Werewolf	Loupmoon	056	Sombrio	Alfa	0
+BOSS_Werewolf_Ice	Loupmoon Cryst	056B	Gelo	Alfa	0
+BOSS_WhiteAlienDragon	Xenogard	146	Dragão	Alfa	0
+BOSS_WhiteDeer	Celesdir	157	Neutro	Alfa	0
+BOSS_WhiteDeer_Dark	Celesdir Noct	157B	Sombrio	Alfa	0
+BOSS_WhiteMoth	Sibelyx	116	Gelo	Alfa	0
+BOSS_WhiteMoth_Neutral	Sibelyx Primo	116B	Neutro	Alfa	0
+BOSS_WhiteShieldDragon	Silvegis	160	Dragão	Alfa	0
+BOSS_WhiteTiger	Cryolinx	132	Gelo	Alfa	0
+BOSS_WhiteTiger_Ground	Cryolinx Terra	132B	Terra	Alfa	0
+BOSS_WindChimes	Hangyu	038	Terra	Alfa	0
+BOSS_WindChimes_Ice	Hangyu Cryst	038B	Gelo	Alfa	0
+BOSS_WingGolem	Knocklem	159	Terra	Alfa	0
+BOSS_WingGolem_Fire	Knocklem Ignis	159B	Fogo	Alfa	0
+BOSS_WizardOwl	Hoocrates	019	Sombrio	Alfa	0
+BOSS_WoolFox	Cremis	008	Neutro	Alfa	0
+BOSS_WorldTreeDragon	Astralym	204		Alfa	0
+BOSS_Yeti	Wumpo	134	Gelo	Alfa	0
+BOSS_Yeti_Grass	Wumpo Botan	134B	Planta	Alfa	0
+BadCatgirl	Nyafia	143	Sombrio	Pal	0
+Baphomet	Incineram	091	Fogo/Sombrio	Pal	0
+Baphomet_Dark	Incineram Noct	091B	Sombrio	Pal	0
+Bastet	Mau	027	Sombrio	Pal	0
+Bastet_Ice	Mau Cryst	027B	Gelo	Pal	0
+BeardedDragon	BeardedDragon		Dragão	Bloqueado	0
+BerryGoat	Caprity	034	Planta	Pal	0
+BerryGoat_Dark	Caprity Noct	034B	Sombrio	Pal	0
+BirdDragon	Vanwyrm	064	Fogo/Sombrio	Pal	0
+BirdDragon_Ice	Vanwyrm Cryst	064B	Gelo/Sombrio	Pal	0
+BlackCentaur	Necromus	199	Sombrio	Pal	1
+BlackFurDragon	Dragostrophe		Sombrio/Dragão	Bloqueado	0
+BlackGriffon	Shadowbeak	189	Sombrio	Pal	0
+BlackMetalDragon	Astegon	158	Dragão/Sombrio	Pal	0
+BlackPuppy	Smokie	149	Sombrio	Pal	0
+BlackPuppy_Ice	Smokie Cryst	149B	Sombrio/Gelo	Pal	0
+BlueDragon	Azurobe	041	Água/Dragão	Pal	0
+BlueDragon_Ice	Azurobe Cryst	041B	Gelo/Dragão	Pal	0
+BluePlatypus	Fuack	005	Água	Pal	0
+BluePlatypus_Fire	Fuack Ignis	005B	Água/Fogo	Pal	0
+BlueSkyDragon	Shaolong	192	Dragão/Água	Pal	0
+BlueThunderHorse	Azurmane	161	Elétrico	Pal	0
+BlueWoolRabbit	BlueWoolRabbit		Gelo	Bloqueado	0
+BlueberryFairy	Prunelia	147	Planta/Sombrio	Pal	0
+Boar	Rushoar	028	Terra	Pal	0
+Boss_Anubis	Anubis	139	Terra	Alfa	0
+BrownRabbit	Lapiron	165	Terra	Pal	0
+CactusDoll	Needoll	100	Planta	Pal	0
+CactusDoll_Dark	Needoll Noct	100B	Sombrio/Planta	Pal	0
+CandleGhost	Sootseer	135	Sombrio/Fogo	Pal	0
+CandleWitch	CandleWitch		Sombrio/Fogo	Bloqueado	0
+CaptainPenguin	Penking	018	Água/Gelo	Pal	0
+CaptainPenguin_Black	Penking Lux	018B	Água/Elétrico	Pal	0
+Carbunclo	Lifmunk	004	Planta	Pal	0
+CatBat	Tombat	052	Sombrio	Pal	0
+CatMage	Katress	079	Sombrio	Pal	0
+CatMage_Fire	Katress Ignis	079B	Sombrio/Fogo	Pal	0
+CatVampire	Felbat	065	Sombrio	Pal	0
+ChickenPal	Chikipi	003	Neutro	Pal	0
+ClioneTwins	Amione	047	Água	Pal	0
+CloverFairy	Clovee	014	Planta/Neutro	Pal	0
+ClownRabbit	Dupin	176	Fogo	Pal	0
+ColorfulBird	Tocotoco	053	Neutro	Pal	0
+CowPal	Mozzarina	040	Neutro	Pal	0
+CubeTurtle	Tetroise	142	Terra	Pal	0
+CubeTurtle_Neutral	Tetroise Primo	142B	Neutro	Pal	0
+CuteButterfly	Cinnamoth	061	Planta	Pal	0
+CuteFox	Vixy	006	Neutro	Pal	0
+CuteMole	Fuddler	031	Terra	Pal	0
+CuteOrca	CuteOrca		Água	Bloqueado	0
+DandelionGirl	Souffline	164	Planta	Pal	0
+DarkAlien	Xenovader	145	Sombrio	Pal	0
+DarkCrow	Cawgnito	057	Sombrio	Pal	0
+DarkFlameFox	Majex	115	Sombrio/Fogo	Pal	0
+DarkMechaDragon	Xenolord	196	Sombrio/Dragão	Pal	0
+DarkMutant	DarkMutant		Sombrio	Bloqueado	0
+DarkScorpion	Menasting	099	Sombrio/Terra	Pal	0
+DarkScorpion_Ground	Menasting Terra	099B	Terra	Pal	0
+Deer	Eikthyrdeer	032	Neutro	Pal	0
+Deer_Ground	Eikthyrdeer Terra	032B	Terra	Pal	0
+DomeArmorDragon	Aegidron	184	Dragão/Terra	Pal	0
+DreamDemon	Daedream	022	Sombrio	Pal	0
+DrillGame	Digtoise	107	Terra	Pal	0
+Eagle	Galeclaw	049	Neutro	Pal	0
+ElecCat	Sparkit	042	Elétrico	Pal	0
+ElecLion	Boltmane		Elétrico	Bloqueado	0
+ElecLizard	Slowatt	167	Elétrico	Pal	0
+ElecPanda	Grizzbolt	185	Elétrico	Pal	0
+ElecPomeranian	Puffolt	062	Elétrico	Pal	0
+ElecSnail	Snock	163	Elétrico	Pal	0
+ElecSnail_Fire	ElecSnail_Fire		Fogo	Bloqueado	0
+ElecSnail_Ground	Snock Terra	163B	Elétrico/Terra	Pal	0
+FairyDragon	Elphidran	063	Dragão	Pal	0
+FairyDragon_Water	Elphidran Aqua	063B	Dragão/Água	Pal	0
+FeatherOstrich	Dazemu	123	Terra	Pal	0
+FengyunDeeper	Fenglope	083	Neutro	Pal	0
+FengyunDeeper_Electric	Fenglope Lux	083B	Elétrico	Pal	0
+FireKirin	Pyrin	093	Fogo	Pal	0
+FireKirin_Dark	Pyrin Noct	093B	Fogo/Sombrio	Pal	0
+FlameBambi	Rooby	026	Fogo	Pal	0
+FlameBuffalo	Arsox	058	Fogo	Pal	0
+FlowerDinosaur	Dinossom	084	Planta/Dragão	Pal	0
+FlowerDinosaur_Electric	Dinossom Lux	084B	Elétrico/Dragão	Pal	0
+FlowerDoll	Petallia	089	Planta	Pal	0
+FlowerDoll_Fire	Petallia Ignis	089B	Planta/Fogo	Pal	0
+FlowerPrince	Dandilord	194	Planta/Sombrio	Pal	0
+FlowerRabbit	Flopie	077	Planta	Pal	0
+FluffyBird	Muffly	059	Gelo	Pal	0
+FlyingManta	Celaray	007	Água	Pal	0
+FlyingManta_Thunder	Celaray Lux	007B	Água/Elétrico	Pal	0
+FoxExorcist	Flaracle	174	Fogo	Pal	0
+FoxMage	Wixen	078	Fogo	Pal	0
+FoxMage_Dark	Wixen Noct	078B	Fogo/Sombrio	Pal	0
+FrozenBear	FrozenBear		Gelo	Bloqueado	0
+GYM_BlackGriffon	Shadowbeak	189	Sombrio	Torre	0
+GYM_BlueSkyDragon	Shaolong	192	Dragão/Água	Torre	0
+GYM_ElecPanda	Grizzbolt	185	Elétrico	Torre	0
+GYM_Horus	Faleris	188	Fogo	Torre	0
+GYM_LilyQueen	Lyleen	186	Planta	Torre	0
+GYM_MoonQueen	Selyne	190	Sombrio/Neutro	Torre	0
+GYM_SnowTigerBeastman	Bastigor	191	Gelo	Torre	0
+GYM_ThunderDragonMan	Orserk	187	Dragão/Elétrico	Torre	0
+GYM_WorldTreeDragon	Astralym	204		Torre	0
+Ganesha	Teafant	011	Água	Pal	0
+Garm	Direhowl	033	Neutro	Pal	0
+GhostAnglerfish	Ghangler	097	Sombrio/Água	Pal	0
+GhostAnglerfish_Fire	Ghangler Ignis	097B	Fogo/Água	Pal	0
+GhostBeast	Maraith	117	Sombrio	Pal	0
+GhostBlackCat	Wispaw	050	Sombrio	Pal	0
+GhostDragon	Eidrolon	171	Dragão/Sombrio	Pal	0
+GhostDragon_Fire	Eidrolon Ignis	171B	Dragão/Fogo	Pal	0
+GhostRabbit	Nitemary	148	Sombrio	Pal	0
+GhostRabbit_Grass	Nitemary Botan	148B	Planta	Pal	0
+GoldenHorse	Gildane	154	Terra	Pal	0
+Gorilla	Gorirat	074	Neutro	Pal	0
+Gorilla_Ground	Gorirat Terra	074B	Terra	Pal	0
+GrassDragon	GrassDragon		Planta	Bloqueado	0
+GrassGolem	Dualith	138	Terra/Planta	Pal	0
+GrassGolem_Dark	Dualith Noct	138B	Terra/Sombrio	Pal	0
+GrassMammoth	Mammorest	087	Planta/Terra	Pal	0
+GrassMammoth_Ice	Mammorest Cryst	087B	Gelo/Terra	Pal	0
+GrassMinotaur	Elgrove	081	Planta	Pal	0
+GrassMinotaur_Ice	Elgrove Cryst	081B	Gelo	Pal	0
+GrassPanda	Mossanda	102	Planta	Pal	0
+GrassPanda_Electric	Mossanda Lux	102B	Elétrico	Pal	0
+GrassRabbitMan	Verdash	152	Planta	Pal	0
+GrimGirl	Splatterina	153	Sombrio	Pal	0
+GuardianDog	Yakumo	127	Neutro	Pal	0
+HadesBird	Helzephyr	080	Sombrio	Pal	0
+HadesBird_Electric	Helzephyr Lux	080B	Sombrio/Elétrico	Pal	0
+HawkBird	Nitewing	051	Neutro	Pal	0
+Hedgehog	Jolthog	015	Elétrico	Pal	0
+Hedgehog_Ice	Jolthog Cryst	015B	Gelo	Pal	0
+HerculesBeetle	Warsect	113	Terra/Planta	Pal	0
+HerculesBeetle_Ground	Warsect Terra	113B	Terra	Pal	0
+HoodGhost	Hoodle	166	Sombrio	Pal	0
+Horus	Faleris	188	Fogo	Pal	0
+Horus_Water	Faleris Aqua	188B	Água	Pal	0
+IceCrocodile	Munchill	086	Gelo/Água	Pal	0
+IceDeer	Reindrix	101	Gelo	Pal	0
+IceFox	Foxcicle	095	Gelo	Pal	0
+IceHorse	Frostallion	200	Gelo	Pal	1
+IceHorse_Dark	Frostallion Noct	200B	Sombrio	Pal	1
+IceNarwhal	Whalaska	151	Gelo/Água	Pal	0
+IceNarwhal_Fire	Whalaska Ignis	151B	Gelo/Fogo	Pal	0
+IceSeal	Polapup	072	Gelo/Água	Pal	0
+IceSeal_Ground	Polapup Terra	072B	Gelo/Terra	Pal	0
+IceVeilDragon	IceVeilDragon		Dragão/Gelo	Bloqueado	0
+IceWitch	Icelyn	119	Gelo	Pal	0
+JellyfishFairy	Jelliette	045	Água	Pal	0
+JellyfishGhost	Jellroy	046	Água/Sombrio	Pal	0
+JetDragon	Jetragon	202	Dragão	Pal	1
+KabukiMan	Renjishi	183	Fogo	Pal	0
+Kelpie	Kelpsea	043	Água	Pal	0
+Kelpie_Fire	Kelpsea Ignis	043B	Fogo	Pal	0
+KendoFrog	Croajiro	009	Água	Pal	0
+KendoFrog_Dark	Croajiro Noct	009B	Água/Sombrio	Pal	0
+KingAlpaca	Kingpaca	021	Neutro	Pal	0
+KingAlpaca_Ice	Kingpaca Cryst	021B	Gelo	Pal	0
+KingBahamut	Blazamut	137	Fogo	Pal	0
+KingBahamut_Dragon	Blazamut Ryu	137B	Dragão/Fogo	Pal	0
+KingCrab	KingCrab		Água	Bloqueado	0
+KingSunfish	Solmora	169	Água	Pal	0
+KingSunfish_Thunder	Solmora Lux	169B	Água/Elétrico	Pal	0
+KingWhale	Panthalus	203	Água	Pal	0
+Kirin	Univolt	054	Elétrico	Pal	0
+Kirin_Ice	Univolt Cryst	054B	Gelo	Pal	0
+Kitsunebi	Foxparks	029	Fogo	Pal	0
+Kitsunebi_Ice	Foxparks Cryst	029B	Gelo	Pal	0
+LanternButler	Loomen	180	Sombrio/Fogo	Pal	0
+LavaGirl	Flambelle	025	Fogo	Pal	0
+LazyCatfish	Dumud	109	Terra/Água	Pal	0
+LazyCatfish_Gold	Dumud Gild	109B	Terra/Água	Pal	0
+LazyDragon	Relaxaurus	094	Dragão/Água	Pal	0
+LazyDragon_Electric	Relaxaurus Lux	094B	Dragão/Elétrico	Pal	0
+LeafBird	LeafBird		Planta	Bloqueado	0
+LeafMomonga	Herbil	010	Planta/Neutro	Pal	0
+LeafPrincess	Lullu	125	Planta	Pal	0
+LegendDeer	Hartalis	197	Neutro	Pal	0
+LilyQueen	Lyleen	186	Planta	Pal	0
+LilyQueen_Dark	Lyleen Noct	186B	Sombrio	Pal	0
+LittleBriarRose	Bristla	060	Planta	Pal	0
+LizardMan	Leezpunk	073	Sombrio	Pal	0
+LizardMan_Fire	Leezpunk Ignis	073B	Fogo	Pal	0
+LongCat	Valentail	162	Neutro	Pal	0
+LotusDragon	Ophydia	175	Planta/Água	Pal	0
+Manticore	Blazehowl	112	Fogo	Pal	0
+Manticore_Dark	Blazehowl Noct	112B	Fogo/Sombrio	Pal	0
+MedjedBird	MedjedBird		Sombrio	Bloqueado	0
+MexicanSalamander	MexicanSalamander		Terra/Planta	Bloqueado	0
+MimicDog	Mimog	144	Neutro	Pal	0
+Monkey	Tanzee	023	Planta	Pal	0
+Monkey_Fire	Tanzee Ignis	023B	Fogo	Pal	0
+Monkey_Ice	Monkey_Ice		Gelo	Bloqueado	0
+MonochromeMushroom	MonochromeMushroom		Planta/Sombrio	Bloqueado	0
+MonochromeQueen	Solenne	182	Sombrio/Neutro	Pal	0
+MoonChild	Wistella	181	Sombrio	Pal	0
+MoonQueen	Selyne	190	Sombrio/Neutro	Pal	0
+MopBaby	Swee	035	Gelo	Pal	0
+MopKing	Sweepa	036	Gelo	Pal	0
+Mothman	Silvance	193	Planta	Pal	0
+MummyPal	Gildra	120	Sombrio/Terra	Pal	0
+MushroomDragon	Shroomer	118	Planta	Pal	0
+MushroomDragon_Dark	Shroomer Noct	118B	Planta/Sombrio	Pal	0
+MushroomLady	Mycora	179	Planta	Pal	0
+Mutant	Lunaris	082	Neutro	Pal	0
+MysteryMask	Omascul	150	Sombrio	Pal	0
+NaughtyCat	Grintale	070	Neutro	Pal	0
+NegativeKoala	Depresso	016	Sombrio	Pal	0
+NegativeOctopus	Killamari	030	Sombrio/Água	Pal	0
+NegativeOctopus_Neutral	Killamari Primo	030B	Neutro/Água	Pal	0
+NightBlueHorse	Starryon	130	Sombrio	Pal	0
+NightBlueHorse_Neutral	Starryon Primo	130B	Neutro	Pal	0
+NightFox	Nox	024	Sombrio	Pal	0
+NightLady	Bellanoir	195	Sombrio	Pal	0
+NightLady_Dark	Bellanoir Libero	195B	Sombrio	Pal	0
+OctopusGirl	Gloopie	048	Água/Sombrio	Pal	0
+OctopusGirl_Neutral	Gloopie Primo	048B	Água/Neutro	Pal	0
+OniGhostGirl	Bakemi	168	Sombrio	Pal	0
+Owl	Owl			Bloqueado	0
+PandaGirl	Leafan	090	Planta	Pal	0
+Penguin	Pengullet	017	Água/Gelo	Pal	0
+Penguin_Electric	Pengullet Lux	017B	Água/Elétrico	Pal	0
+PinkCat	Cattiva	002	Neutro	Pal	0
+PinkKangaroo	PinkKangaroo		Neutro	Bloqueado	0
+PinkLizard	Lovander	069	Sombrio	Pal	0
+PinkRabbit	Ribbuny	044	Neutro	Pal	0
+PinkRabbit_Grass	Ribbuny Botan	044B	Planta	Pal	0
+PlantSlime	Gumoss	012	Planta/Terra	Pal	0
+Plesiosaur	Braloha	110	Planta/Terra	Pal	0
+PoseidonOrca	Neptilius	201	Água	Pal	1
+PurpleSpider	Tarantriss	071	Sombrio	Pal	0
+QueenBee	Elizabee	068	Planta	Pal	0
+RAID_DarkMechaDragon	Xenolord	196	Sombrio/Dragão	Raid	0
+RAID_KingBahamut_Dragon	Blazamut Ryu	137B	Dragão/Fogo	Raid	0
+RAID_LegendDeer	Hartalis	197	Água/Planta	Raid	0
+RAID_NightLady	Bellanoir	195	Sombrio	Raid	0
+RAID_NightLady_Dark	Bellanoir Libero	195B	Sombrio	Raid	0
+RAID_YakushimaBoss001_Green	Verdadeiro Olho de Cthulhu			Especial	0
+RAID_YakushimaBoss002	Senhor da Lua			Especial	0
+RaijinDaughter	Dazzi	092	Elétrico	Pal	0
+RaijinDaughter_Water	Dazzi Noct	092B	Sombrio/Elétrico	Pal	0
+RedArmorBird	Ragnahawk	104	Fogo	Pal	0
+RedFlowerBird	Tropicaw	173	Planta	Pal	0
+RobinHood	Robinquill	076	Planta	Pal	0
+RobinHood_Ground	Robinquill Terra	076B	Planta/Terra	Pal	0
+RockBeast	Pierdon	131	Terra	Pal	0
+RockBeast_Ice	Pierdon Cryst	131B	Gelo	Pal	0
+RockCheetah	RockCheetah		Terra	Bloqueado	0
+Ronin	Bushi	085	Fogo	Pal	0
+Ronin_Dark	Bushi Noct	085B	Fogo/Sombrio	Pal	0
+SaintCentaur	Paladius	198	Neutro	Pal	1
+SakuraSaurus	Broncherry	108	Planta	Pal	0
+SakuraSaurus_Water	Broncherry Aqua	108B	Planta/Água	Pal	0
+SamuraiDog	Pupperai	013	Terra	Pal	0
+ScorpionMan	Prixter	141	Sombrio/Terra	Pal	0
+ScorpionMan_Electric	Prixter Lux	141B	Elétrico/Terra	Pal	0
+Sekhmet	Sekhmet	140	Terra	Pal	0
+Serpent	Surfent	075	Água	Pal	0
+Serpent_Ground	Surfent Terra	075B	Terra	Pal	0
+SharkKid	Gobfin	055	Água	Pal	0
+SharkKid_Fire	Gobfin Ignis	055B	Fogo	Pal	0
+SheepBall	Lamball	001	Neutro	Pal	0
+SifuDog	Dogen	155	Neutro	Pal	0
+SkyDragon	Quivern	124	Dragão	Pal	0
+SkyDragon_Grass	Quivern Botan	124B	Dragão/Planta	Pal	0
+SleeveRabbit	Lapure	170	Neutro	Pal	0
+SmallArmadillo	Kikit	126	Terra	Pal	0
+SmallYeti	Snugloo	133	Gelo	Pal	0
+SnakeGirl	Venusa	178	Sombrio	Pal	0
+SnakeQueen	SnakeQueen		Sombrio	Bloqueado	0
+SnowPeafowl	Frostplume	114	Gelo	Pal	0
+SnowTigerBeastman	Bastigor	191	Gelo	Pal	0
+SoldierBee	Beegarde	067	Planta	Pal	0
+StrawHatCat	StrawHatCat		Neutro	Bloqueado	0
+StuffedShark	Finsider	088	Água	Pal	0
+StuffedShark_Fire	Finsider Ignis	088B	Água/Fogo	Pal	0
+SumoDog	Bulldosu	156	Terra	Pal	0
+Suzaku	Suzaku	122	Fogo	Pal	0
+Suzaku_Water	Suzaku Aqua	122B	Água	Pal	0
+SweetsSheep	Woolipop	039	Neutro	Pal	0
+SweetsSheep_Ground	Woolipop Terra	039B	Terra	Pal	0
+SwordCutlassfish	Skutlass	128	Água	Pal	0
+SwordCutlassfish_Fire	Skutlass Ignis	128B	Água/Fogo	Pal	0
+TentacleTurtle	Turtacle	037	Água	Pal	0
+TentacleTurtle_Ground	Turtacle Terra	037B	Água/Terra	Pal	0
+ThiefBird	Roujay	177	Sombrio	Pal	0
+ThunderBird	Beakon	096	Elétrico	Pal	0
+ThunderBird_Ice	Beakon Cryst	096B	Gelo	Pal	0
+ThunderDog	Rayhound	098	Elétrico	Pal	0
+ThunderDog_Ice	Rayhound Cryst	098B	Gelo	Pal	0
+ThunderDragonMan	Orserk	187	Dragão/Elétrico	Pal	0
+ThunderFluffyBird	Dynamoff	172	Elétrico	Pal	0
+TropicalOstrich	Palumba	106	Planta	Pal	0
+Umihebi	Jormuntide	121	Dragão/Água	Pal	0
+Umihebi_Fire	Jormuntide Ignis	121B	Dragão/Fogo	Pal	0
+VenusFlytrap	Carnibora	136	Planta	Pal	0
+VioletFairy	Vaelet	066	Planta	Pal	0
+VolcanicMonster	Reptyro	129	Fogo/Terra	Pal	0
+VolcanicMonster_Ice	Reptyro Cryst	129B	Gelo/Terra	Pal	0
+VolcanicTurtle	VolcanicTurtle		Fogo/Terra	Bloqueado	0
+VolcanoDragon	Moldron	105	Fogo/Terra	Pal	0
+VolcanoDragon_Ice	Moldron Cryst	105B	Gelo/Terra	Pal	0
+WaterLizard	WaterLizard		Fogo	Bloqueado	0
+WeaselDragon	Chillet	103	Gelo/Dragão	Pal	0
+WeaselDragon_Fire	Chillet Ignis	103B	Fogo/Dragão	Pal	0
+Werewolf	Loupmoon	056	Sombrio	Pal	0
+Werewolf_Ice	Loupmoon Cryst	056B	Gelo	Pal	0
+WhiteAlienDragon	Xenogard	146	Dragão	Pal	0
+WhiteDeer	Celesdir	157	Neutro	Pal	0
+WhiteDeer_Dark	Celesdir Noct	157B	Sombrio	Pal	0
+WhiteMoth	Sibelyx	116	Gelo	Pal	0
+WhiteMoth_Neutral	Sibelyx Primo	116B	Neutro	Pal	0
+WhiteShieldDragon	Silvegis	160	Dragão	Pal	0
+WhiteTiger	Cryolinx	132	Gelo	Pal	0
+WhiteTiger_Ground	Cryolinx Terra	132B	Terra	Pal	0
+WindChimes	Hangyu	038	Terra	Pal	0
+WindChimes_Ice	Hangyu Cryst	038B	Gelo	Pal	0
+WingGolem	Knocklem	159	Terra	Pal	0
+WingGolem_Fire	Knocklem Ignis	159B	Fogo	Pal	0
+WizardOwl	Hoocrates	019	Sombrio	Pal	0
+WoolFox	Cremis	008	Neutro	Pal	0
+WorldTreeDragon	Astralym	204		Pal	0
+YakushimaBoss001	Olho de Cthulhu		Sombrio	Especial	0
+YakushimaBoss001_Small	Olho Demoníaco		Sombrio	Especial	0
+YakushimaMonster001	Geleia verde		Planta	Evento	0
+YakushimaMonster001_Blue	Geleia Azul		Água	Evento	0
+YakushimaMonster001_Pink	Geleia Luminosa		Neutro	Evento	0
+YakushimaMonster001_Purple	Geleia roxa		Sombrio	Evento	0
+YakushimaMonster001_Rainbow	Geleia do Arco-íris		Neutro	Evento	0
+YakushimaMonster001_Red	Geleia vermelha		Fogo	Evento	0
+YakushimaMonster002	Espada Encantada		Neutro	Evento	0
+YakushimaMonster003	Morcego de Caverna		Neutro	Evento	0
+YakushimaMonster003_Purple	Morcego Luminoso		Neutro	Evento	0
+Yeti	Wumpo	134	Gelo	Pal	0
+Yeti_Grass	Wumpo Botan	134B	Planta	Pal	0
+ZENITH_01	ZENITH_01			Bloqueado	0

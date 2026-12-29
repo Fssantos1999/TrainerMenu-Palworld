@@ -68,6 +68,12 @@ internal sealed partial class MainForm
 
     private bool NoClipBlocksTravel(Label status)
     {
+        if (_session.WildSpawnBusy)
+        {
+            status.Text = "Aguarde a confirmação do Gerador de Pals antes de viajar.";
+            status.ForeColor = Warning;
+            return true;
+        }
         if (!_session.NoClipActive && !_session.NoClipPending) return false;
         status.Text = "Desative o NoClip em Personagem antes de viajar.";
         status.ForeColor = Warning;

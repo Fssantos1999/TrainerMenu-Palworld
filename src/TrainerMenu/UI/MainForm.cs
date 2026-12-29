@@ -534,6 +534,7 @@ internal sealed partial class MainForm : Form
         _statusPill.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
         _statusPill.ForeColor = TextMuted;
         _statusPill.SetBounds(34, 9, 124, 22);
+        _statusPill.TextAlign = ContentAlignment.MiddleLeft;
         status.Controls.Add(_statusPill);
         status.Tag = dot;
         panel.Controls.Add(status);
@@ -587,6 +588,8 @@ internal sealed partial class MainForm : Form
     }
 
 
+    private const int FeatureRowPitch = FeatureSwitch.CompactHeight + 1;
+
     private Control BuildFeatureGrid()
     {
         var host = new Panel { Dock = DockStyle.Fill, BackColor = Background, AutoScroll = true, Margin = Padding.Empty, Padding = Padding.Empty };
@@ -624,7 +627,9 @@ internal sealed partial class MainForm : Form
             if (query.Equals("fôlego", StringComparison.OrdinalIgnoreCase) || query.Equals("folego", StringComparison.OrdinalIgnoreCase)) query = "stamina";
             bool Match(string? value) => System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(value ?? "", query,
                 System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
-            matches = cards.Where(card => query.Length == 0 || card.Controls.Cast<Control>().Any(c =>
+            IEnumerable<Control> SearchFields(Control card) => card == _wildGenerate.Parent
+                ? Descendants(card) : card.Controls.Cast<Control>();
+            matches = cards.Where(card => query.Length == 0 || SearchFields(card).Any(c =>
                 Match(c.Text) || Match(c.AccessibleName) || Match(c.AccessibleDescription))).ToArray();
             clear.Visible = search.Text.Length > 0;
             foreach (var feature in cards.SelectMany(c => c.Controls.OfType<FeatureSwitch>()))
@@ -645,17 +650,19 @@ internal sealed partial class MainForm : Form
             for (int index = 0; index < matches.Length; index++)
             {
                 var card = matches[index];
-                int column = index % columns;
-                if (column == 0) Array.Fill(bottoms, bottoms.Max());
+                // Keep filtered results in their usual order. In the full grid the generator
+                // follows Progression, balancing the taller Character column.
+                int column = columns == 2 && matches.Length == cards.Length && card == _wildGenerate.Parent
+                    ? 1 : index % columns;
                 card.Width = cardWidth;
                 if (card == cards[1])
                 {
-                    int top = card.LogicalToDeviceUnits(68);
+                    int top = card.LogicalToDeviceUnits(66);
                     foreach (var option in card.Controls.OfType<FeatureSwitch>())
                     {
                         option.Top = top;
-                        option.Height = Math.Max(card.LogicalToDeviceUnits(51), option.RequiredHeight());
-                        top = option.Bottom + card.LogicalToDeviceUnits(2);
+                        option.Height = option.RequiredHeight();
+                        top = option.Bottom + card.LogicalToDeviceUnits(1);
                     }
                 }
                 int height = card.Controls.Cast<Control>().Max(c => c.Bottom) + card.LogicalToDeviceUnits(16);
@@ -678,12 +685,12 @@ internal sealed partial class MainForm : Form
         for (var i = 0; i < features.Length; i++)
         {
             features[i].ShowDescription = false;
-            features[i].SetBounds(18, 65 + i * 27, 340, 26);
+            features[i].SetBounds(18, 66 + i * FeatureRowPitch, 340, FeatureSwitch.CompactHeight);
             card.Controls.Add(features[i]);
         }
 
         _recoverPlayerNeedsButton.Text = "Recuperar vida e fome";
-        _recoverPlayerNeedsButton.SetBounds(18, 230, 340, 30);
+        _recoverPlayerNeedsButton.SetBounds(18, 66 + features.Length * FeatureRowPitch + 6, 340, 32);
         _recoverPlayerNeedsButton.Enabled = false;
         StyleSecondaryButton(_recoverPlayerNeedsButton);
         card.Controls.Add(_recoverPlayerNeedsButton);
@@ -692,7 +699,7 @@ internal sealed partial class MainForm : Form
         _playerNeedsStatus.Font = new Font("Segoe UI", 8F);
         _playerNeedsStatus.ForeColor = TextMuted;
         _playerNeedsStatus.AutoEllipsis = true;
-        _playerNeedsStatus.SetBounds(18, 261, 380, 20);
+        _playerNeedsStatus.SetBounds(18, _recoverPlayerNeedsButton.Bottom + 4, 380, 20);
         card.SizeChanged += (_, _) => _playerNeedsStatus.Width = Math.Max(180, card.ClientSize.Width - 36);
         card.Controls.Add(_playerNeedsStatus);
 
@@ -706,17 +713,18 @@ internal sealed partial class MainForm : Form
 
         void Arrange()
         {
-            var width = Math.Max(1, card.ClientSize.Width - 36);
+            int D(int value) => card.LogicalToDeviceUnits(value);
+            var width = Math.Max(1, card.ClientSize.Width - 2 * D(18));
             foreach (var feature in features)
                 feature.Width = width;
 
-            var column = Math.Max(1, (width - 12) / 2);
-            var right = 30 + column;
+            var column = Math.Max(1, (width - D(12)) / 2);
+            var right = D(18) + D(12) + column;
             _recoverPlayerNeedsButton.Width = width;
-            speedLabel.SetBounds(18, 287, column, 17);
-            jumpLabel.SetBounds(right, 287, column, 17);
-            _speedInput.SetBounds(18, 304, column, 32);
-            _jumpInput.SetBounds(right, 304, column, 32);
+            speedLabel.SetBounds(D(18), _playerNeedsStatus.Bottom + D(4), column, D(18));
+            jumpLabel.SetBounds(right, speedLabel.Top, column, speedLabel.Height);
+            _speedInput.SetBounds(D(18), speedLabel.Bottom, column, D(32));
+            _jumpInput.SetBounds(right, jumpLabel.Bottom, column, D(32));
         }
     }
 
@@ -727,7 +735,7 @@ internal sealed partial class MainForm : Form
         for (var i = 0; i < features.Length; i++)
         {
             features[i].ShowDescription = false;
-            features[i].SetBounds(18, 68 + i * 39, 360, 38);
+            features[i].SetBounds(18, 66 + i * FeatureRowPitch, 360, FeatureSwitch.CompactHeight);
             card.Controls.Add(features[i]);
         }
         card.SizeChanged += (_, _) => { foreach (var feature in features) feature.Width = Math.Max(200, card.ClientSize.Width - 36); };
@@ -742,13 +750,13 @@ internal sealed partial class MainForm : Form
         for (var i = 0; i < features.Length; i++)
         {
             features[i].ShowDescription = false;
-            var top = i <= 3 ? 66 + i * 29 : 232 + (i - 4) * 30;
-            features[i].SetBounds(18, top, 360, i <= 3 ? 29 : 28);
+            var top = 66 + i * FeatureRowPitch + (i < 4 ? 0 : 48);
+            features[i].SetBounds(18, top, 360, FeatureSwitch.CompactHeight);
             card.Controls.Add(features[i]);
         }
         var resourceFilterPanel = new RoundedPanel
         {
-            Bounds = new Rectangle(18, 188, 360, 36),
+            Bounds = new Rectangle(18, 66 + 4 * FeatureRowPitch + 6, 360, 36),
             FillColor = CardRaised,
             Radius = 8
         };
@@ -765,6 +773,8 @@ internal sealed partial class MainForm : Form
         _resourceEspFilter.SetBounds(88, 2, 260, 32);
         resourceFilterPanel.Controls.Add(_resourceEspFilter);
         card.Controls.Add(resourceFilterPanel);
+        SetTabSequence(_revealMapSwitch, _locateChestsSwitch, _ignoreChestKeysSwitch, _locateResourcesSwitch,
+            resourceFilterPanel, _palEspSwitch, _luckyPalEspSwitch, _alphaPalEspSwitch);
         card.SizeChanged += (_, _) =>
         {
             var width = Math.Max(200, card.ClientSize.Width - 36);
@@ -776,7 +786,7 @@ internal sealed partial class MainForm : Form
         _mapStatus.Font = new Font("Segoe UI", 8F);
         _mapStatus.ForeColor = TextMuted;
         _mapStatus.AutoEllipsis = true;
-        _mapStatus.SetBounds(18, 326, 380, 28);
+        _mapStatus.SetBounds(18, features[^1].Bottom + 4, 380, 28);
         card.SizeChanged += (_, _) => _mapStatus.Width = Math.Max(180, card.ClientSize.Width - 36);
         card.Controls.Add(_mapStatus);
         return card;
@@ -946,6 +956,11 @@ internal sealed partial class MainForm : Form
     private RoundedPanel BuildIcon(string glyph)
     {
         var icon = new RoundedPanel { FillColor = Card, Radius = 10 };
+        if (glyph == "wild-pal")
+        {
+            icon.Paint += (_, e) => DrawWildIcon(e.Graphics, icon.ClientRectangle, icon.DeviceDpi, Accent, WildIcon.Paw);
+            return icon;
+        }
         var symbol = glyph switch { "01" => "\uE77B", "02" => "⚒", "03" => "\uE774", "04" => "🐾", "05" => "\uE713", "06" => "\uE706", _ => glyph };
         var text = new Label { Text = symbol, Font = new Font(glyph is "02" or "04" ? "Segoe UI Symbol" : "Segoe MDL2 Assets", 16F), ForeColor = Accent, BackColor = Color.Transparent };
         text.Dock = DockStyle.Fill;

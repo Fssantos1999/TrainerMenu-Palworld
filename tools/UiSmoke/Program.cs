@@ -7,7 +7,42 @@ f.Size=new Size(980,760);
 f.ShowPage(7);
 f.Opacity=0;
 f.Show();
+f.ShowPage(0);
+var initialSize = f.Size;
+foreach (int width in new[] { 1320, 980 })
+{
+    f.Width = f.LogicalToDeviceUnits(width);
+    f.PerformLayout();
+    Application.DoEvents();
+    var character = f._staminaSwitch.Parent!;
+    var construction = f._buildMaterialsSwitch.Parent!;
+    var grid = character.Parent!;
+    int gap = grid.LogicalToDeviceUnits(12);
+    var columns = grid.Controls.Cast<Control>().GroupBy(card => card.Left).ToArray();
+    if (columns.Length != (width == 980 ? 1 : 2))
+        throw new Exception("overview column count");
+    foreach (var column in columns)
+    {
+        int top = 0;
+        foreach (var card in column.OrderBy(c => c.Top))
+        {
+            if (card.Top != top || !grid.ClientRectangle.Contains(card.Bounds))
+                throw new Exception("overview spacing or scroll extent");
+            top = card.Bottom + gap;
+        }
+    }
+    var generator = f._wildGenerate.Parent!;
+    var progression = f._technologyPointsInput.Parent!;
+    if (generator.Left != progression.Left || generator.Top != progression.Bottom + gap ||
+        generator.Left != construction.Left)
+        throw new Exception("overview generator placement");
+}
+f.Size = initialSize;
+Console.WriteLine("Overview spacing OK");
 for(var page=0;page<9;page++){ f.ShowPage(page); f.PerformLayout(); Application.DoEvents(); Console.WriteLine($"Page {page} OK");
+if (page == 8 && new[] { f._focusPlayer, f._focusDestination, f._minimapResetView }
+    .Any(button => button.Parent == null || !button.Parent.ClientRectangle.Contains(button.Bounds)))
+    throw new Exception("map toolbar clipping");
 if (Environment.GetEnvironmentVariable("AMBER_PREVIEW") is string folder)
 {
     f.ClientSize = new Size(1320, 900);
@@ -25,6 +60,29 @@ f.ShowPage(7);
 f.ShowPage(6);
 Application.DoEvents();
 int originalCount = f._inventoryItemList.Items.Count;
+var inventoryLayout = f._inventoryPage!.Controls.OfType<TableLayoutPanel>().Single();
+var header = inventoryLayout.GetControlFromPosition(0, 0) ?? throw new Exception("Missing inventory header");
+foreach (var label in header.Controls.OfType<Label>())
+{
+    int textHeight = TextRenderer.MeasureText(label.Text, label.Font, Size.Empty,
+        TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Height;
+    if (label.Bottom > header.ClientSize.Height || label.Height < textHeight)
+        throw new Exception($"Clipped header: {label.Text}");
+}
+if (f._inventoryItemCategoryFilter.TabIndex >= f._inventoryView.TabIndex ||
+    f._inventoryView.TabIndex >= f._rarityFilter.TabIndex ||
+    f._rarityFilter.TabIndex >= f._inventoryItemList.TabIndex ||
+    f._hourPicker.TabIndex >= f._applyHour.TabIndex ||
+    f._wildSearch.TabIndex >= f._wildSpecies.TabIndex)
+    throw new Exception("keyboard navigation order");
+// The preview loop pumps messages while drawing all nine pages. Start Tab from the actual filter.
+f.Activate();
+if (!f._inventoryItemCategoryFilter.Focus() ||
+    !f.SelectNextControl(f._inventoryItemCategoryFilter, true, true, true, false) ||
+    !f._inventoryView.Focused ||
+    !f.SelectNextControl(f._inventoryView, false, true, true, false) ||
+    !f._inventoryItemCategoryFilter.Focused)
+    throw new Exception($"inventory forward/backward focus (form={f.ContainsFocus}, active={f.ActiveControl?.AccessibleName})");
 foreach(var filter in new[] { f._inventoryItemCategoryFilter, f._inventoryView, f._rarityFilter })
 {
     if(!filter.Focus() || !filter.Focused) throw new Exception("inventory filter focus");
@@ -52,6 +110,13 @@ if(Environment.GetEnvironmentVariable("AMBER_PREVIEW") is string preview)
     using var crop=catalog.Clone(new Rectangle(0,0,panel.Width,205),catalog.PixelFormat);
     crop.Save(Path.Combine(preview,"Filtros.png"));
     f._rarityFilter.SelectedIndex=0;
+    using var kit = f.BuildKitDialog();
+    kit.Opacity = 0;
+    kit.Show();
+    Application.DoEvents();
+    using var kitImage = new Bitmap(kit.Width, kit.Height);
+    kit.DrawToBitmap(kitImage, new Rectangle(Point.Empty, kit.Size));
+    kitImage.Save(Path.Combine(preview, "Kits.png"), System.Drawing.Imaging.ImageFormat.Png);
 }
 Console.WriteLine($"Inventory filters OK ({originalCount})");
 f.ShowPage(7);
@@ -263,12 +328,244 @@ finally
     linkDir.Delete();
 }
 Console.WriteLine("NoClip layout, lease, stale replies and timeout OK");
+f.ShowPage(0);
+Application.DoEvents();
+var wildCard = f._wildGenerate.Parent!;
+var globalSearch = Descendants(f).OfType<TextBox>().Single(t => t.AccessibleName == "Buscar recurso");
+foreach (string keyword in new[] { "Sortear", "Biblioteca", "Espécie selvagem" })
+{
+    globalSearch.Text = keyword;
+    if (!wildCard.Visible) throw new Exception("Generator search: " + keyword);
+}
+globalSearch.Clear();
+Rectangle WithinCard(Control control) => wildCard.RectangleToClient(control.RectangleToScreen(control.ClientRectangle));
 if (f._wildGenerate.Enabled || f._wildSpecies.SelectedItem is not WildSpecies { Id: "SheepBall" } ||
-    f._wildLevel.Value != 10 || f._wildSpecies.Items.Count != 304 ||
-    f._wildSpecies.Bottom >= f._wildLevel.Top || f._wildLevel.Bottom >= f._wildGenerate.Top ||
+    f._wildLevel.Value != 10 || f._wildSpecies.Items.Count != 297 ||
+    WithinCard(f._wildSpecies).Bottom >= WithinCard(f._wildLevel).Top ||
+    WithinCard(f._wildLevel).Bottom >= f._wildGenerate.Top ||
     f._wildGenerate.Bottom >= f._wildGenerate.Parent!.Height)
     throw new Exception("Wild Pal catalog, default or layout");
-Console.WriteLine("Wild Pal offline UI OK");
+var permitted = PalSpeciesNames.WildIds.ToHashSet(StringComparer.Ordinal);
+if (permitted.Count != 297 || !permitted.SetEquals(File.ReadAllLines("ue4ss/TrainerWildPal/species.txt")) ||
+    WildPalCatalog.All.Any(p => p.Name == "Unidentified Pal" || p.Name == "en_text" ||
+        p.Available && p.ToString().Contains("Sem nome")) ||
+    WildPalCatalog.All.Where(p => p.Kind == "Pal").Select(p => p.Number).Distinct().Count() != 288)
+    throw new Exception("Wild Pal catalog and module mismatch");
+var wildPreview = Environment.GetEnvironmentVariable("WILD_PREVIEW");
+if (wildPreview != null)
+{
+    using var image = new Bitmap(wildCard.Width,wildCard.Height);
+    wildCard.DrawToBitmap(image,wildCard.ClientRectangle);
+    image.Save(wildPreview, System.Drawing.Imaging.ImageFormat.Png);
+}
+{
+    using var editor = f.BuildWildEditor(WildPalCatalog.Allowed["SheepBall"],10);
+    editor.Opacity=0;
+    editor.Show();
+    Application.DoEvents();
+    if (!Screen.FromControl(f).WorkingArea.Contains(editor.Bounds))
+        throw new Exception("Wild editor extends beyond working area");
+    if (wildPreview != null)
+    {
+        using var previewImage = new Bitmap(editor.Width,editor.Height);
+        editor.DrawToBitmap(previewImage,new Rectangle(Point.Empty,editor.Size));
+        previewImage.Save(wildPreview+".editor.png",System.Drawing.Imaging.ImageFormat.Png);
+    }
+    PremiumButton ActionButton(string text) => Descendants(editor).OfType<PremiumButton>().Single(b=>b.Text==text);
+    AmberFilter Field(string name) => Descendants(editor).OfType<AmberFilter>().Single(b=>b.AccessibleName==name);
+    var scrollArea = editor.Controls.OfType<Panel>().Single(c => c.AutoScroll);
+    var modelName = Descendants(editor).OfType<TextBox>().Single(c => c.AccessibleName == "Nome do modelo");
+    static Rectangle ScreenBox(Control c) => c.RectangleToScreen(c.ClientRectangle);
+    var ivHeading = Descendants(editor).OfType<Label>().Single(c => c.Text=="Potenciais (IVs)");
+    var location = Descendants(editor).OfType<Label>().Single(c => c.Text=="5 m à sua frente");
+    foreach (string attack in new[] { "Corpo a corpo", "À distância" })
+        if (Field(attack).Parent!.Controls.OfType<Label>().Single().Text != "Ataque " + attack.ToLowerInvariant())
+            throw new Exception("Wild IV label: " + attack);
+    foreach (var size in new[] {new Size(650,582),new Size(545,450)})
+    {
+        editor.ClientSize = editor.LogicalToDeviceUnits(size);
+        Application.DoEvents();
+        var first = ScreenBox(Field("Sexo"));
+        var second = ScreenBox(Field("Tipo de encontro"));
+        var third = ScreenBox(Field("Estrelas"));
+        var shortcut = ScreenBox(ActionButton("Todos em 100"));
+        var quantity = ScreenBox(Field("Quantidade"));
+        var place = ScreenBox(location.Parent!);
+        if (quantity.Right >= place.Left || Math.Abs(quantity.Top - place.Top) > 1 ||
+            Math.Abs(quantity.Bottom - place.Bottom) > editor.LogicalToDeviceUnits(2) ||
+            location.GetPreferredSize(Size.Empty).Width > location.Width)
+            throw new Exception($"Wild destination row: {quantity} / {place}");
+        int titleCenter = ScreenBox(ivHeading).Top + ivHeading.Height / 2;
+        if (scrollArea.HorizontalScroll.Visible || first.Top!=second.Top || third.Top!=second.Top ||
+            first.Right>=second.Left || second.Right>=third.Left || titleCenter<shortcut.Top || titleCenter>=shortcut.Bottom)
+            throw new Exception("Wild editor columns or IV heading");
+        var footerY = ScreenBox(ActionButton("Aplicar perfil")).Top;
+        Field("Sexo").Focus();
+        foreach (Control next in new Control[] {Field("Tipo de encontro"), Field("Estrelas"),
+            Field("Quantidade"), ActionButton("Todos em 100"), Field("HP")})
+        {
+            if (!editor.SelectNextControl(editor.ActiveControl,true,true,true,false) || editor.ActiveControl!=next)
+                throw new Exception("Wild editor tab order: " + next.AccessibleName);
+        }
+        modelName.Focus();
+        Application.DoEvents();
+        if (!ScreenBox(scrollArea).Contains(ScreenBox(modelName.Parent!)) ||
+            ScreenBox(ActionButton("Aplicar perfil")).Top!=footerY || ScreenBox(ActionButton("Cancelar")).Top!=footerY ||
+            ScreenBox(ActionButton("Restaurar padrão")).Top!=footerY)
+            throw new Exception("Wild editor footer or model name clipped");
+        Field("Sexo").Focus();
+    }
+    Console.WriteLine("Wild editor compact layout, tab order and fixed footer OK");
+    Field("Quantidade").SelectedIndex = 2;
+    Field("Tipo de encontro").SelectedIndex = 2;
+    if (Field("Quantidade").Enabled || Field("Quantidade").SelectedIndex != 0)
+        throw new Exception("Alpha count lock");
+    ActionButton("Restaurar padrão").PerformClick();
+    if (!Field("Quantidade").Enabled) throw new Exception("Reset after Alpha");
+    ActionButton("Todos em 100").PerformClick();
+    Field("Ataque 1").SelectedIndex = Field("Ataque 2").SelectedIndex = 1;
+    ActionButton("Aplicar perfil").PerformClick();
+    if (editor.DialogResult == DialogResult.OK || f._wildOptions.Custom) throw new Exception("Repeated attacks");
+    Field("Ataque 2").SelectedIndex = 2;
+    Field("Passiva 1").SelectedIndex = 1;
+    modelName.Focus();
+    Application.DoEvents();
+    if (!scrollArea.RectangleToScreen(scrollArea.ClientRectangle).Contains(modelName.RectangleToScreen(modelName.ClientRectangle)))
+        throw new Exception("Wild profile name clipped");
+    if (wildPreview != null)
+    {
+        using var bottom = new Bitmap(editor.Width,editor.Height);
+        editor.DrawToBitmap(bottom,new Rectangle(Point.Empty,editor.Size));
+        bottom.Save(wildPreview+".skills.png",System.Drawing.Imaging.ImageFormat.Png);
+    }
+    ActionButton("Aplicar perfil").PerformClick();
+    if (f._wildOptions is not { Hp:100, Melee:100, Shot:100, Defense:100, Passives.Length:1, Attacks.Length:2 })
+        throw new Exception("Wild editor IV shortcuts and skills");
+    f._wildOptions = new();
+}
+var advanced = new WildOptions(2,true,false,4,100,99,98,97,3) { Passives=["Rare","CraftSpeed_up2"], Attacks=[10,11,12] };
+if (!advanced.Valid("SheepBall") || advanced.Encode(0)!="2 1 0 4 100 99 98 97 0 Rare,CraftSpeed_up2 10,11,12" ||
+    (advanced with {Alpha=true}).Valid("SheepBall") || (advanced with {Attacks=[6]}).Valid("SheepBall") ||
+    (advanced with {Passives=["Rare","Rare"]}).Valid("SheepBall") || advanced.Valid("YakushimaMonster001") ||
+    !(new WildOptions(Alpha:true)).Valid("Anubis")) throw new Exception("Advanced wild guards");
+var wildPath=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+try
+{
+    var data=new WildLibrary();
+    data.Favorites.Add("SheepBall");
+    data.Templates.Add(new WildPreset("Modelo", "SheepBall",10,advanced));
+    data.History.Add(data.Templates[0]);
+    if (!data.Save(wildPath)) throw new Exception("Wild library save");
+    var loaded=WildLibrary.Load(wildPath);
+    if(!loaded.Favorites.Contains("SheepBall") || loaded.Templates.Single().Options.Encode(0)!=advanced.Encode(0) ||
+        loaded.History.Count!=1) throw new Exception("Wild library reload");
+    File.WriteAllText(wildPath,"{");
+    if(WildLibrary.Load(wildPath).Save(wildPath)) throw new Exception("Wild library corrupted file protection");
+}
+finally {File.Delete(wildPath);}
+Console.WriteLine("Wild templates, history, favorites and profile limits OK");
+var mailbox = Directory.CreateTempSubdirectory("WildPalSmoke-");
+try
+{
+    var requestPath = Path.Combine(mailbox.FullName, "request.txt");
+    var replyPath = Path.Combine(mailbox.FullName, "result.txt");
+    using (var channel = new WildPalChannel(mailbox.FullName))
+    {
+        channel.Send("first");
+        try
+        {
+            using var competitor = new WildPalChannel(mailbox.FullName);
+            throw new Exception("Concurrent wild request allowed");
+        }
+        catch (IOException) { }
+        foreach (var reply in new[] { "old ok SheepBall 10 500", "first ok SheepBall 10", "" })
+        {
+            File.WriteAllText(replyPath, reply);
+            if (channel.ReadReply("first") != null) throw new Exception("Stale or partial reply");
+        }
+        File.WriteAllText(replyPath, "first ok SheepBall 10 500\r\n");
+        if (channel.ReadReply("first") is not ["first","ok","SheepBall","10","500"])
+            throw new Exception("Valid reply lost");
+        channel.Send("pending");
+    }
+    if (File.Exists(requestPath)) throw new Exception("Pending request survived cancellation");
+    using (var channel = new WildPalChannel(mailbox.FullName))
+    {
+        channel.Send("pending");
+        File.WriteAllText(requestPath, "replacement");
+    }
+    if (File.ReadAllText(requestPath) != "replacement") throw new Exception("Wrong request deleted");
+    var libraryPath = Path.Combine(mailbox.FullName, "WildPals.json");
+    File.WriteAllText(libraryPath, "{}");
+    using (var lockedLibrary = File.OpenRead(libraryPath))
+    {
+        if (new WildLibrary().Save(libraryPath)) throw new Exception("Replaced locked library");
+    }
+    if (File.ReadAllText(libraryPath) != "{}") throw new Exception("Damaged locked library");
+    using (var channel = new WildPalChannel(mailbox.FullName))
+    {
+        using var fileLock = File.Open(requestPath, FileMode.Open, FileAccess.Read, FileShare.None);
+        try { channel.Send("locked"); throw new Exception("Expected locked request"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        fileLock.Dispose();
+        if (File.ReadAllText(requestPath) != "replacement") throw new Exception("Locked request changed");
+    }
+    if (mailbox.GetFiles("*.tmp").Length != 0 || mailbox.GetFiles("*.lock").Length != 0)
+        throw new Exception("Wild request temporary file or lease leaked");
+}
+finally { mailbox.Delete(true); }
+Console.WriteLine("Wild request locking, cancellation, replacement and stale replies OK");
+var rules = File.ReadAllLines("ue4ss/TrainerWildPal/advanced.tsv").Select(row => row.Split('\t'))
+    .ToDictionary(row => (row[0],row[1]),row => row[2]);
+foreach (var pal in WildPalCatalog.All.Where(p => p.Kind=="Pal"))
+{
+    if (!WildPalCatalog.All.Any(a => a.Kind=="Alfa" && a.Id == rules[("alpha",pal.Id)] &&
+        a.Id.Equals("BOSS_"+pal.Id,StringComparison.OrdinalIgnoreCase))) throw new Exception("Missing alpha: "+pal.Id);
+    foreach(var skill in PalWazaCatalog.GetCatalog())
+    {
+        var owner=rules.GetValueOrDefault(("attack",skill.Value.ToString()));
+        if ((owner=="any" || owner==pal.Id)!=WildOptions.Compatible(skill.Value,pal.Id))
+            throw new Exception($"Wild attack mismatch {pal.Id} {skill.Value}");
+    }
+}
+foreach (var trait in PalPassive.CatalogIds)
+    if(!rules.ContainsKey(("passive",trait))) throw new Exception("Missing wild trait "+trait);
+Console.WriteLine("Wild module allowlist matches game catalogs");
+f.ShowPage(0);
+Application.DoEvents();
+f._wildElement.SelectedItem="Água";
+var originalWild=f._wildSpecies.SelectedItem as WildSpecies;
+Descendants(wildCard).OfType<PremiumButton>().Single(b=>b.Text=="Sortear").PerformClick();
+if (f._wildSpecies.SelectedItem is not WildSpecies drawn || drawn==originalWild || !drawn.Elements.Contains("Água"))
+    throw new Exception("Random filtered species");
+f._wildElement.SelectedIndex=0;
+f._wildSearch.Text = "fuack";
+if (f._wildSpecies.Items.Count != 2) throw new Exception("Fuack lookup");
+f._wildSearch.Text = "#005b";
+if (f._wildSpecies.SelectedItem is not WildSpecies { Id: "BluePlatypus_Fire" }) throw new Exception("Paldeck suffix");
+f._wildElement.SelectedItem = "Fogo";
+if (f._wildSpecies.Items.Count != 1) throw new Exception("Secondary element");
+f._wildSearch.Text = "agua";
+if (f._wildSpecies.Items.Count == 0) throw new Exception("Accent insensitive search");
+f._wildSearch.Clear();
+f._wildElement.SelectedIndex = 0;
+f._wildCategory.SelectedItem = "Lendários";
+if (f._wildSpecies.Items.Count != 6) throw new Exception("Legendary filter");
+f._wildCategory.SelectedItem = "Variantes";
+if (f._wildSpecies.Items.Count != 84) throw new Exception("Variant filter");
+f._wildCategory.SelectedItem = "Chefes";
+if (f._wildSpecies.Items.Count == 0 || f._wildLevel.Enabled || f._wildSpecies.Items.Cast<WildSpecies>().Any(p => permitted.Contains(p.Id)))
+    throw new Exception("Boss guard");
+f._wildCategory.SelectedItem = "Indisponíveis";
+if (f._wildSpecies.Items.Count != 26 || f._wildLevel.Enabled || f._wildSpecies.Items.Cast<WildSpecies>().Any(p => permitted.Contains(p.Id)))
+    throw new Exception("Unavailable species guard");
+f._wildSearch.Text = "StrawHatCat";
+if (f._wildSpecies.Items.Count != 1 || f._wildGenerate.Enabled) throw new Exception("Unidentified species");
+f._wildSearch.Text = "sem-resultado";
+if (f._wildSpecies.SelectedItem != null || f._wildLevel.Enabled || f._wildGenerate.Enabled) throw new Exception("Empty filters");
+f._wildSearch.Clear();
+f._wildCategory.SelectedIndex = 0;
+Console.WriteLine("Wild Pal filters, catalog, offline UI and blocked species OK");
 f._clockContext = (1, 65536);
 f._clockHeld = true;
 f._clockRenewal.Start();

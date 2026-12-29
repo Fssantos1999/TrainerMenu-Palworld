@@ -57,6 +57,7 @@ internal sealed partial class MainForm
         var clearSearch = new PremiumButton { Text = "Limpar filtros" };
         StyleSecondaryButton(clearSearch);
         clearSearch.SetBounds(0, 40, 100, 28);
+        _inventoryItemSearch.Top = clearSearch.Top + (clearSearch.Height - _inventoryItemSearch.PreferredHeight) / 2;
         clearSearch.AccessibleName = "Limpar a busca do inventário";
         clearSearch.Click += (_, _) =>
         {
@@ -195,6 +196,8 @@ internal sealed partial class MainForm
         };
 
         BuildInventoryExtras(catalogCard, actionCard);
+        SetTabSequence(_inventoryItemSearch, clearSearch, _inventoryItemCategoryFilter, _inventoryView,
+            _rarityFilter, _inventoryItemList);
         FilterInventoryItems();
         content.Controls.Add(catalogCard, 0, 0);
         content.Controls.Add(actionCard, 1, 0);
