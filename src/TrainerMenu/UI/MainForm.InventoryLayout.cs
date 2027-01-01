@@ -7,6 +7,7 @@ namespace TrainerMenuExternal;
 internal sealed partial class MainForm
 {
 
+    partial void CaptureClear(Button button);
     private Control BuildInventoryPage()
     {
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Background };
@@ -55,6 +56,7 @@ internal sealed partial class MainForm
         _inventoryItemSearch.AccessibleName = "Buscar item por nome ou ID";
         _inventoryItemSearch.MaxLength = 128;
         var clearSearch = new PremiumButton { Text = "Limpar filtros" };
+        CaptureClear(clearSearch);
         StyleSecondaryButton(clearSearch);
         clearSearch.SetBounds(0, 40, 100, 28);
         _inventoryItemSearch.Top = clearSearch.Top + (clearSearch.Height - _inventoryItemSearch.PreferredHeight) / 2;
@@ -214,6 +216,7 @@ internal sealed partial class MainForm
         return scroll;
     }
 
+    partial void SyncCatalog();
     private void FilterInventoryItems()
     {
         var query = _inventoryItemSearch.Text.Trim();
@@ -268,6 +271,7 @@ internal sealed partial class MainForm
                 _ => "Nenhum item corresponde à busca.\nTente outro nome ou clique em Limpar filtros."
             };
         UpdateInventoryItemSelection();
+        SyncCatalog();
     }
 
     private void UpdateInventoryItemSelection()

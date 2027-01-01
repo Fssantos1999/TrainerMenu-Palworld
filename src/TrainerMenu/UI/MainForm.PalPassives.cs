@@ -230,6 +230,7 @@ internal sealed partial class MainForm
         UpdatePassiveButtons();
     }
 
+    partial void SyncPassives();
     private void UpdatePassiveButtons()
     {
         var connected = _session.IsAttached && _session.RegistryAvailable;
@@ -249,6 +250,7 @@ internal sealed partial class MainForm
         _passivePal.Enabled = connected;
         _currentPassives.Enabled = ready;
         _availablePassives.Enabled = ready;
+        SyncPassives();
         _replacePassive.Enabled = ready && _currentPassives.SelectedItem is PalPassive &&
             next is not null && !_passiveSnapshot!.Current.Any(passive => passive.Value == next.Value);
     }

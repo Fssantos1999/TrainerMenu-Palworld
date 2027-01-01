@@ -7,11 +7,7 @@
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/TrainerMenu/Core/Memory/MemoryReader.cs" />
-    <Compile Include="../../src/TrainerMenu/Core/Game/GameProfile.cs" />
-    <Compile Include="../../src/TrainerMenu/Core/Game/GameObjectRegistry.cs" />
-    <Compile Include="../../src/TrainerMenu/Core/Game/NamePoolLocator.cs" />
-    <Compile Include="../../src/TrainerMenu/Data/Catalogs/PalItemCatalog.cs" />
-    <EmbeddedResource Include="../../src/TrainerMenu/Data/Catalogs/PalItemCatalog.tsv" LogicalName="TrainerMenuExternal.PalItemCatalog.tsv" />
+    <ProjectReference Include="../../src/TrainerMenu/Core/Game/PalTrainer.Game.csproj" />
+    <ProjectReference Include="../../src/TrainerMenu/Data/PalTrainer.Core.csproj" />
   </ItemGroup>
 </Project>

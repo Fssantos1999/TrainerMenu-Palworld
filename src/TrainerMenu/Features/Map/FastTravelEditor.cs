@@ -5,6 +5,7 @@ namespace TrainerMenuExternal;
 
 internal sealed record FastTravelDestination(string Id, string GuidText, ulong PointAddress, Vector3 Position, ulong World)
 {
+    internal int NameNumber { get; init; }
     public override string ToString() => $"{Id}  •  {GuidText}";
 }
 
@@ -101,7 +102,12 @@ internal sealed class FastTravelEditor
 
                 var guidText = guid.ToString("D", CultureInfo.InvariantCulture);
                 var position = ReadPointPosition(memory, point);
-                found.TryAdd(guidText, new FastTravelDestination(name, guidText, point, position, world));
+                int number = 0;
+                if (name.StartsWith("WorldTree_", StringComparison.OrdinalIgnoreCase) &&
+                    !memory.TryRead(point + PointFastTravelId + sizeof(uint), out number))
+                    number = -1;
+                found.TryAdd(guidText, new FastTravelDestination(name, guidText, point, position, world)
+                    { NameNumber = number });
             }
         }
 

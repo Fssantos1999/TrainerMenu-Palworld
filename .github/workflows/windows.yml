@@ -21,21 +21,33 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Compilar o módulo nativo de EXP
         run: dotnet publish src/TrainerExpBridge/TrainerExpBridge.csproj -c Release
+      - name: Compilar solução e testar bibliotecas sem abrir a interface
+        shell: pwsh
+        run: |
+          dotnet build PalTrainer.slnx -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tools/PalTrainer.Tests -c Release --no-build
       - name: Publicar o aplicativo Windows x64
-        run: dotnet publish src/TrainerMenu/PalTrainer.csproj -c Release --self-contained false -p:PublishSingleFile=false -p:DebugType=None -o artifacts/windows-x64
+        run: dotnet publish src/TrainerMenu/Wpf/PalTrainer.Wpf.csproj -c Release --self-contained false -p:PublishSingleFile=false -p:DebugType=None -o artifacts/windows-x64
       - name: Incluir módulos do UE4SS
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts/windows-x64/ue4ss/Mods | Out-Null
-          Copy-Item ue4ss/TrainerSkillSync,ue4ss/TrainerWorldTime,ue4ss/TrainerNoClip,ue4ss/TrainerWildPal artifacts/windows-x64/ue4ss/Mods -Recurse -Force
+          Copy-Item ue4ss/TrainerSkillSync,ue4ss/TrainerWorldTime,ue4ss/TrainerNoClip,ue4ss/TrainerWildPal,ue4ss/TrainerPalbox artifacts/windows-x64/ue4ss/Mods -Recurse -Force
       - name: Verificar conteúdo do pacote
         shell: pwsh
         run: |
           $files = @('PalTrainer.exe', 'TrainerExpBridge_1_4_11.dll', 'Assets/T_WorldMap.png', 'Assets/MapData/pois.json', 'ue4ss/Mods/TrainerSkillSync/Scripts/main.lua', 'ue4ss/Mods/TrainerSkillSync/enabled.txt', 'ue4ss/Mods/TrainerWorldTime/Scripts/main.lua', 'ue4ss/Mods/TrainerWorldTime/enabled.txt')
+          $files += 'PalTrainer.dll', 'PalTrainer.runtimeconfig.json', 'PalTrainer.deps.json'
+          $files += 'PalTrainer.Core.dll', 'PalTrainer.Game.dll', 'PalTrainer.Features.dll', 'PalTrainer.Modules.dll', 'PalTrainer.Updates.dll'
           $files += 'ue4ss/Mods/TrainerNoClip/Scripts/main.lua', 'ue4ss/Mods/TrainerNoClip/enabled.txt'
+          $files += 'ue4ss/Mods/TrainerPalbox/Scripts/main.lua', 'ue4ss/Mods/TrainerPalbox/enabled.txt'
           $files += 'ue4ss/Mods/TrainerWildPal/Scripts/main.lua', 'ue4ss/Mods/TrainerWildPal/enabled.txt', 'ue4ss/Mods/TrainerWildPal/species.txt', 'ue4ss/Mods/TrainerWildPal/advanced.tsv'
           foreach ($file in $files) {
             if (!(Test-Path -LiteralPath (Join-Path 'artifacts/windows-x64' $file) -PathType Leaf)) {
               throw "Arquivo ausente na publicação: $file"
             }
           }
+          $version = (Get-Item 'artifacts/windows-x64/PalTrainer.dll').VersionInfo.ProductVersion.Split('+')[0]
+          Compress-Archive -Path 'artifacts/windows-x64/*' -DestinationPath 'artifacts/windows-x64.zip'
+          dotnet run --project tools/PalTrainer.Tests -c Release --no-build -- --package artifacts/windows-x64.zip $version

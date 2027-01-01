@@ -20,6 +20,7 @@ internal sealed class FeatureSwitch : Control
         (_status?.StartsWith(_title + " aplicada a ", StringComparison.Ordinal) ?? false) ||
         (_status?.StartsWith(_title + " ativa em ", StringComparison.Ordinal) ?? false);
     private string Detail => Confirmed ? "✓ Ativo" : _status ?? _description;
+    internal string DisplayDetail => _showDescription || _status != null ? Detail : "";
     public int RequiredHeight()
     {
         if (_status == null) return LogicalToDeviceUnits(_showDescription ? 38 : CompactHeight);

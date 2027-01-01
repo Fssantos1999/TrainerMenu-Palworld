@@ -12,16 +12,17 @@ internal sealed partial class MainForm
         return button;
     }
 
-    private static Form WildWindow(string title, int width, int height)
+    private static TrainerDialog WildWindow(string title, int width, int height)
     {
-        var window = new Form
+        var window = new TrainerDialog
         {
-            Text = title, StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
-            FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+            Text = title,
             Font = new Font("Segoe UI", 9.5f), BackColor = Background, ForeColor = TextMain,
             AutoScaleDimensions = new SizeF(96, 96), AutoScaleMode = AutoScaleMode.Dpi,
-            ClientSize = new Size(width, height), AutoScroll = true, KeyPreview = true
+            ClientSize = new Size(width, height), AutoScroll = true
         };
+#if !PAL_WPF
+        ConfigureDialog(window, resizable: false, keyPreview: true);
         window.HandleCreated += (_, _) =>
         {
             var dark = 1;
@@ -32,17 +33,18 @@ internal sealed partial class MainForm
             if (e.KeyCode == Keys.Escape && window.ActiveControl is not ComboBox { DroppedDown: true })
                 window.Close();
         };
+#endif
         return window;
     }
 
-    private static T PlaceWild<T>(Form form, T control, int x, int y, int w, int h = 32) where T : Control
+    private static T PlaceWild<T>(TrainerDialog form, T control, int x, int y, int w, int h = 32) where T : Control
     {
         control.SetBounds(x, y, w, h);
         form.Controls.Add(control);
         return control;
     }
 
-    private Form BuildWildEditor(WildSpecies pal, int level)
+    private TrainerDialog BuildWildEditor(WildSpecies pal, int level)
     {
         var o = _wildOptions;
         var dialog = WildWindow("PalTrainer · Configurar encontro", 696, 900);
@@ -192,6 +194,7 @@ internal sealed partial class MainForm
         dialog.Controls.Add(scroll);
         dialog.Controls.Add(footer);
         DarkAmber.StyleNativeControls(dialog);
+#if !PAL_WPF
         dialog.Load += (_, _) =>
         {
             var area = Screen.FromControl(this).WorkingArea;
@@ -205,6 +208,7 @@ internal sealed partial class MainForm
             int y = Math.Clamp(Top + (Height - height) / 2, area.Top, area.Bottom - height);
             dialog.SetBounds(x, y, width, height);
         };
+#endif
         name.TextChanged += (_, _) => apply.Text = name.Text.Trim().Length > 0 ? "Salvar e aplicar" : "Aplicar perfil";
         reset.Click += (_, _) =>
         {
@@ -237,6 +241,10 @@ internal sealed partial class MainForm
         };
         dialog.ResumeLayout();
         dialog.ActiveControl = gender;
+#if PAL_WPF
+        dialog.View = (ui, window) => EncounterView(ui, window, dialog, pal, level, gender, kind, stars, amount,
+            max, iv, passives, skills, name, hint, reset, cancel, apply);
+#endif
         return dialog;
     }
 
@@ -277,6 +285,9 @@ internal sealed partial class MainForm
             RefreshEntries();
         };
         use.DialogResult = DialogResult.OK;
+#if PAL_WPF
+        dialog.View = (ui, window) => PresetsView(ui, window, source, entries, info, remove, use);
+#endif
         return dialog.ShowDialog(this) == DialogResult.OK ? entries.SelectedItem as WildPreset : null;
     }
 }

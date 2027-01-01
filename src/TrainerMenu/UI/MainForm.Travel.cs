@@ -1,50 +1,26 @@
-using System.Drawing.Drawing2D;
-using System.Numerics;
-using System.Runtime.InteropServices;
-
 namespace TrainerMenuExternal;
 
 internal sealed partial class MainForm
 {
+    private readonly Label _treeEmpty = MakeLabel("", 10, FontStyle.Regular, TextMuted);
+    private readonly Label _treeTitle = MakeLabel("Destinos internos", 11, FontStyle.Bold, TextMain);
+    private bool _treeLoaded;
 
     private Control BuildFastTravelPage()
     {
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
-            AutoScroll = true, BackColor = Background, Margin = Padding.Empty, Padding = Padding.Empty
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            BackColor = Background, Margin = Padding.Empty
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 208));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 208));
-        layout.ClientSizeChanged += (_, _) =>
-        {
-            var height = Math.Max(208, (layout.ClientSize.Height - 88) / 2);
-            if (layout.RowStyles[1].Height == height) return;
-            layout.RowStyles[1].Height = height;
-            layout.RowStyles[2].Height = height;
-        };
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var heading = PageHeading("EXPLORAÇÃO", "Viagem rápida", "Atualize a lista e escolha um destino oficial ou um Pal selvagem próximo.");
-        layout.Controls.Add(heading, 0, 0);
-
-        layout.Controls.Add(BuildTravelCard("Destinos do mapa", _fastTravelSelector,
-            _refreshFastTravelButton, "Atualizar destinos", _travelButton, "Viajar",
-            _fastTravelStatus, "Abra o mapa (M) no jogo e atualize os destinos."), 0, 1);
-        layout.Controls.Add(BuildTravelCard("Pals selvagens", _palTravelList,
-            _refreshPalTravel, "Atualizar Pals", _teleportToPal, "Teleportar",
-            _palTravelStatus, "Atualize a lista para ver os Pals selvagens carregados."), 0, 2);
-        return layout;
-    }
-
-    private void RefreshTravelLists()
-    {
-        foreach (var update in _travelListUpdates) update();
-    }
-
-    private Control BuildTravelCard(string title, ListBox items, PremiumButton refresh,
-        string refreshText, PremiumButton travel, string travelText, Label status, string hint)
-    {
+        layout.Controls.Add(PageHeading("EXPLORAÇÃO", "Árvore do Mundo",
+            "Abra o mapa do jogo (M) e clique em Atualizar. Selecione um destino para viajar."), 0, 0);
+        var items = _fastTravelSelector;
+        var refresh = _refreshFastTravelButton;
+        var travel = _travelButton;
+        var status = _fastTravelStatus;
         var card = new RoundedPanel { Dock = DockStyle.Fill, FillColor = Card, Radius = 15,
             Padding = new Padding(16, 10, 16, 8), Margin = new Padding(0, 0, 0, 12) };
         var grid = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Card,
@@ -55,46 +31,27 @@ internal sealed partial class MainForm
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-        var label = MakeLabel(title, 11, FontStyle.Bold, TextMain);
-        label.Dock = DockStyle.Fill;
-        grid.Controls.Add(label, 0, 0);
-        grid.SetColumnSpan(label, 2);
+        _treeTitle.Dock = DockStyle.Fill;
+        grid.Controls.Add(_treeTitle, 0, 0);
+        grid.SetColumnSpan(_treeTitle, 2);
 
         items.Dock = DockStyle.Fill;
-        items.AccessibleName = title;
+        items.AccessibleName = "Destinos internos da Árvore do Mundo";
         items.BackColor = CardRaised;
         items.ForeColor = TextMain;
         items.BorderStyle = BorderStyle.None;
         items.DrawMode = DrawMode.OwnerDrawFixed;
-        items.ItemHeight = 36;
+        items.ItemHeight = 32;
         items.DrawItem += DrawTravelRow;
-        items.Margin = new Padding(3, 0, 10, 0);
-        var listArea = new Panel { Dock = DockStyle.Fill, BackColor = CardRaised, Margin = items.Margin };
-        var empty = MakeLabel("", 9, FontStyle.Regular, TextMuted);
-        empty.Dock = DockStyle.Fill;
-        empty.TextAlign = ContentAlignment.MiddleCenter;
-        listArea.Controls.AddRange([empty, items]);
-        int lastCount = -1;
-        bool lastEnabled = false;
-        void UpdateListState()
-        {
-            var count = items.Items.Count;
-            if (lastCount == count && lastEnabled == refresh.Enabled) return;
-            lastCount = count;
-            lastEnabled = refresh.Enabled;
-            items.Visible = count > 0;
-            empty.Visible = count == 0;
-            label.Text = count == 0 ? title : $"{title}   ·   {count:N0}";
-            empty.Text = refresh.Enabled ? $"Use “{refreshText}” para carregar a lista."
-                : items == _fastTravelSelector ? "Nenhum destino carregado." : "Nenhum Pal carregado.";
-        }
-        _travelListUpdates.Add(UpdateListState);
-        UpdateListState();
+        var listArea = new Panel { Dock = DockStyle.Fill, BackColor = CardRaised, Margin = new Padding(3, 0, 10, 0) };
+        _treeEmpty.Dock = DockStyle.Fill;
+        _treeEmpty.TextAlign = ContentAlignment.MiddleCenter;
+        listArea.Controls.AddRange([_treeEmpty, items]);
         grid.Controls.Add(listArea, 0, 1);
         grid.SetRowSpan(listArea, 2);
 
-        refresh.Text = refreshText;
-        travel.Text = travelText;
+        refresh.Text = "Atualizar";
+        travel.Text = "Viajar";
         StyleSecondaryButton(refresh);
         StylePrimaryButton(travel);
         foreach (var button in new[] { refresh, travel })
@@ -106,7 +63,6 @@ internal sealed partial class MainForm
         grid.Controls.Add(refresh, 1, 1);
         grid.Controls.Add(travel, 1, 2);
 
-        status.Text = hint;
         status.ForeColor = TextMuted;
         status.Font = new Font("Segoe UI", 8.3F);
         status.AutoEllipsis = true;
@@ -115,7 +71,24 @@ internal sealed partial class MainForm
         grid.Controls.Add(status, 0, 3);
         grid.SetColumnSpan(status, 2);
         card.Controls.Add(grid);
-        return card;
+        layout.Controls.Add(card, 0, 1);
+        return layout;
+    }
+
+    private void UpdateTreeControls()
+    {
+        var count = _fastTravelSelector.Items.Count;
+        var available = _session.RegistryAvailable && !_travelBusy;
+        _refreshFastTravelButton.Enabled = available;
+        _fastTravelSelector.Enabled = available && count > 0;
+        _travelButton.Enabled = available && _fastTravelSelector.SelectedItem is WorldTreeStop;
+        _fastTravelSelector.Visible = count > 0;
+        _treeEmpty.Visible = count == 0;
+        _treeEmpty.Text = !_session.IsAttached ? "Conecte o PalTrainer a um mundo solo."
+            : !_session.HasPlayer ? "Aguardando o personagem."
+            : !_session.RegistryAvailable ? "Mapa indisponível nesta versão."
+            : _travelBusy ? "Aguarde…"
+            : _treeLoaded ? "Nenhum destino interno encontrado." : "Atualize para ver os destinos da Árvore.";
     }
 
     private static void DrawTravelRow(object? sender, DrawItemEventArgs e)
@@ -130,27 +103,13 @@ internal sealed partial class MainForm
             using var marker = new SolidBrush(Accent);
             e.Graphics.FillRectangle(marker, bounds.Left, bounds.Top + 3, 3, bounds.Height - 6);
         }
-        var (name, detail) = list.Items[e.Index] switch
-        {
-            FastTravelDestination d when d.Id.StartsWith("FTPoint", StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(d.Id.AsSpan(7), out var number) => ($"Ponto {number}", d.GuidText[..8]),
-            FastTravelDestination d => (d.Id, d.GuidText[..8]),
-            PalTravelTarget p => (p.Name, $"Nv. {p.Level}   ·   {p.Distance:N0} m"),
-            _ => (list.GetItemText(list.Items[e.Index]) ?? "", "")
-        };
-        var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
-            TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-        bounds.Inflate(-10, 0);
-        var detailWidth = Math.Min(bounds.Width / 2, TextRenderer.MeasureText(detail, list.Font).Width + 18);
-        var meta = new Rectangle(bounds.Right - detailWidth, bounds.Y, detailWidth, bounds.Height);
-        bounds.Width = Math.Max(0, bounds.Width - detailWidth - 8);
-        TextRenderer.DrawText(e.Graphics, name, list.Font, bounds, list.Enabled ? TextMain : TextMuted, flags);
-        meta.Inflate(0, -6);
-        using var badge = new SolidBrush(Color.FromArgb(28, Accent));
-        e.Graphics.FillRoundedRectangle(badge, meta, 9);
-        TextRenderer.DrawText(e.Graphics, detail, list.Font, meta, TextMain, flags | TextFormatFlags.HorizontalCenter);
+        bounds.Inflate(-12, 0);
+        TextRenderer.DrawText(e.Graphics, list.GetItemText(list.Items[e.Index]), list.Font, bounds,
+            selected ? Accent : list.Enabled ? TextMain : TextMuted, TextFormatFlags.SingleLine |
+            TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         e.DrawFocusRectangle();
     }
+
     private void BeginTravelOperation()
     {
         _travelBusy = true;
@@ -159,7 +118,7 @@ internal sealed partial class MainForm
         _connectButton.Enabled = _refreshFastTravelButton.Enabled = _travelButton.Enabled = false;
         _minimapRefresh.Enabled = _minimapAction.Enabled = false;
         _recoverPlayerNeedsButton.Enabled = _reviveDownedPalsButton.Enabled = false;
-        UpdatePalTravelControls();
+        UpdateTreeControls();
     }
 
     private void EndTravelOperation()
@@ -177,74 +136,32 @@ internal sealed partial class MainForm
         UpdateMinimapSelection();
     }
 
-    private void UpdatePalTravelControls()
+    private void SetTreeDestinations(IEnumerable<FastTravelDestination> destinations)
     {
-        var ready = !_travelBusy && _connectButton.Enabled && _session.IsAttached && _session.RegistryAvailable;
-        _refreshPalTravel.Enabled = ready;
-        _palTravelList.Enabled = ready && _palTravelList.Items.Count > 0;
-        _teleportToPal.Enabled = ready && _palTravelList.SelectedItem is PalTravelTarget;
-        RefreshTravelLists();
-    }
-
-    private async void RefreshPalTravel()
-    {
-        if (_travelBusy || !_connectButton.Enabled || !_session.IsAttached || !_session.HasPlayer)
-            return;
-
-        BeginTravelOperation();
-        _workNavigation!.Enabled = false;
-        _palTravelStatus.Text = "Procurando Pals selvagens no mundo carregado…";
-        _palTravelStatus.ForeColor = TextMuted;
-        var selectedInstance = (_palTravelList.SelectedItem as PalTravelTarget)?.Instance;
+        var previous = (_fastTravelSelector.SelectedItem as WorldTreeStop)?.Destination.GuidText;
+        var items = WorldTreeStop.Filter(destinations);
+        _fastTravelSelector.BeginUpdate();
         try
         {
-            var targets = await Task.Run(_session.ListPalTravelTargets);
-            if (IsDisposed || Disposing) return;
-            _palTravelList.BeginUpdate();
-            try
-            {
-                _palTravelList.Items.Clear();
-                foreach (var target in targets)
-                {
-                    var index = _palTravelList.Items.Add(target);
-                    if (target.Instance == selectedInstance)
-                        _palTravelList.SelectedIndex = index;
-                }
-            }
-            finally
-            {
-                _palTravelList.EndUpdate();
-            }
-            _palTravelStatus.Text = _session.PalTravelStatus;
-            _palTravelStatus.ForeColor = targets.Count > 0 ? TextMuted : Warning;
+            _fastTravelSelector.Items.Clear();
+            _fastTravelSelector.Items.AddRange(items.ToArray());
+            if (items.Count > 0)
+                _fastTravelSelector.SelectedIndex = Math.Max(0, items.FindIndex(item => item.Destination.GuidText == previous));
         }
-        catch (Exception ex)
-        {
-            if (IsDisposed || Disposing) return;
-            _palTravelList.Items.Clear();
-            _palTravelStatus.Text = $"Falha ao atualizar a lista: {ex.Message}";
-            _palTravelStatus.ForeColor = Warning;
-        }
-        finally
-        {
-            if (!IsDisposed && !Disposing) _workNavigation!.Enabled = true;
-            EndTravelOperation();
-        }
+        finally { _fastTravelSelector.EndUpdate(); }
+        _treeTitle.Text = items.Count == 0 ? "Destinos internos" : $"Destinos internos  ·  {items.Count}";
+        _treeLoaded = true;
+        _fastTravelStatus.Text = items.Count == 0 ? "Abra o mapa da Árvore e atualize novamente." : "";
+        _fastTravelStatus.ForeColor = TextMuted;
+        UpdateTreeControls();
     }
 
     private async void RefreshFastTravelDestinations()
     {
-        if (_travelBusy) return;
-        if (!_session.IsAttached || !_session.HasPlayer)
-        {
-            _fastTravelStatus.Text = "Conecte o trainer ao personagem em um mundo solo antes de atualizar.";
-            _fastTravelStatus.ForeColor = Warning;
-            return;
-        }
-
-        var previous = (_fastTravelSelector.SelectedItem as FastTravelDestination)?.GuidText;
+        if (_travelBusy || !_session.RegistryAvailable) return;
         BeginTravelOperation();
-        _fastTravelStatus.Text = "Lendo os ícones de viagem rápida ativos no mapa...";
+        _fastTravelStatus.Text = "Atualizando destinos…";
+        _fastTravelStatus.ForeColor = TextMuted;
         try
         {
             var result = await Task.Run(() =>
@@ -254,28 +171,12 @@ internal sealed partial class MainForm
             });
             if (IsDisposed || Disposing) return;
             if (result.success)
-            {
-                var items = result.destinations.ToList();
-                _fastTravelSelector.BeginUpdate();
-                try
-                {
-                    _fastTravelSelector.Items.Clear();
-                    foreach (var destination in items)
-                        _fastTravelSelector.Items.Add(destination);
-                    var index = previous is null ? -1 : items.FindIndex(item => item.GuidText == previous);
-                    if (items.Count > 0)
-                        _fastTravelSelector.SelectedIndex = index >= 0 ? index : 0;
-                }
-                finally
-                {
-                    _fastTravelSelector.EndUpdate();
-                }
-                _fastTravelStatus.Text = _session.FastTravelStatus;
-                _fastTravelStatus.ForeColor = Success;
-            }
+                SetTreeDestinations(result.destinations);
             else
             {
+                _treeLoaded = true;
                 _fastTravelSelector.Items.Clear();
+                _treeTitle.Text = "Destinos internos";
                 _fastTravelStatus.Text = _session.FastTravelStatus;
                 _fastTravelStatus.ForeColor = Warning;
             }
@@ -283,31 +184,24 @@ internal sealed partial class MainForm
         catch (Exception ex)
         {
             if (IsDisposed || Disposing) return;
+            _treeLoaded = true;
             _fastTravelSelector.Items.Clear();
+            _treeTitle.Text = "Destinos internos";
             _fastTravelStatus.Text = $"Falha ao ler o mapa: {ex.Message}";
             _fastTravelStatus.ForeColor = Warning;
         }
-        finally
-        {
-            EndTravelOperation();
-        }
+        finally { EndTravelOperation(); }
     }
 
     private void TravelToSelectedDestination()
     {
-        if (_travelBusy || NoClipBlocksTravel(_fastTravelStatus)) return;
-        if (_fastTravelSelector.SelectedItem is not FastTravelDestination destination)
-        {
-            _fastTravelStatus.Text = "Selecione um destino da lista.";
-            _fastTravelStatus.ForeColor = Warning;
-            return;
-        }
-
+        if (_travelBusy || !_session.RegistryAvailable || NoClipBlocksTravel(_fastTravelStatus) ||
+            _fastTravelSelector.SelectedItem is not WorldTreeStop stop) return;
         _travelButton.Enabled = false;
         try
         {
-            var succeeded = _session.RequestFastTravel(destination);
-            _fastTravelStatus.Text = _session.FastTravelStatus;
+            var succeeded = _session.RequestFastTravel(stop.Destination);
+            _fastTravelStatus.Text = succeeded ? $"Viagem solicitada para {stop.Name}." : _session.FastTravelStatus;
             _fastTravelStatus.ForeColor = succeeded ? Success : Warning;
         }
         catch (Exception ex)
@@ -315,10 +209,6 @@ internal sealed partial class MainForm
             _fastTravelStatus.Text = $"Falha ao solicitar a viagem: {ex.Message}";
             _fastTravelStatus.ForeColor = Warning;
         }
-        finally
-        {
-            _travelButton.Enabled = _session.HasPlayer && _fastTravelSelector.SelectedItem is FastTravelDestination;
-        }
+        finally { UpdateTreeControls(); }
     }
-
 }

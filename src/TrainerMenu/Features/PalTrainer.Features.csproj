@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Library.props" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfSmoke" />
+    <ProjectReference Include="../Data/PalTrainer.Core.csproj" />
+    <ProjectReference Include="../Core/Game/PalTrainer.Game.csproj" />
+    <Compile Include="../Core/Session/*.cs" LinkBase="Session" />
+    <Compile Remove="Map/MinimapSurface.cs;Map/MinimapGeometry.cs;World/ChestOverlay.cs" />
+    <EmbeddedResource Include="../Data/Catalogs/PalPassiveCatalog.tsv;../Data/Catalogs/PalWazaCatalog.tsv"
+                      LogicalName="TrainerMenuExternal.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

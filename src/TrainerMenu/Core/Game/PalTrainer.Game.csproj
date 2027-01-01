@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Library.props" />
+  <ItemGroup>
+    <InternalsVisibleTo Remove="PalTrainer;UiSmoke" />
+    <InternalsVisibleTo Include="PalTrainer.Features;CatalogAudit;OverlapAudit" />
+    <Compile Include="../Memory/*.cs;../Bridges/*.cs" LinkBase="Core" />
+    <EmbeddedResource Include="../../Data/Catalogs/PalNameIndexFallback.tsv" LogicalName="TrainerMenuExternal.PalNameIndexFallback.tsv" />
+  </ItemGroup>
+</Project>

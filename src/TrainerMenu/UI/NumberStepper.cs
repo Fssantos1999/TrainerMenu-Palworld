@@ -105,7 +105,8 @@ internal sealed class NumberStepper : UserControl
         _editor.ForeColor = Enabled ? TextColor : Muted;
     }
 
-    private void Commit()
+    internal TextBox Editor => _editor;
+    internal void Commit()
     {
         var text = _editor.Text.Trim().Replace(',', '.');
         if (decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
@@ -115,7 +116,7 @@ internal sealed class NumberStepper : UserControl
             Value = _value;
     }
 
-    private void Adjust(int direction)
+    internal void Adjust(int direction)
     {
         Commit();
         Value = _value + direction * _step;

@@ -7,6 +7,7 @@ namespace TrainerMenuExternal;
 internal sealed partial class MainForm
 {
 
+    partial void CaptureMap(Panel heading, Control filters, FlowLayoutPanel layers, Panel toolbar);
     private Control BuildMinimapPage()
     {
         var layout = new TableLayoutPanel
@@ -189,7 +190,11 @@ internal sealed partial class MainForm
         };
         SetTabSequence(_focusPlayer, _focusDestination, _minimapResetView);
         mapLayout.Controls.Add(mapToolbar, 0, 0);
+#if !PAL_WPF
+        _minimapSurface.Dock = DockStyle.Fill;
+        _minimapSurface.Margin = new Padding(8);
         mapLayout.Controls.Add(_minimapSurface, 0, 1);
+#endif
         mapCard.Controls.Add(mapLayout);
         content.Controls.Add(filters, 0, 0);
         content.Controls.Add(mapCard, 1, 0);
@@ -201,6 +206,7 @@ internal sealed partial class MainForm
         _minimapStatus.AutoEllipsis = true;
         _minimapStatus.Text = "Carregando pontos locais…";
         panel.Controls.Add(_minimapStatus, 0, 7);
+        CaptureMap(heading, filters, layerList, mapToolbar);
         return layout;
 
         static void StyleMinimapCheckBox(CheckBox check)
@@ -249,7 +255,7 @@ internal sealed partial class MainForm
 
     private void RefreshMinimapFrame(bool force = true)
     {
-        if (_minimapPage?.Visible != true) return;
+        if (!IsMapPageActive) return;
         Vector3? playerPosition = null;
         if (_session.IsAttached && _session.TryGetMinimapPlayerPosition(out var currentPosition))
             playerPosition = currentPosition;

@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+  <SolidColorBrush x:Key="Canvas" Color="#0E0E0F" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Rail" Color="#131314" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Surface" Color="#1A1A1B" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Raised" Color="#242425" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Outline" Color="#505052" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Gold" Color="#FFB629" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Highlight" Color="#FFCE69" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Selection" Color="#493515" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Tint" Color="#332A19" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Hover" Color="#353536" po:Freeze="True"/>
+  <SolidColorBrush x:Key="GoldHover" Color="#59401A" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Disabled" Color="#29292A" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Ink" Color="#F7F7F6" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Muted" Color="#BCBCBD" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Success" Color="#5BDCAE" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Warning" Color="#FFBE69" po:Freeze="True"/>
+  <SolidColorBrush x:Key="Clear" Color="#00000000" po:Freeze="True"/>
+</ResourceDictionary>

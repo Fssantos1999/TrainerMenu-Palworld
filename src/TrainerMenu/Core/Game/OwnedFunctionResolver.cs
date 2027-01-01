@@ -1,7 +1,7 @@
 namespace TrainerMenuExternal;
 internal static class OwnedFunctionResolver
 {
-    private const int ObjectSlotSize = 24;
+    private const int ObjectSlotSize = GameObjectRegistry.SlotSize;
     internal static bool TryFind(MemoryReader memory, string ownerClass, string[] functionNames,
         out Dictionary<string, ulong> matches)
     {
@@ -9,7 +9,7 @@ internal static class OwnedFunctionResolver
         var names = new List<string>(functionNames.Length + 2) { "Function", ownerClass };
         names.AddRange(functionNames);
         if (!FNameReader.TryFindNameIndices(memory, names, out var ids) ||
-            !FastTravelEditor.TryGetRegistry(memory, out var chunks, out var count, out _))
+            !GameObjectRegistry.TryGetRegistry(memory, out var chunks, out var count, out _))
             return false;
 
         var functionIds = new Dictionary<uint, string>();
@@ -21,11 +21,11 @@ internal static class OwnedFunctionResolver
         }
 
         var header = new byte[0x28];
-        for (var first = 0; first < count; first += FastTravelEditor.SlotsPerChunk)
+        for (var first = 0; first < count; first += GameObjectRegistry.SlotsPerChunk)
         {
-            var slots = Math.Min(FastTravelEditor.SlotsPerChunk, count - first);
+            var slots = Math.Min(GameObjectRegistry.SlotsPerChunk, count - first);
             var entries = new byte[slots * ObjectSlotSize];
-            if (!memory.TryRead(chunks + (ulong)(first / FastTravelEditor.SlotsPerChunk) * sizeof(ulong), out ulong chunk) ||
+            if (!memory.TryRead(chunks + (ulong)(first / GameObjectRegistry.SlotsPerChunk) * sizeof(ulong), out ulong chunk) ||
                 !Addressing.IsPlausible(chunk) || !memory.TryReadBlock(chunk, entries))
                 return false;
 

@@ -1,19 +1,45 @@
 namespace TrainerMenuExternal;
 internal sealed partial class MainForm {
 [STAThread] static void Main(){
+if (Environment.GetEnvironmentVariable("WEIGHT_READ_ONLY") == "1") { WeightSnapshot.ReadWeightSnapshot(); return; }
+OfflineChecks.Run().GetAwaiter().GetResult();
 Application.EnableVisualStyles();
 using var f=new MainForm();
 f.Size=new Size(980,760);
 f.ShowPage(7);
 f.Opacity=0;
 f.Show();
+using (var dialog = f.BuildModuleDialog())
+{
+    dialog.PerformLayout();
+    if (dialog.Controls.Count == 0) throw new Exception("Missing module dialog");
+    if (Environment.GetEnvironmentVariable("PALTRAINER_MODULE_PREVIEW") is string imagePath)
+    {
+        dialog.Opacity = 0;
+        dialog.Show();
+        var verify = Descendants(dialog).OfType<PremiumButton>().Single(b => b.Text == "Verificar");
+        for (int i = 0; i < 200 && !verify.Enabled; i++) { Application.DoEvents(); Thread.Sleep(25); }
+        Application.DoEvents();
+        if (!verify.Enabled) throw new Exception("Module detection timed out");
+        using var image = new Bitmap(dialog.Width, dialog.Height);
+        dialog.DrawToBitmap(image, new Rectangle(Point.Empty, dialog.Size));
+        image.Save(imagePath, System.Drawing.Imaging.ImageFormat.Png);
+        dialog.Close();
+    }
+}
 f.ShowPage(0);
+f.RefreshState();
+if (f._session.IsAttached || f._hungerSwitch.Enabled || f._recoverPlayerNeedsButton.Enabled)
+    throw new Exception("disconnected hunger controls");
 var initialSize = f.Size;
 foreach (int width in new[] { 1320, 980 })
 {
     f.Width = f.LogicalToDeviceUnits(width);
     f.PerformLayout();
     Application.DoEvents();
+    var mod = f._connectButton.Parent!.Controls.Cast<Control>().Single(c => c.Text == "Módulos");
+    if (mod.Right > f._connectButton.Left || f._connectionTitle.Right > mod.Left || mod.Left < 0)
+        throw new Exception($"Module button overlap: {mod.Bounds}, {f._connectButton.Bounds}, {f._connectionTitle.Bounds}");
     var character = f._staminaSwitch.Parent!;
     var construction = f._buildMaterialsSwitch.Parent!;
     var grid = character.Parent!;
@@ -39,7 +65,105 @@ foreach (int width in new[] { 1320, 980 })
 }
 f.Size = initialSize;
 Console.WriteLine("Overview spacing OK");
-for(var page=0;page<9;page++){ f.ShowPage(page); f.PerformLayout(); Application.DoEvents(); Console.WriteLine($"Page {page} OK");
+for(var page=0;page<12;page++){ f.ShowPage(page); f.PerformLayout(); Application.DoEvents(); Console.WriteLine($"Page {page} OK");
+if (page == 2) f.CheckTreePage();
+if (page >= 10)
+{
+    if (page == 10)
+    {
+        if (f._download.Enabled || f._prepare.Enabled || f._restart.Enabled || f._onStart.Checked)
+            throw new Exception("update defaults");
+        f._release = new ReleaseInfo(new Version(99, 1, 1), "", 1, "", "");
+        f.UpdateActions();
+        if (!f._restart.Enabled) throw new Exception("restart unavailable");
+        f._release = null;
+        f.UpdateActions();
+    }
+    if (Environment.GetEnvironmentVariable("UPDATES_PREVIEW") is string dir)
+    {
+        if (page == 10)
+        {
+            if (Environment.GetEnvironmentVariable("UPDATES_PAGE") == "1") f._updates.SimulateCooldown();
+            var query = f.QueryRelease();
+            while (!query.IsCompleted) { Application.DoEvents(); Thread.Sleep(25); }
+            if (f._release == null) throw new Exception(f._releaseStatus.Text);
+        }
+        else
+        {
+            var exe = Path.Combine(AppContext.BaseDirectory, "UiSmoke.exe");
+            f._component = Path.GetFileName(exe);
+            f.InspectComponent();
+            for(int i = 0; i < 150 && f._trustResult == null; i++) {Application.DoEvents(); Thread.Sleep(20);}
+            if (f._trustResult == null) throw new Exception(f._signature.Text);
+        }
+        foreach (var size in new[] { new Size(980,660), new Size(1320,840) })
+        {
+            f.Size = size;
+            f.PerformLayout();
+            Application.DoEvents();
+            f.ShowPage(page);
+            Application.DoEvents();
+            if (f._updatesNavigation.Parent is ScrollableControl rail && rail.HorizontalScroll.Visible)
+                throw new Exception("Horizontal navigation overflow");
+            using var bmp = new Bitmap(f.Width,f.Height);
+            f.DrawToBitmap(bmp,new Rectangle(Point.Empty,f.Size));
+            bmp.Save(Path.Combine(dir,$"updates-{page}-{size.Width}.png"));
+        }
+        f.Size = initialSize;
+    }
+}
+if (page == 9)
+{
+    if (!f._boxPage!.Visible || f._boxTravel.Enabled || f._boxOpen.Enabled || f._boxRefresh.Enabled ||
+        ValidBoxKeys(5,5) || !ValidBoxKeys(0,0) || !ValidBoxKeys(3,6) || ValidBoxKeys(13,0))
+        throw new Exception("Palbox offline guards");
+    var camp = "base 0123456789abcdef0123456789abcdef -47 128 Costa Sul";
+    bool held = true;
+    if (BoxShortcut(true,false,false,ref held)!=null || BoxShortcut(false,false,false,ref held)!=null ||
+        BoxShortcut(true,false,false,ref held)!="open" || BoxShortcut(true,false,false,ref held)!=null ||
+        BoxShortcut(false,false,false,ref held)!=null || BoxShortcut(true,true,false,ref held)!=null ||
+        BoxShortcut(false,false,false,ref held)!=null || BoxShortcut(false,true,true,ref held)!=null ||
+        BoxShortcut(false,false,false,ref held)!=null || BoxShortcut(false,true,false,ref held)!="travel")
+        throw new Exception("Palbox key edge guard");
+    if (PalboxProtocol.ReadBases(["bases",camp]).Single().Name != "Costa Sul")
+        throw new Exception("base name");
+    static void Malformed(Action parse)
+    {
+        try { parse(); } catch (FormatException) { return; }
+        throw new Exception("Palbox accepted malformed data");
+    }
+    Malformed(() => PalboxProtocol.ReadBases(["bases",camp,camp]));
+    Malformed(() => PalboxProtocol.ReadPage(["page 0 2 30","pending 3","pending 3"],0));
+    Malformed(() => PalboxProtocol.ReadPage(["page 1 2 30"],0));
+    Malformed(() => PalboxProtocol.ReadPage(["page 0 2 30","pal 0 SheepBall 30 1 101 50 60 70 1 0"],0));
+    f._boxData=PalboxProtocol.ReadPage(["page 0 2 30","pal 0 SheepBall 30 1 80 50 60 70 1 0",
+        "pal 2 Anubis 52 5 100 100 100 98 0 0","pending 5"],0);
+    f.RenderBox();
+    if (f._boxTable.Rows.Count!=2 || f._boxData.Pending!=1) throw new Exception("Palbox count");
+    f._boxSort.SelectedIndex=2;
+    if ((int)f._boxTable.Rows[0].Cells[0].Value! != 3) throw new Exception("Palbox IV order");
+    f._boxSort.SelectedIndex=3;
+    if (f._boxTable.Rows.Count!=1) throw new Exception("Palbox favorites");
+    f._boxSearch.Text="Anubis";
+    if (f._boxTable.Rows.Count!=0) throw new Exception("Palbox search");
+    f._boxSearch.Clear();
+    f._boxSort.SelectedIndex=0;
+    f.Size = new Size(980,660);
+    f.PerformLayout();
+    Application.DoEvents();
+    foreach (var c in new Control[]{f._boxBase, f._boxLoadBases,f._boxTravel,f._boxRefresh,f._boxTable})
+        if (!c.Parent!.ClientRectangle.Contains(c.Bounds) || c.Height<22) throw new Exception("Palbox clipped "+c.Text);
+    if (Environment.GetEnvironmentVariable("PALBOX_PREVIEW") is string destination)
+    {
+        using var shot = new Bitmap(f.Width,f.Height);
+        f.DrawToBitmap(shot,new Rectangle(Point.Empty,f.Size));
+        shot.Save(destination);
+    }
+    f.Size=initialSize;
+    f._boxData=null;
+    f.RenderBox();
+    Console.WriteLine("Palbox controls, pages, invalid responses, IVs and filters OK");
+}
 if (page == 8 && new[] { f._focusPlayer, f._focusDestination, f._minimapResetView }
     .Any(button => button.Parent == null || !button.Parent.ClientRectangle.Contains(button.Bounds)))
     throw new Exception("map toolbar clipping");
@@ -93,7 +217,7 @@ foreach(var filter in new[] { f._inventoryItemCategoryFilter, f._inventoryView, 
     filter.DroppedDown=false;
     Application.DoEvents();
     if(filter.SelectedIndex!=1 || f._inventoryItemList.Items.Count >= originalCount)
-        throw new Exception("inventory selection");
+        throw new Exception($"inventory selection {filter.AccessibleName}: index={filter.SelectedIndex}, count={f._inventoryItemList.Items.Count}/{originalCount}");
     filter.SelectedIndex=0;
     if(f._inventoryItemList.Items.Count!=originalCount) throw new Exception("inventory reset");
 }

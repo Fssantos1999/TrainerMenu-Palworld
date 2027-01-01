@@ -14,10 +14,12 @@ internal enum NavigationGlyph
     Attributes,
     Passives,
     ActiveSkills,
-    Minimap
+    Minimap,
+    Updates,
+    Security
 }
 
-internal sealed partial class MainForm : Form
+internal sealed partial class MainForm : TrainerState
 {
     private static readonly Color Background = DarkAmber.Canvas;
     private static readonly Color Sidebar = DarkAmber.Rail;
@@ -94,8 +96,8 @@ internal sealed partial class MainForm : Form
     private readonly FeatureSwitch _noWeightLimitSwitch = new("Peso ilimitado", "Sem limite de carga", "18");
     private readonly NumberStepper _speedInput = CreateMovementInput("Multiplicador de velocidade");
     private readonly NumberStepper _jumpInput = CreateMovementInput("Multiplicador da altura do pulo");
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 250 };
-    private readonly System.Windows.Forms.Timer _overlayTimer = new() { Interval = 50 };
+    private readonly DesktopTimer _timer = new() { Interval = 250 };
+    private readonly DesktopTimer _overlayTimer = new() { Interval = 50 };
     private readonly ChestOverlay _chestOverlay = new();
     private readonly AmberFilter _palSelector = new();
     private readonly PremiumButton _refreshPalsButton = new();
@@ -150,7 +152,7 @@ internal sealed partial class MainForm : Form
     private readonly PremiumButton _refreshFastTravelButton = new();
     private readonly PremiumButton _travelButton = new();
     private readonly Label _fastTravelStatus = new();
-    private readonly MinimapSurface _minimapSurface = new() { Dock = DockStyle.Fill, Margin = new Padding(8) };
+    private readonly MinimapSurface _minimapSurface = new();
     private readonly TextBox _minimapSearch = new() { PlaceholderText = "Buscar ponto, minério ou Pal..." };
     private readonly CheckBox _minimapTravelFilter = new() { Text = "Viagem rápida", Checked = true, AutoSize = true };
     private readonly CheckBox _minimapResourceFilterEnabled = new() { Text = "Recursos e minérios", Checked = true, AutoSize = true };
@@ -173,10 +175,6 @@ internal sealed partial class MainForm : Form
     private readonly List<MinimapTarget> _minimapStaticTargets = [];
     private bool _travelBusy;
     private bool _closeAfterTravel;
-    private readonly ListBox _palTravelList = new() { IntegralHeight = false };
-    private readonly PremiumButton _refreshPalTravel = new();
-    private readonly PremiumButton _teleportToPal = new();
-    private readonly Label _palTravelStatus = new();
     private readonly FeatureSwitch _experienceMultiplierSwitch = new("Multiplicador de EXP", "Aplica ao personagem e aos Pals da equipe", "14");
     private readonly NumberStepper _experienceMultiplierInput = new("EXP geral", 1, 900000, 2, 0.25M, 2) { Enabled = false };
     private readonly FeatureSwitch _playerExperienceSwitch = new("Somente personagem", "Substitui a taxa geral para o personagem", "15");
@@ -210,7 +208,9 @@ internal sealed partial class MainForm : Form
         AutoScaleDimensions = new SizeF(96F, 96F);
         ClientSize = new Size(1320, 840);
         MinimumSize = new Size(980, 660);
+#if !PAL_WPF
         StartPosition = FormStartPosition.CenterScreen;
+#endif
         BackColor = Background;
         ForeColor = TextMain;
         Font = new Font("Segoe UI", 10F);
@@ -228,7 +228,8 @@ internal sealed partial class MainForm : Form
         workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
         workspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        workspace.Controls.Add(BuildConnectionCard(), 0, 0);
+        var connection = BuildConnectionCard();
+        workspace.Controls.Add(connection, 0, 0);
         var content = new Panel { Dock = DockStyle.Fill, BackColor = Background, Margin = Padding.Empty };
         workspace.Controls.Add(content, 0, 1);
         Controls.Add(workspace);
@@ -243,6 +244,12 @@ internal sealed partial class MainForm : Form
         _palPassivesPage = BuildPalPassivesPage();
         _palActiveSkillsPage = BuildPalActiveSkillsPage();
         _minimapPage = BuildMinimapPage();
+        _boxPage = BuildPalboxPage();
+        _updatesPage = BuildUpdatesPage();
+        _securityPage = BuildSecurityPage();
+        content.Controls.AddRange([_updatesPage, _securityPage]);
+        Disposed += (_, _) => _updateOperation?.Cancel();
+        content.Controls.Add(_boxPage);
         content.Controls.Add(_inventoryPage);
         content.Controls.Add(_palActiveSkillsPage);
         content.Controls.Add(_minimapPage);
@@ -272,8 +279,6 @@ internal sealed partial class MainForm : Form
         _inventoryItemList.SelectedIndexChanged += (_, _) => UpdateInventoryItemSelection();
         _refreshFastTravelButton.Click += (_, _) => RefreshFastTravelDestinations();
         _travelButton.Click += (_, _) => TravelToSelectedDestination();
-        _refreshPalTravel.Click += (_, _) => RefreshPalTravel();
-        _teleportToPal.Click += (_, _) => TeleportToSelectedPal();
         _minimapRefresh.Click += async (_, _) => await RefreshMinimapDestinations();
         _minimapAction.Click += async (_, _) => await ExecuteMinimapAction();
         _minimapSurface.SelectedTargetChanged += (_, _) => UpdateMinimapSelection();
@@ -283,7 +288,7 @@ internal sealed partial class MainForm : Form
         _minimapResourceFilter.SelectedIndexChanged += (_, _) => RefreshMinimapFrame();
         _minimapSearch.TextChanged += (_, _) => RefreshMinimapFrame();
         _minimapResetView.Click += (_, _) => _minimapSurface.ResetView();
-        _palTravelList.SelectedIndexChanged += (_, _) => UpdatePalTravelControls();
+        _fastTravelSelector.SelectedIndexChanged += (_, _) => UpdateTreeControls();
         _reviveDownedPalsButton.Click += (_, _) => ReviveDownedPals();
         _recoverPlayerNeedsButton.Click += (_, _) => RecoverPlayerNeeds();
         _timer.Tick += (_, _) =>
@@ -299,9 +304,9 @@ internal sealed partial class MainForm : Form
                 _noWeightLimitSwitch.Checked, _locateResourcesSwitch.Checked, _palEspSwitch.Checked,
                 _luckyPalEspSwitch.Checked, _alphaPalEspSwitch.Checked,
                 _resourceEspFilter.SelectedItem as string ?? ResourceEspCatalog.All,
-                _minimapPage?.Visible == true && _minimapResourceFilterEnabled.Checked,
+                IsMapPageActive && _minimapResourceFilterEnabled.Checked,
                 _minimapResourceFilter.SelectedItem as string ?? ResourceEspCatalog.All,
-                _minimapPage?.Visible == true && _minimapPalFilter.Checked,
+                IsMapPageActive && _minimapPalFilter.Checked,
                 ignoreBuildOverlap: _ignoreBuildOverlapSwitch.Checked);
             RefreshMinimapFrame(force: false);
             RefreshState();
@@ -317,15 +322,21 @@ internal sealed partial class MainForm : Form
         };
         Disposed += (_, _) =>
         {
+            _boxKeys.Dispose();
             _overlayTimer.Dispose();
             _timer.Dispose();
             _chestOverlay.Dispose();
             _session.Dispose();
         };
         RefreshState();
+        MountPresentation(sidebar, connection, content);
         _timer.Start();
     }
 
+    partial void MountPresentation(Control sidebar, Control connection, Panel content);
+    partial void PresentPage(int pageIndex);
+
+#if !PAL_WPF
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -337,6 +348,7 @@ internal sealed partial class MainForm : Form
         catch (DllNotFoundException) { }
         catch (EntryPointNotFoundException) { }
     }
+#endif
 
     private Control BuildOverviewPage()
     {
@@ -375,7 +387,7 @@ internal sealed partial class MainForm : Form
         AddNavigationHeading("SESSÃO", 5);
         _overviewNavigation = CreateNavigationItem("Visão geral", 28, 0, NavigationGlyph.Overview);
         _inventoryNavigation = CreateNavigationItem("Inventário", 72, 6, NavigationGlyph.Inventory);
-        _fastTravelNavigation = CreateNavigationItem("Viagem rápida", 116, 2, NavigationGlyph.Travel);
+        _fastTravelNavigation = CreateNavigationItem("Árvore do Mundo", 116, 2, NavigationGlyph.Travel);
         _experienceMultiplierNavigation = CreateNavigationItem("Multiplicador de EXP", 160, 3, NavigationGlyph.Experience);
         _minimapNavigation = CreateNavigationItem("Minimapa", 204, 8, NavigationGlyph.Minimap);
         navigation.Controls.AddRange([_overviewNavigation, _inventoryNavigation,
@@ -387,10 +399,21 @@ internal sealed partial class MainForm : Form
         _palPassivesNavigation = CreateNavigationItem("Passivas dos Pals", 372, 5, NavigationGlyph.Passives);
         _palActiveSkillsNavigation = CreateNavigationItem("Perfis de ataques", 416, 7, NavigationGlyph.ActiveSkills);
         navigation.Controls.AddRange([_workNavigation, _palAttributeNavigation, _palPassivesNavigation, _palActiveSkillsNavigation]);
+        _boxNavigation = CreateNavigationItem("Palbox Manager", 460, 9, NavigationGlyph.Inventory);
+        navigation.Controls.Add(_boxNavigation);
+        AddNavigationHeading("APLICATIVO", 516);
+        _updatesNavigation = CreateNavigationItem("Atualizações", 540, 10, NavigationGlyph.Updates);
+        _securityNavigation = CreateNavigationItem("Segurança", 584, 11, NavigationGlyph.Security);
+        navigation.Controls.AddRange([_updatesNavigation, _securityNavigation]);
+        foreach (var item in navigation.Controls.OfType<PremiumButton>()) item.Width = 202;
 
-        var version = MakeLabel($"PalTrainer  ·  {typeof(MainForm).Assembly.GetName().Version?.ToString(3)}", 9, FontStyle.Regular, TextMuted);
+        var version = MakeLabel($"v{Installed}  ·  Atualizações", 9, FontStyle.Regular, TextMuted);
+        _releaseShortcut = version;
+        version.Cursor = Cursors.Hand;
+        version.AccessibleName = "Abrir central de atualizações";
+        version.Click += (_, _) => ShowPage(10);
         version.Dock = DockStyle.Bottom;
-        version.Height = 36;
+        version.Height = 26;
         version.Padding = new Padding(20, 0, 0, 0);
         version.TextAlign = ContentAlignment.MiddleLeft;
         rail.Controls.Add(navigation);
@@ -406,9 +429,16 @@ internal sealed partial class MainForm : Form
         }
     }
 
+#if PAL_WPF
+    private bool IsMapPageActive => _pageIndex == 8;
+#else
+    private bool IsMapPageActive => _minimapPage?.Visible == true;
+#endif
+
     private void ShowPage(int pageIndex)
     {
         if (_overviewPage is null || _workEditorPage is null || _fastTravelPage is null || _experienceMultiplierPage is null || _palAttributesPage is null || _palPassivesPage is null || _palActiveSkillsPage is null || _inventoryPage is null || _minimapPage is null) return;
+#if !PAL_WPF
         _overviewPage.Visible = pageIndex == 0;
         _workEditorPage.Visible = pageIndex == 1;
         _fastTravelPage.Visible = pageIndex == 2;
@@ -418,7 +448,10 @@ internal sealed partial class MainForm : Form
         _inventoryPage.Visible = pageIndex == 6;
         _palActiveSkillsPage.Visible = pageIndex == 7;
         _minimapPage.Visible = pageIndex == 8;
-        (pageIndex switch { 1 => _workEditorPage, 2 => _fastTravelPage, 3 => _experienceMultiplierPage, 4 => _palAttributesPage, 5 => _palPassivesPage, 6 => _inventoryPage, 7 => _palActiveSkillsPage, 8 => _minimapPage, _ => _overviewPage }).BringToFront();
+        _boxPage!.Visible = pageIndex == 9;
+        _updatesPage.Visible = pageIndex == 10;
+        _securityPage.Visible = pageIndex == 11;
+        (pageIndex switch { 1 => _workEditorPage, 2 => _fastTravelPage, 3 => _experienceMultiplierPage, 4 => _palAttributesPage, 5 => _palPassivesPage, 6 => _inventoryPage, 7 => _palActiveSkillsPage, 8 => _minimapPage, 9 => _boxPage, 10 => _updatesPage, 11 => _securityPage, _ => _overviewPage }).BringToFront();
         SetNavigationSelected(_overviewNavigation, pageIndex == 0);
         SetNavigationSelected(_workNavigation, pageIndex == 1);
         SetNavigationSelected(_fastTravelNavigation, pageIndex == 2);
@@ -428,6 +461,17 @@ internal sealed partial class MainForm : Form
         SetNavigationSelected(_inventoryNavigation, pageIndex == 6);
         SetNavigationSelected(_palActiveSkillsNavigation, pageIndex == 7);
         SetNavigationSelected(_minimapNavigation, pageIndex == 8);
+        SetNavigationSelected(_boxNavigation, pageIndex == 9);
+        SetNavigationSelected(_updatesNavigation, pageIndex == 10);
+        SetNavigationSelected(_securityNavigation, pageIndex == 11);
+        if (pageIndex is 10 or 11)
+        {
+            var active = pageIndex == 10 ? _updatesNavigation : _securityNavigation;
+            if (active.Parent is ScrollableControl nav) nav.ScrollControlIntoView(active);
+        }
+#endif
+        PresentPage(pageIndex);
+        if (pageIndex == 11 && _trustResult == null) InspectComponent();
         if (pageIndex == 7 && _session.IsAttached && _session.RegistryAvailable && _activeSkillPalSelector.Items.Count == 0)
             RefreshActiveSkillPals();
         if (pageIndex == 8)
@@ -443,19 +487,6 @@ internal sealed partial class MainForm : Form
         if (!individual && !_experienceMultiplierSwitch.Checked) return "1× (padrão)";
         var rate = float.IsPositiveInfinity(value) ? "máximo" : $"{value:N2}×";
         return individual ? $"{rate} (individual)" : $"{rate} (geral)";
-    }
-
-    private readonly List<Action> _travelListUpdates = [];
-
-    private void TeleportToSelectedPal()
-    {
-        if (_travelBusy || !_connectButton.Enabled || _palTravelList.SelectedItem is not PalTravelTarget target)
-            return;
-
-        if (NoClipBlocksTravel(_palTravelStatus)) return;
-        var succeeded = _session.TeleportToPal(target);
-        _palTravelStatus.Text = _session.PalTravelStatus;
-        _palTravelStatus.ForeColor = succeeded ? Success : Warning;
     }
 
     private void ReviveDownedPals()
@@ -578,11 +609,15 @@ internal sealed partial class MainForm : Form
         _connectButton.Font = new Font("Segoe UI", 9.2F, FontStyle.Bold);
         _connectButton.Cursor = Cursors.Hand;
         card.Controls.Add(_connectButton);
+        var modules = new PremiumButton { Text = "Módulos", Size = new Size(104, 44),
+            Location = new Point(_connectButton.Left - 114, 18), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        StyleSecondaryButton(modules);
+        modules.Click += (_, _) => ShowModules();
+        card.Controls.Add(modules);
         card.SizeChanged += (_, _) =>
         {
-            _footerStatus.Width = Math.Max(0, card.ClientSize.Width - _footerStatus.Left - _connectButton.Width - 44);
-            _connectionDetails.Width = Math.Max(0, card.ClientSize.Width - _connectionDetails.Left - _connectButton.Width - 44);
-            _connectionTitle.Width = Math.Max(0, card.ClientSize.Width - _connectionTitle.Left - _connectButton.Width - 44);
+            _footerStatus.Width = _connectionDetails.Width = _connectionTitle.Width =
+                Math.Max(0, modules.Left - _footerStatus.Left - 10);
         };
         return card;
     }
@@ -620,17 +655,13 @@ internal sealed partial class MainForm : Form
         bar.Controls.Add(clear);
         wrapper.Controls.Add(bar);
         host.Controls.Add(empty);
+        CaptureOverview(search, cards);
+#if !PAL_WPF
         var matches = cards;
         search.TextChanged += (_, _) =>
         {
-            var query = search.Text.Trim();
-            if (query.Equals("fôlego", StringComparison.OrdinalIgnoreCase) || query.Equals("folego", StringComparison.OrdinalIgnoreCase)) query = "stamina";
-            bool Match(string? value) => System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(value ?? "", query,
-                System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
-            IEnumerable<Control> SearchFields(Control card) => card == _wildGenerate.Parent
-                ? Descendants(card) : card.Controls.Cast<Control>();
-            matches = cards.Where(card => query.Length == 0 || SearchFields(card).Any(c =>
-                Match(c.Text) || Match(c.AccessibleName) || Match(c.AccessibleDescription))).ToArray();
+            var query = SearchTerm(search.Text);
+            matches = MatchingCards(cards, query);
             clear.Visible = search.Text.Length > 0;
             foreach (var feature in cards.SelectMany(c => c.Controls.OfType<FeatureSwitch>()))
                 feature.Highlight(query);
@@ -675,8 +706,29 @@ internal sealed partial class MainForm : Form
             option.DetailChanged += Arrange;
         grid.SizeChanged += Arrange;
         host.HandleCreated += Arrange;
+#endif
         return wrapper;
     }
+
+    private static string SearchTerm(string text)
+    {
+        var term = text.Trim();
+        return term.Equals("fôlego", StringComparison.OrdinalIgnoreCase) || term.Equals("folego", StringComparison.OrdinalIgnoreCase)
+            ? "stamina" : term;
+    }
+
+    private Control[] MatchingCards(Control[] cards, string query)
+    {
+        if (query.Length == 0) return cards;
+        bool Match(string? value) => System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(value ?? "", query,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+        IEnumerable<Control> Fields(Control card) => card == _wildGenerate.Parent
+            ? Descendants(card) : card.Controls.Cast<Control>();
+        return cards.Where(card => Fields(card).Any(c =>
+            Match(c.Text) || Match(c.AccessibleName) || Match(c.AccessibleDescription))).ToArray();
+    }
+
+    partial void CaptureOverview(TextBox search, Control[] cards);
 
     private Control BuildCharacterCard()
     {
@@ -1018,6 +1070,7 @@ internal sealed partial class MainForm : Form
 
     private void RefreshState()
     {
+        RefreshPalboxState();
         var attached = _session.IsAttached;
         var enabled = attached && _session.HasPlayer;
         if (_connectButton.BorderWidth != (attached ? 1 : 0)) _connectButton.BorderWidth = attached ? 1 : 0;
@@ -1033,7 +1086,7 @@ internal sealed partial class MainForm : Form
         _noWeightLimitSwitch.Enabled = _session.ProfileAvailable && enabled;
         _speedInput.Enabled = enabled;
         _jumpInput.Enabled = enabled;
-        _hungerSwitch.Enabled = enabled;
+        _hungerSwitch.Enabled = _session.RegistryAvailable && enabled;
         _recoverPlayerNeedsButton.Enabled = _session.RegistryAvailable && enabled;
         _palCareSwitch.Enabled = _session.RegistryAvailable && enabled;
         _reviveDownedPalsButton.Enabled = _session.RegistryAvailable && enabled;
@@ -1099,14 +1152,6 @@ internal sealed partial class MainForm : Form
         _playerExperienceInput.Enabled = _session.RegistryAvailable && attached && !_maximumPlayerExperience.Checked;
         _partyExperienceInput.Enabled = _session.RegistryAvailable && attached && !_maximumPartyExperience.Checked;
         _experienceMultiplierInput.Enabled = _session.RegistryAvailable && attached && !_maximumExperience.Checked;
-        if (!enabled && _palTravelList.Items.Count > 0)
-        {
-            _palTravelList.Items.Clear();
-            _palTravelStatus.Text = "Atualize a lista ao voltar para o mundo.";
-            _palTravelStatus.ForeColor = TextMuted;
-        }
-        UpdatePalTravelControls();
-        _refreshFastTravelButton.Enabled = _session.RegistryAvailable && enabled;
         if (!enabled && _passivePal.Items.Count > 0)
         {
             _passivePal.Items.Clear();
@@ -1121,8 +1166,6 @@ internal sealed partial class MainForm : Form
             _activeSkillStatus.Text = "Conecte em um mundo solo e atualize a equipe.";
         }
         UpdateAttackConnection();
-        _fastTravelSelector.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.Items.Count > 0;
-        _travelButton.Enabled = _session.RegistryAvailable && enabled && _fastTravelSelector.SelectedItem is FastTravelDestination;
         if (!enabled)
         {
             _captureSwitch.Checked = false;
@@ -1146,12 +1189,12 @@ internal sealed partial class MainForm : Form
             _maximumPartyExperience.Checked = false;
             if (_fastTravelSelector.Items.Count > 0)
                 _fastTravelSelector.Items.Clear();
-            _fastTravelStatus.Text = attached
-                ? "Aguardando o personagem local carregar."
-                : "Conecte ao Palworld em um mundo solo para listar os destinos.";
+            _treeLoaded = false;
+            _treeTitle.Text = "Destinos internos";
+            _fastTravelStatus.Text = "";
             _fastTravelStatus.ForeColor = TextMuted;
         }
-        RefreshTravelLists();
+        UpdateTreeControls();
         _mapStatus.Text = string.Join("  ·  ", new[] { _session.ChestKeyStatus, _session.ChestLocatorStatus,
             _session.WorldEspStatus, _session.MapRevealStatus }.Where(status => !string.IsNullOrWhiteSpace(status)));
         _captureStatus.Text = _session.CaptureStatus ?? "Disponível em mundo solo";
@@ -1207,12 +1250,14 @@ internal sealed partial class MainForm : Form
                 _ignoreBuildOverlapSwitch.Checked ? "Aplicando…" : null));
         _freeCraftSwitch.SetStatus(_session.CraftingStatus);
         _instantCraftSwitch.SetStatus(_session.InstantCraftingStatus);
-        var notices = new[] { _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
+        var notices = new[] { _session.HungerWarning, _session.BuildOverlapStatus, _session.StaminaStatus, _session.WeightLimitStatus, _session.InstantBuildStatus, _session.BuildMaterialsStatus };
         _footerStatus.Text = enabled && notices.Any(x => x is not null)
             ? string.Join("  ", notices.Where(x => x is not null))
             : !enabled && (attached || _connectionFailed || _session.BuildOverlapStatus is not null || _session.ProcessCheckFailed)
                 ? _session.Status : string.Empty;
         _footerStatus.ForeColor = _connectionFailed ? Warning : TextMuted;
+        if (enabled && _boxNoticeUntil > Environment.TickCount64 && _footerStatus.Text.Length == 0)
+            _footerStatus.Text = _boxStatus.Text;
 
         _refreshPalsButton.Enabled = _session.RegistryAvailable && enabled;
         if (!enabled && (_selectedWorkPal is not null || _palSelector.Items.Count > 0))

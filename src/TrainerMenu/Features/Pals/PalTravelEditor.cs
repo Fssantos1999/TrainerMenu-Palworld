@@ -152,7 +152,7 @@ internal sealed class PalTravelEditor
             return false;
         }
 
-        if (!MinimapSurface.IsValidPosition(resourcePosition) ||
+        if (!WorldMapBounds.IsValidPosition(resourcePosition) ||
             !MatchesSelectedResource(target.Label, target.Position, resourceName, resourcePosition))
         {
             Status = "O marcador do minério ficou desatualizado ou foi substituído. Atualize os destinos e selecione o ponto novamente.";
@@ -175,7 +175,7 @@ internal sealed class PalTravelEditor
             return false;
         }
 
-        if (!MinimapSurface.IsValidPosition(resourcePosition) ||
+        if (!WorldMapBounds.IsValidPosition(resourcePosition) ||
             !MatchesSelectedResource(target.Label, target.Position, resourceName, resourcePosition))
         {
             Status = "O marcador do minério mudou durante a validação. Atualize os destinos e selecione o ponto novamente.";
@@ -183,7 +183,7 @@ internal sealed class PalTravelEditor
         }
 
         if (!TryReadRoot(memory, player, out var root, out var origin) ||
-            !MinimapSurface.IsValidPosition(new Vector3((float)origin.X, (float)origin.Y, (float)origin.Z)) ||
+            !WorldMapBounds.IsValidPosition(new Vector3((float)origin.X, (float)origin.Y, (float)origin.Z)) ||
             !memory.TryRead(root + RelativeRotation, out Coordinates rotation) || !rotation.IsValid)
         {
             Status = "O personagem não está disponível para teleportar.";
@@ -216,7 +216,7 @@ internal sealed class PalTravelEditor
     public bool TeleportToMapPoint(MemoryReader memory, ulong worldStorage, ulong player, ulong controller,
         Vector3 targetPosition, string targetName, ulong expectedWorld)
     {
-        if (!MinimapSurface.IsValidPosition(targetPosition) || string.IsNullOrWhiteSpace(targetName) ||
+        if (!WorldMapBounds.IsValidPosition(targetPosition) || string.IsNullOrWhiteSpace(targetName) ||
             !TryGetSoloWorld(memory, worldStorage, out var world) || world != expectedWorld)
         {
             Status = "O ponto selecionado ou o mundo atual não é válido para teleporte.";

@@ -24,6 +24,8 @@ internal sealed partial class MainForm
     private PremiumButton? _palActiveSkillsNavigation;
     private ActiveSkillSnapshot? _activeSkillSnapshot;
 
+    partial void SyncProfiles();
+
     private Control BuildPalActiveSkillsPage()
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Background };
@@ -113,6 +115,7 @@ internal sealed partial class MainForm
         _activeSkillProfiles.DrawMode = DrawMode.OwnerDrawFixed;
         _activeSkillProfiles.ItemHeight = 52;
         _activeSkillProfiles.DrawItem += DrawAttackProfile;
+#if !PAL_WPF
         var details = new ToolTip { AutoPopDelay = 10000, InitialDelay = 350, ReshowDelay = 100 };
         page.Disposed += (_, _) => details.Dispose();
         _activeSkillProfiles.MouseMove += (_, e) =>
@@ -124,6 +127,7 @@ internal sealed partial class MainForm
             if (details.GetToolTip(_activeSkillProfiles) != text)
                 details.SetToolTip(_activeSkillProfiles, text);
         };
+#endif
         _activeSkillProfiles.AccessibleName = "Perfis salvos deste Pal";
         profiles.Controls.Add(Field(_activeSkillProfiles, _emptyActiveProfiles, "Ainda não há perfis salvos."));
         profiles.Controls.Add(profileHeading);
@@ -150,7 +154,11 @@ internal sealed partial class MainForm
         actions.Controls.Add(actionGrid);
         Add(actions, 78);
 
-                AddButtons(current, _applySelectedActiveSkills);
+        AddButtons(current, _applySelectedActiveSkills);
+#if PAL_WPF
+        var suggestItem = _attackActions.Suggest;
+        var resetItem = _attackActions.Reset;
+#else
         var editMenu = new ContextMenuStrip();
         var suggestItem = editMenu.Items.Add("Sugerir ataques");
         var resetItem = editMenu.Items.Add("Desfazer edição");
@@ -167,6 +175,7 @@ internal sealed partial class MainForm
         editOptions.Click += (_, _) => editMenu.Show(editOptions, new Point(0, editOptions.Height));
         page.Disposed += (_, _) => editMenu.Dispose();
         details.SetToolTip(_suggestAttacks, "Troca na edição os golpes exclusivos de outra espécie por ataques comuns.");
+#endif
         suggestItem.Click += (_, _) =>
         {
             if (_activeSkillPalSelector.SelectedItem is not ActiveSkillPal pal ||
@@ -181,13 +190,16 @@ internal sealed partial class MainForm
             _activeSkillStatus.Text = "Sugestão pronta. Revise e clique em Aplicar ataques para equipar.";
             UpdateActiveSkillButtons();
         };
-                AddButtons(profiles, _applyActiveSkillProfile);
+        AddButtons(profiles, _applyActiveSkillProfile);
         StyleSecondaryButton(_applyActiveSkillProfile);
+#if PAL_WPF
+        var copyItem = _attackActions.Copy;
+        var deleteItem = _attackActions.Delete;
+#else
         var profileMenu = new ContextMenuStrip();
         var copyItem = profileMenu.Items.Add("Editar cópia");
         var deleteItem = profileMenu.Items.Add("Excluir perfil");
 
-        deleteItem.Click += (_, _) => DeleteActiveSkillProfile();
         profileMenu.Opening += (_, _) =>
         {
             copyItem.Enabled = _editProfile.Enabled;
@@ -198,6 +210,8 @@ internal sealed partial class MainForm
         profileHeading.Controls.Add(profileOptions);
         profileOptions.Click += (_, _) => profileMenu.Show(profileOptions, new Point(0, profileOptions.Height));
         page.Disposed += (_, _) => profileMenu.Dispose();
+#endif
+        deleteItem.Click += (_, _) => DeleteActiveSkillProfile();
         _deleteActiveSkillProfile.ForeColor = Color.LightCoral;
         resetItem.Click += (_, _) =>
         {
@@ -233,11 +247,13 @@ internal sealed partial class MainForm
             bar.SendToBack();
         }
 
+#if !PAL_WPF
         var hint = MakeLabel("Atualização automática após aplicar, com o módulo UE4SS ativo. Golpes exclusivos podem exigir outra espécie.",
             8.5F, FontStyle.Regular, TextMuted);
         hint.Dock = DockStyle.Fill;
         hint.AutoEllipsis = true;
         details.SetToolTip(_applySelectedActiveSkills, hint.Text);
+#endif
 
         _activeSkillStatus.Text = "Conecte em um mundo solo e atualize a equipe.";
         _activeSkillStatus.ForeColor = TextMuted;
@@ -255,8 +271,10 @@ internal sealed partial class MainForm
                 ? Color.Gold : message.Contains("IA sincronizada", StringComparison.OrdinalIgnoreCase)
                 ? Color.FromArgb(116, 218, 178) : TextMuted;
         };
+#if !PAL_WPF
         details.SetToolTip(_applySelectedActiveSkills,
             "Aplica a edição e solicita a atualização automática. Reaplicar repete a solicitação.");
+#endif
 
         _refreshActiveSkillPals.Click += (_, _) => RefreshActiveSkillPals();
         _activeSkillPalSelector.SelectedIndexChanged += (_, _) => LoadActiveSkills();
@@ -632,5 +650,6 @@ internal sealed partial class MainForm
         _applyActiveSkillProfile.Text = compatible && ids.SequenceEqual(current.Select(s => s.Value))
             ? "Reaplicar perfil" : "Aplicar perfil";
         _deleteActiveSkillProfile.Enabled = hasPal && profile != null;
+        SyncProfiles();
     }
 }

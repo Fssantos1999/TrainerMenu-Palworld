@@ -1,10 +1,10 @@
-# Compatibilidade — PalTrainer 1.6.2
+# Compatibilidade — PalTrainer 1.7.0
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
 
 ## Gerador de Pals
 
-| Recurso | Suporte na 1.6.2 |
+| Recurso | Suporte na 1.7.0 |
 | --- | --- |
 | Geração simples | 288 entradas numeradas e 9 criaturas de evento |
 | Perfis personalizados | 288 entradas numeradas. Requerem TrainerWildPal v8 com `advanced.tsv` |
@@ -41,13 +41,13 @@ A aplicação local apresentou NU1900 por indisponibilidade da auditoria NuGet. 
 
 ## Dark Amber
 
-A suíte WinForms percorre as nove abas e verifica os filtros de inventário, a migração de perfis e a ordem de foco no editor de encontros. O editor foi conferido a 96 DPI, com larguras de 470 a 696 px. As escalas nativas de 125% e 150% e a regressão completa em jogo permanecem pendentes.
+A suíte WPF percorre as 12 abas e verifica os filtros de inventário, a migração de perfis e a ordem de foco no editor de encontros. O editor foi conferido a 96 DPI, com larguras de 470 a 696 px. As escalas nativas de 125% e 150% e a regressão completa em jogo permanecem pendentes.
 
 ## Instalação
 
 Extraia o ZIP completo. A distribuição exige .NET Desktop Runtime 10 x64. Mantenha a DLL de EXP e os assets junto de PalTrainer.exe.
 
-Com o jogo fechado, copie as quatro pastas de `ue4ss/Mods` do pacote para `Pal/Binaries/Win64/ue4ss/Mods` na instalação do jogo. Preserve os demais mods. O UE4SS é instalado separadamente.
+Com o jogo fechado, copie as cinco pastas de `ue4ss/Mods` do pacote para `Pal/Binaries/Win64/ue4ss/Mods` na instalação do jogo. Preserve os demais mods. O UE4SS é instalado separadamente.
 
 Favoritos, kits e perfis permanecem em %LOCALAPPDATA%/TrainerMenu.
 

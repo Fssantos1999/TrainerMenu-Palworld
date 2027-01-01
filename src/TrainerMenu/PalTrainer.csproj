@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Desktop.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <EnableDefaultItems>false</EnableDefaultItems>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -12,19 +14,11 @@
     <Product>PalTrainer</Product>
     <Title>PalTrainer</Title>
     <RootNamespace>TrainerMenuExternal</RootNamespace>
-    <Version>1.6.2</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Data\Catalogs\PalPassiveCatalog.tsv" LogicalName="TrainerMenuExternal.PalPassiveCatalog.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\PalItemNames.pt-BR.tsv" WithCulture="false" LogicalName="TrainerMenuExternal.PalItemNames.pt-BR.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\InventoryRarity.tsv" LogicalName="TrainerMenuExternal.InventoryRarity.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\PalItemCatalog.tsv" LogicalName="TrainerMenuExternal.PalItemCatalog.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\PalSpeciesNames.tsv" LogicalName="TrainerMenuExternal.PalSpeciesNames.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\WildPalCatalog.tsv" LogicalName="TrainerMenuExternal.WildPalCatalog.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\PalWazaCatalog.tsv" LogicalName="TrainerMenuExternal.PalWazaCatalog.tsv" />
-    <EmbeddedResource Include="Data\Catalogs\PalNameIndexFallback.tsv" LogicalName="TrainerMenuExternal.PalNameIndexFallback.tsv" />
+    <Compile Include="UI/Program.cs" />
     <Content Include="Assets\InventoryIcons\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\T_WorldMap.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\MapData\pois.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

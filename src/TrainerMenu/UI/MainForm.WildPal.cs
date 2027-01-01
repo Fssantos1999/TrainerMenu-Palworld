@@ -20,6 +20,9 @@ internal sealed partial class MainForm
     private readonly PremiumButton _wildGenerate = new() { Text = "Gerar Pal", Enabled = false };
     private bool _generatingWildPal;
 
+    partial void CaptureGenerator(Button clear, Button favorite, Button random, Button edit, Button library,
+        Label species, Label detail, Label summary, Label status);
+
     private Control BuildWildPalCard()
     {
         var card = CreateCategoryCard("Gerador de Pals", "Mundo solo · A 5 m de você", "wild-pal");
@@ -45,6 +48,7 @@ internal sealed partial class MainForm
         StyleWildAction(library, WildActionTone.Secondary);
         StyleWildAction(_wildGenerate, WildActionTone.Primary);
         var summary = MakeLabel("", 9F, FontStyle.Bold, Accent);
+        CaptureGenerator(clear, favorite, random, edit, library, species, detail, summary, status);
         WildSpecies? last = null;
         _wildCategory.Items.AddRange(["Disponíveis", "Favoritos", "Normais", "Variantes", "Lendários", "Eventos", "Chefes", "Indisponíveis"]);
         _wildElement.Items.Add("Elementos");

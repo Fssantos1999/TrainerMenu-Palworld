@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerSkillSync/Scripts/main.lua" LogicalName="Modules/TrainerSkillSync/Scripts/main.lua" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerNoClip/Scripts/main.lua" LogicalName="Modules/TrainerNoClip/Scripts/main.lua" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerWorldTime/Scripts/main.lua" LogicalName="Modules/TrainerWorldTime/Scripts/main.lua" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerWildPal/Scripts/main.lua" LogicalName="Modules/TrainerWildPal/Scripts/main.lua" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerPalbox/Scripts/main.lua" LogicalName="Modules/TrainerPalbox/Scripts/main.lua" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerWildPal/species.txt" LogicalName="Modules/TrainerWildPal/species.txt" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../ue4ss/TrainerWildPal/advanced.tsv" LogicalName="Modules/TrainerWildPal/advanced.tsv" WithCulture="false" />
+  </ItemGroup>
+</Project>

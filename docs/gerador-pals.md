@@ -1,4 +1,4 @@
-# Gerador de Pals selvagens · 1.6.2
+# Gerador de Pals selvagens · 1.7.0
 
 ## Como usar
 

@@ -43,7 +43,7 @@ internal static class MinimapPoiCatalog
                     continue;
 
                 var position = new Vector3(x, y, z);
-                if (!MinimapSurface.IsValidPosition(position))
+                if (!WorldMapBounds.IsValidPosition(position))
                 {
                     outsideBounds++;
                     continue;

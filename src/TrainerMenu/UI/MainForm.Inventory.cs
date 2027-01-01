@@ -18,10 +18,14 @@ internal sealed partial class MainForm
     private readonly Label _inventoryEmpty = new();
     private readonly Label _inventoryRarity = new() { TextAlign = ContentAlignment.MiddleRight };
 
+    partial void FocusSearch(ref bool handled);
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == (Keys.Control | Keys.F) && (_inventoryPage?.Visible == true || _minimapPage?.Visible == true))
         {
+            bool handled = false;
+            FocusSearch(ref handled);
+            if (handled) return true;
             var search = _inventoryPage?.Visible == true ? _inventoryItemSearch : _minimapSearch;
             search.Focus();
             search.SelectAll();
@@ -94,6 +98,7 @@ internal sealed partial class MainForm
         if (_library.Recent.Count > 20) _library.Recent.RemoveRange(20, _library.Recent.Count - 20);
     }
 
+    partial void CaptureQuantities(TableLayoutPanel quick, Button kits);
     private void BuildInventoryExtras(Control catalog, Control actions)
     {
         LoadInventoryLibrary();
@@ -153,6 +158,7 @@ internal sealed partial class MainForm
         StyleSecondaryButton(kits);
         kits.Click += (_, _) => ShowInventoryKits();
         actions.Controls.AddRange([quick, kits]);
+        CaptureQuantities(quick, kits);
         SetTabSequence(_favoriteItem, _inventoryAddOperation, _inventoryRemoveOperation,
             _inventorySetTotalOperation, _inventoryItemCountInput, quick, _addInventoryItemButton, kits);
         actions.SizeChanged += (_, _) =>
@@ -206,16 +212,18 @@ internal sealed partial class MainForm
         FilterInventoryItems();
     }
 
-    private Form BuildKitDialog()
+    private TrainerDialog BuildKitDialog()
     {
         var items = PalItemCatalog.Items.Where(i => i.Category != "structure").ToDictionary(i => i.Id);
-        var dialog = new Form
+        var dialog = new TrainerDialog
         {
             Text = "Kits do inventário", ClientSize = new Size(600, 465), BackColor = Card,
             AutoScaleDimensions = new SizeF(96, 96), AutoScaleMode = AutoScaleMode.Dpi, AutoScroll = true,
-            ForeColor = TextMain, StartPosition = FormStartPosition.CenterParent,
-            FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false
+            ForeColor = TextMain
         };
+#if !PAL_WPF
+        ConfigureDialog(dialog, resizable: false);
+#endif
         var kits = new AmberFilter { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Kit salvo" };
         kits.Items.Add("Novo kit");
         kits.Items.AddRange(_library.Kits.Keys.Order().ToArray());
@@ -355,6 +363,10 @@ internal sealed partial class MainForm
                 : $"{completed} concluídos. Confira o inventário antes de repetir. {error}";
             if (completed > 0) SaveInventoryLibrary();
         };
+#if PAL_WPF
+        dialog.View = (ui, window) => KitView(ui, window, kits, name, choice, quantity, lines, include,
+            remove, delete, feedback, save, apply);
+#endif
         return dialog;
     }
 }

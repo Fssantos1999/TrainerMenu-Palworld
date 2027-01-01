@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Features/PalTrainer.Features.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Core/Modules/PalTrainer.Modules.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Core/Updates/PalTrainer.Updates.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Library.props" />
+  <Import Project="../../Modules.props" />
+</Project>

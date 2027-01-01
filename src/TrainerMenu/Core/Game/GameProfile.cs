@@ -21,6 +21,7 @@ internal static class GameProfile
     public const ulong SaveTalentShot = 0x82;                   // Talent_Shot
     public const ulong SaveTalentDefense = 0x83;               // Script/Pal/PalIndividualCharacterSaveParameter.hpp
     public const ulong SaveFullStomach = 0x84;                // Script/Pal/PalIndividualCharacterSaveParameter.hpp
+    public const ulong SaveHungerType = 0x128;                // EPalStatusHungerType (uint8)
     public const ulong SaveMaxFullStomach = 0x16C;            // Script/Pal/PalIndividualCharacterSaveParameter.hpp
     public const ulong MovementMaxWalkSpeed = 0x1F8;       // Script/Engine/CharacterMovementComponent.hpp
     public const ulong MovementJumpZVelocity = 0x17C;      // Script/Engine/CharacterMovementComponent.hpp
@@ -30,6 +31,8 @@ internal static class GameProfile
     public const ulong ControllerPlayerState = 0x298; // Script/Engine/Controller.hpp
     public const ulong PlayerStateOtomoData = 0x628; // Script/Pal/PalPlayerState.hpp
     public const ulong PlayerStateInventoryData = 0x638; // Script/Pal/PalPlayerState.hpp
+    public const ulong PlayerStateUserId = 0x598; // PalPlayerState.PlayerUId
+    public const ulong PlayerInventoryOwnerId = 0x1AC; // PalPlayerInventoryData.OwnerPlayerUId
     public const ulong PlayerStateTechnologyData = 0x648; // Script/Pal/PalPlayerState.hpp
     public const ulong PlayerInventoryCurrentWeight = 0x184; // Script/Pal/PalPlayerInventoryData.hpp
     public const ulong PlayerInventoryMaximumWeight = 0x188; // Script/Pal/PalPlayerInventoryData.hpp

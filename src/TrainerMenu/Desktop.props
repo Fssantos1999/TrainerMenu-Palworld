@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="Projects.props" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)UI/**/*.cs" Exclude="$(MSBuildThisFileDirectory)UI/Program.cs" LinkBase="UI" />
+    <Compile Include="$(MSBuildThisFileDirectory)Features/Map/MinimapGeometry.cs" Link="UI/MinimapGeometry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Features/Map/MinimapSurface.cs;$(MSBuildThisFileDirectory)Features/World/ChestOverlay.cs" LinkBase="UI" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Data/Catalogs/PalItemNames.pt-BR.tsv;$(MSBuildThisFileDirectory)Data/Catalogs/InventoryRarity.tsv"
+                      LogicalName="TrainerMenuExternal.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+</Project>

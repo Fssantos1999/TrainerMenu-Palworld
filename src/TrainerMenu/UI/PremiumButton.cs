@@ -103,6 +103,16 @@ internal sealed class PremiumButton : Button
         var y = origin.Y;
         switch (glyph)
         {
+            case NavigationGlyph.Updates:
+                graphics.DrawLine(pen, x + 8, y + 1, x + 8, y + 11);
+                graphics.DrawLines(pen, new Point[] { new(x+4,y+7), new(x+8,y+11), new(x+12,y+7) });
+                graphics.DrawLine(pen, x + 2, y + 15, x + 14, y + 15);
+                break;
+            case NavigationGlyph.Security:
+                graphics.DrawPolygon(pen, new Point[] { new(x+8,y+1), new(x+14,y+3), new(x+13,y+11),
+                    new(x+8,y+15), new(x+3,y+11), new(x+2,y+3) });
+                graphics.DrawLines(pen, new Point[] { new(x+5,y+8), new(x+7,y+10), new(x+11,y+6) });
+                break;
             case NavigationGlyph.Overview:
                 graphics.DrawRoundedBorder(pen, new Rectangle(x + 1, y + 1, 6, 6), 1);
                 graphics.DrawRoundedBorder(pen, new Rectangle(x + 9, y + 1, 6, 6), 1);

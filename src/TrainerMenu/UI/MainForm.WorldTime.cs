@@ -6,7 +6,7 @@ internal sealed partial class MainForm
     private readonly PremiumButton _nightButton = new() { Text = "Deixar de noite", Enabled = false };
     private bool _changingTime;
     private bool _clockHeld;
-    private readonly System.Windows.Forms.Timer _clockRenewal = new() { Interval = 3000 };
+    private readonly DesktopTimer _clockRenewal = new() { Interval = 3000 };
     private (int Process, ulong World) _clockContext;
     private long _clockGeneration;
     private Action? _clearClockDisplay;
@@ -39,6 +39,7 @@ internal sealed partial class MainForm
         _dayButton.Enabled = _nightButton.Enabled = _applyHour.Enabled =
         _readClock.Enabled = _hourPicker.Enabled = _freezeTime.Enabled = _resumeTime.Enabled = enabled;
 
+    partial void CaptureClock(Label clock, Label period, Label status);
     private Control BuildWorldTimeCard()
     {
         var card = CreateCategoryCard("Horário do mundo", "Ajuste ou pause o ciclo de dia e noite.", "06");
@@ -47,6 +48,7 @@ internal sealed partial class MainForm
         var clock = MakeLabel("--:--", 24F, FontStyle.Bold, TextMain);
         clock.SetBounds(18, 69, 140, 46);
         var period = MakeLabel("Última leitura", 10F, FontStyle.Regular, TextMuted);
+        CaptureClock(clock, period, status);
         period.SetBounds(162, 84, 142, 25);
         card.Controls.AddRange([clock, period]);
         status.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;

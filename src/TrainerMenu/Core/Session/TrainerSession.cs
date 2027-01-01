@@ -1,3 +1,4 @@
+using System.Drawing;
 namespace TrainerMenuExternal;
 
 using System.Numerics;
@@ -16,8 +17,6 @@ internal sealed partial class TrainerSession : IDisposable
     private byte _originalInvulnerable;
     private readonly MovementMultiplier _walkSpeed = new(GameProfile.MovementMaxWalkSpeed);
     private readonly MovementMultiplier _jumpHeight = new(GameProfile.MovementJumpZVelocity);
-    private float _originalFullStomach;
-    private bool _fullStomachWasChanged;
     private readonly BuildMaterials _buildMaterials = new();
     private readonly BuildMaterials _instantBuild = new(instant: true);
     private readonly BuildOverlap _buildOverlap = new();
@@ -29,15 +28,24 @@ internal sealed partial class TrainerSession : IDisposable
     private readonly WorldEspLocator _worldEspLocator = new();
     private readonly PalCare _palCare = new();
     private readonly PalReviveEditor _palReviveEditor = new();
-    private readonly PlayerNeedsEditor _playerNeedsEditor = new();
+    private readonly PlayerNeedsEditor _playerNeedsEditor;
+
     private readonly StaminaEditor _staminaEditor = new();
-    private readonly NoWeightLimit _noWeightLimit = new();
+    private readonly NoWeightLimit _noWeightLimit;
     private readonly WorkSuitabilityMemoryEditor _workSuitabilityEditor = new();
     private readonly PalAttributeEditor _palAttributeEditor = new();
     private readonly TechnologyPointsEditor _technologyPointsEditor = new();
     private readonly InventoryItemEditor _inventoryItemEditor = new();
     private readonly FastTravelEditor _fastTravelEditor = new();
     private readonly PalTravelEditor _palTravelEditor = new();
+
+    public TrainerSession()
+    {
+        _playerNeedsEditor = new(IsCurrentPlayer);
+        _noWeightLimit = new(controller => TryGetPlayerComponents(out _, out _, out _, out _, out var local)
+            && local == controller);
+    }
+
     public string PalTravelStatus => _palTravelEditor.Status;
     public string PalReviveStatus => _palReviveEditor.Status;
     public string PlayerNeedsStatus => _playerNeedsEditor.Status;
@@ -53,17 +61,18 @@ internal sealed partial class TrainerSession : IDisposable
         return false;
     }
 
+    internal string? HungerWarning => _playerNeedsEditor.HungerWarning;
+
+    private bool IsCurrentPlayer() =>
+        RegistryAvailable && _memory is { } memory &&
+        TryGetPlayerComponents(out var pawn, out var component, out var individual, out _, out _) &&
+        pawn == _player && component == _parameterComponent && individual == _individualParameter &&
+        memory.TryRead(_gWorldStorage, out ulong world) && world == _playerWorld;
+
     public bool RecoverPlayerNeeds()
     {
-        if (_memory is { } memory && TryGetPlayerComponents(out _, out var component, out var individual, out _, out _))
-        {
-            var recovered = _playerNeedsEditor.Recover(memory, _gWorldStorage, component, individual);
-            if (_fullStomachWasChanged &&
-                memory.TryRead(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, out float stomach) &&
-                float.IsFinite(stomach) && stomach >= _originalFullStomach && stomach <= 100000)
-                _originalFullStomach = stomach;
-            return recovered;
-        }
+        if (_memory is { } memory && IsCurrentPlayer())
+            return _playerNeedsEditor.Recover(memory, _gWorldStorage, _parameterComponent, _individualParameter);
 
         _playerNeedsEditor.Reset();
         return false;
@@ -184,17 +193,15 @@ internal sealed partial class TrainerSession : IDisposable
             _playerWorld = activeWorld;
             _player = pawn;
         }
+        if (samePlayer && (parameters != _parameterComponent || individual != _individualParameter))
+            _playerNeedsEditor.Reset();
         if (parameters != _parameterComponent)
         {
             _parameterComponent = parameters;
             _originalStamina = staminaFlag;
             _originalInvulnerable = invulnerableFlag;
         }
-        if (individual != _individualParameter)
-        {
-            _individualParameter = individual;
-            _fullStomachWasChanged = false;
-        }
+        _individualParameter = individual;
         if (movement != _movementComponent)
         {
             _walkSpeed.Clear();
@@ -202,29 +209,8 @@ internal sealed partial class TrainerSession : IDisposable
             _movementComponent = movement;
         }
 
-        float fullStomach = 0;
-        float maxFullStomach = 0;
-        if ((noHunger || _fullStomachWasChanged) &&
-            !TryReadStomach(_memory, individual, out fullStomach, out maxFullStomach))
-        {
-            LosePlayer("Dados de saciedade fora do esperado; escrita bloqueada.", suspend: true);
-            return;
-        }
-
         _playerSuspended = false;
         var invulnerableValue = invulnerable ? (byte)1 : _originalInvulnerable;
-
-        if (noHunger)
-        {
-            if (!_fullStomachWasChanged) _originalFullStomach = fullStomach;
-            if (_memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, maxFullStomach))
-                _fullStomachWasChanged = true;
-        }
-        else if (_fullStomachWasChanged)
-        {
-            if (_memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach))
-                _fullStomachWasChanged = false;
-        }
 
         var staminaValue = infiniteStamina ? (byte)1 : _originalStamina;
         var staminaFlagConfirmed = _memory.TryWrite(_parameterComponent + GameProfile.ParameterInfiniteStamina, staminaValue) &&
@@ -251,6 +237,7 @@ internal sealed partial class TrainerSession : IDisposable
             mapPals, mapLuckyPals, mapAlphaPals);
         _palCare.Update(_memory, _gWorldStorage, controllerAddress, individual, palCare);
         _noWeightLimit.Update(_memory, _gWorldStorage, controllerAddress, noWeightLimit);
+        _playerNeedsEditor.MaintainSatiety(_memory, individual, noHunger && RegistryAvailable);
         Status = "Conectado ao personagem local. Use somente em mundo solo.";
     }
 
@@ -278,7 +265,7 @@ internal sealed partial class TrainerSession : IDisposable
             _mapReveal.Reset(memory, detaching: true);
             _worldChests.Reset(memory);
             _palCare.Reset(memory);
-            _noWeightLimit.Reset(memory);
+            _noWeightLimit.Reset(memory, _gWorldStorage, detaching: true);
         }
         finally
         {
@@ -289,7 +276,6 @@ internal sealed partial class TrainerSession : IDisposable
             ProcessCheckFailed = false;
             _gWorldStorage = 0;
             _palReviveEditor.Reset();
-            _playerNeedsEditor.Reset();
             _staminaEditor.Reset();
             ClearPlayer();
             Status = _buildOverlap.Status ?? "Desconectado";
@@ -355,50 +341,7 @@ internal sealed partial class TrainerSession : IDisposable
     }
 
     private bool TryGetPlayerComponents(out ulong pawn, out ulong parameters, out ulong individual, out ulong movement, out ulong controllerAddress)
-    {
-        pawn = parameters = individual = movement = controllerAddress = 0;
-        if (_memory is null || !_memory.TryRead(_gWorldStorage, out ulong world) || !Addressing.IsPlausible(world) ||
-            !_memory.TryRead(world + GameProfile.WorldNetDriver, out ulong driver) || driver != 0 ||
-            !_memory.TryRead(world + GameProfile.WorldGameInstance, out ulong gameInstance) || !Addressing.IsPlausible(gameInstance))
-        {
-            return false;
-        }
-
-        var localPlayers = gameInstance + GameProfile.GameInstanceLocalPlayers;
-        if (!_memory.TryRead(localPlayers, out ulong data) || !Addressing.IsPlausible(data) ||
-            !_memory.TryRead(localPlayers + sizeof(ulong), out int count) || count < 1 || count > 4)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < count; index++)
-        {
-            var slot = data + (ulong)index * sizeof(ulong);
-            if (!_memory.TryRead(slot, out ulong localPlayer) || !Addressing.IsPlausible(localPlayer) ||
-                !_memory.TryRead(localPlayer + GameProfile.LocalPlayerController, out ulong controller) || !Addressing.IsPlausible(controller) ||
-                !_memory.TryRead(controller + GameProfile.ControllerAcknowledgedPawn, out ulong candidatePawn) || !Addressing.IsPlausible(candidatePawn))
-            {
-                continue;
-            }
-
-            if (!_memory.TryRead(candidatePawn + GameProfile.CharacterParameterComponent, out ulong candidateParameters) || !Addressing.IsPlausible(candidateParameters) ||
-                !_memory.TryRead(candidateParameters + GameProfile.ParameterIndividualParameter, out ulong candidateIndividual) || !Addressing.IsPlausible(candidateIndividual) ||
-                !_memory.TryRead(candidateIndividual + GameProfile.IndividualSaveParameter + GameProfile.SaveIsPlayer, out byte isPlayer) || isPlayer != 1 ||
-                !_memory.TryRead(candidatePawn + GameProfile.CharacterMovement, out ulong candidateMovement) || !Addressing.IsPlausible(candidateMovement))
-            {
-                continue;
-            }
-
-            controllerAddress = controller;
-            pawn = candidatePawn;
-            parameters = candidateParameters;
-            individual = candidateIndividual;
-            movement = candidateMovement;
-            return true;
-        }
-
-        return false;
-    }
+        => LocalPlayer.TryGetComponents(_memory, _gWorldStorage, out pawn, out parameters, out individual, out movement, out controllerAddress);
 
     private static bool TryReadFlags(MemoryReader memory, ulong parameters, out byte stamina, out byte invulnerable)
     {
@@ -407,21 +350,16 @@ internal sealed partial class TrainerSession : IDisposable
             memory.TryRead(parameters + GameProfile.ParameterInvulnerable, out invulnerable) && invulnerable <= 1;
     }
 
-    private static bool TryReadStomach(MemoryReader memory, ulong individual, out float current, out float maximum)
-    {
-        maximum = 0;
-        var save = individual + GameProfile.IndividualSaveParameter;
-        return memory.TryRead(save + GameProfile.SaveFullStomach, out current) && current is >= 0 and <= 100000 &&
-            memory.TryRead(save + GameProfile.SaveMaxFullStomach, out maximum) && maximum is >= 1 and <= 10000;
-    }
-
     private void LosePlayer(string message, bool suspend = false)
     {
         // Uma leitura incompleta não pode transformar valores aplicados em novos valores originais.
-        if (suspend) _playerSuspended = true;
+        if (suspend)
+        {
+            _playerSuspended = true;
+            _playerNeedsEditor.Reset();
+        }
         else ClearPlayer();
         _palReviveEditor.Reset();
-        _playerNeedsEditor.Reset();
         _staminaEditor.Reset();
         if (_memory is not null)
         {
@@ -435,7 +373,7 @@ internal sealed partial class TrainerSession : IDisposable
             _worldChests.Reset(_memory);
             _worldEspLocator.Reset();
             _palCare.Reset(_memory);
-            _noWeightLimit.Reset(_memory);
+            _noWeightLimit.Reset(_memory, _gWorldStorage, detaching: false);
         }
         Status = message;
     }
@@ -445,8 +383,7 @@ internal sealed partial class TrainerSession : IDisposable
         _playerSuspended = false;
         _playerWorld = _player = _parameterComponent = _individualParameter = _movementComponent = 0;
         _originalStamina = _originalInvulnerable = 0;
-        _originalFullStomach = 0;
-        _fullStomachWasChanged = false;
+        _playerNeedsEditor.Reset();
         _walkSpeed.Clear();
         _jumpHeight.Clear();
     }
@@ -470,8 +407,6 @@ internal sealed partial class TrainerSession : IDisposable
                 _walkSpeed.Restore(_memory, movement);
                 _jumpHeight.Restore(_memory, movement);
             }
-            if (_fullStomachWasChanged && TryReadStomach(_memory, individual, out _, out _))
-                _memory.TryWrite(individual + GameProfile.IndividualSaveParameter + GameProfile.SaveFullStomach, _originalFullStomach);
         }
         finally { ClearPlayer(); }
     }

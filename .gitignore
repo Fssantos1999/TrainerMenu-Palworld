@@ -24,6 +24,7 @@ ue4ss/**/result.txt
 
 # Generated release packages
 artifacts/releases/
+artifacts/wpf-check/
 *-x64/
 *-x64.zip
 *-Fontes.zip

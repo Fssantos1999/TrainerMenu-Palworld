@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.0](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.0) — PalTrainer em WPF
+
+- Interface Dark Amber em WPF nas 12 abas, incluindo o minimapa, a sobreposição e os diálogos. O NoClip ganhou um cartão próprio.
+- Gerenciador dos cinco módulos UE4SS, Palbox Manager, viagens às bases e atalhos configuráveis.
+- A aba Segurança mostra informações do pacote. A central de atualizações verifica o SHA-256, cria um backup e oferece a opção **Atualizar e reiniciar**.
+- Correções de saciedade, peso ilimitado, seleção de ataques e atualização de listas. A aba Árvore do Mundo mostra os destinos internos.
+
+**Instalação** — Windows x64, .NET Desktop Runtime 10 x64 e Palworld Steam build 27405241 em mundo solo. Para migrar do ZIP público 1.6.2, extraia o pacote completo em uma nova pasta e abra PalTrainer.exe. As preferências ficam em `%LOCALAPPDATA%/TrainerMenu`. Com o jogo fechado, confira os módulos em **Módulos**.
+
+**Integridade** — Compare o SHA-256 do ZIP com o arquivo SHA256SUMS.txt. O trainer acessa a memória do jogo e usa módulos UE4SS. Essas operações podem gerar alertas de antivírus.
+
 ## [1.6.2](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.6.2) — Gerador de Pals e interface Dark Amber
 
 Esta versão reúne as alterações desde a [1.6.0](https://github.com/Fssantos1999/TrainerMenu-Palworld/compare/v1.6.0...v1.6.2), incluindo a revisão de catálogo da 1.6.1, que não teve pacote público separado.
