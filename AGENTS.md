@@ -1,6 +1,6 @@
-# PalTrainer 1.7.0 — Guia para agentes de desenvolvimento
+# PalTrainer 1.7.1 — Guia para agentes de desenvolvimento
 
-Este guia vale para todo o repositório. O PalTrainer é um aplicativo C# para Windows x64, com edição clássica WinForms e interface principal WPF. A versão 1.7.0 atende ao Palworld Steam **v1.1.1.106792, build 27405241**, em **mundo solo**.
+Este guia vale para todo o repositório. O PalTrainer é um aplicativo C# para Windows x64, com edição clássica WinForms e interface principal WPF. A versão 1.7.1 atende ao Palworld Steam **v1.1.1.106792, build 27405241**, em **mundo solo**.
 
 ## Antes de editar
 
@@ -47,7 +47,7 @@ As fontes ficam em `ue4ss/<módulo>/`. O ZIP usa `ue4ss/Mods/<módulo>/`. Cada m
 | [TrainerWorldTime](ue4ss/TrainerWorldTime) | Leitura e ajuste do relógio, renovação da pausa e restauração do ciclo. |
 | [TrainerNoClip v3](ue4ss/TrainerNoClip) | Ativação a pé, turbo de 1× a 50× com Shift e recuperação da colisão ao encerrar. |
 | [TrainerWildPal v8](ue4ss/TrainerWildPal) | Geração experimental no mundo, com `species.txt` e `advanced.tsv` na raiz do módulo. |
-| [TrainerPalbox](ue4ss/TrainerPalbox) | Consulta, abertura da Palbox e viagem à base em mundo solo na prévia local. |
+| [TrainerPalbox](ue4ss/TrainerPalbox) | Consulta, abertura da Palbox e viagem à base em mundo solo. Os nomes locais ficam em `Wpf/State/BaseNames.cs`. |
 
 Antes de reiniciar os mods, desative o NoClip perto do chão e retome o ciclo do tempo. Separe testes offline de ações que alteram o mundo do jogador.
 

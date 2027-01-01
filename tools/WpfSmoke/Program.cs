@@ -20,7 +20,8 @@ internal static partial class Program
         {
             var app = new W.Application { ShutdownMode = W.ShutdownMode.OnExplicitShutdown };
             SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(app.Dispatcher));
-            using var form = new MainForm();
+            var baseDirectory = Directory.CreateTempSubdirectory("PalTrainer-BaseDialog-");
+            using var form = new MainForm(baseDirectory.FullName);
             form.BindLifetime();
             form.Shell.ContentRendered += async (_, _) =>
             {
@@ -28,6 +29,7 @@ internal static partial class Program
                 {
                     await Task.Delay(250);
                     await Test(form, args.FirstOrDefault());
+                    baseDirectory.Delete(true);
                     await app.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
                     Check(form.IsDisposed && !form.Shell.IsVisible, "Janela principal ainda aberta");
                     result = 0;
@@ -61,6 +63,20 @@ internal static partial class Program
 
     private static void TestFieldEvents(AmberView view)
     {
+        var camp = PalboxProtocol.ReadBases(["bases",
+            "base 0123456789abcdef0123456789abcdef -2091 840 新規生成拠点テンプレート名0(仮)"]).Single();
+        Check(camp.ToString() == "Base 1  ·  -2091, 840 m", "Nome provisório da base");
+        var directory = Directory.CreateTempSubdirectory("PalTrainer-BaseNames-");
+        try
+        {
+            var aliases = new BaseNames(directory.FullName);
+            aliases.Save(camp.Id, "Mineração");
+            Check(new BaseNames(directory.FullName).Read(camp) == "Mineração", "Nome persistente");
+            Check(aliases.Read(camp with { Id = new string('a', 32), Name = "東京" }) == "東京", "Outra base");
+            aliases.Save(camp.Id, "");
+            Check(aliases.Read(camp) == "Base 1", "Restaurar nome");
+        }
+        finally { directory.Delete(true); }
         var source = new ChoiceState();
         int commits = 0, selections = 0, lists = 0;
         var picker = view.Picker(source, committed: () => commits++);
@@ -78,6 +94,8 @@ internal static partial class Program
         Check(picker.SelectedIndex == 1 && commits == 0 && selections == 1, "Seleção programática");
         picker.SelectedIndex = 0;
         Check(source.Text == "C" && commits == 1 && selections == 2, "Evento duplicado no seletor");
+        source.Items[0] = "Novo nome";
+        Check(picker.SelectedIndex == 0 && picker.Text == "Novo nome" && commits == 1, "Renomear sem trocar seleção");
         source.Items.Clear();
         Check(picker.SelectedIndex == -1 && picker.Items.Count == 0 && commits == 1, "Limpeza de opções");
         var command = new CommandState { Enabled = false };
@@ -277,7 +295,27 @@ internal static partial class Program
                     more.ContextMenu.IsOpen = false;
                 }
                 if (index == 9)
+                {
                     Check(Equals(Field<UI.ComboBox>("Base de destino").Tag, "Palbox automática"), "Base sem seleção");
+                    var picker = Field<UI.ComboBox>("Base de destino");
+                    var rename = Find(page, "Renomear");
+                    Check(!rename.IsEnabled, "Renomear sem base");
+                    string[] data = ["bases", "base 0123456789abcdef0123456789abcdef -2091 840 新規生成拠点テンプレート名0(仮)"];
+                    form.LoadBases(data, null);
+                    foreach (string name in new[] { "Mineração", "" })
+                    {
+                        Modal(() => Press(rename), "Renomear base", popup =>
+                        {
+                            Elements<UI.TextBox>(popup).Single().Text = name;
+                            Press(Find(popup, "Salvar"));
+                        });
+                        string expected = (name == "" ? "Base 1" : name) + "  ·  -2091, 840 m";
+                        Check(picker.Text == expected, "Nome atualizado");
+                        form.LoadBases(data, null);
+                        Check(picker.Text == expected, "Nome após listar bases");
+                    }
+                    form.LoadBases(["bases"], null);
+                }
                 if (index != 0) continue;
                 T Field<T>(string name) where T : W.FrameworkElement =>
                     Elements<T>(page).Single(x => x.IsVisible && AutomationProperties.GetName(x) == name);

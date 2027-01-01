@@ -8,6 +8,8 @@ internal sealed partial class MainForm
     private readonly ChoiceState _boxSort = WildFilter("Ordenar Pals");
     private readonly ChoiceState _boxNumber = WildFilter("Página da Palbox");
     private readonly CommandState _boxLoadBases = new() { Text = "Listar bases" };
+    private readonly CommandState _renameBase = new() { Text = "Renomear", Enabled = false };
+    private readonly Dictionary<string, string> _originalBaseNames = [];
     private readonly CommandState _boxOpen = new() { Text = "Abrir no jogo" };
     private readonly CommandState _boxTravel = new() { Text = "Ir à base" };
     private readonly CommandState _boxRefresh = new() { Text = "Ler página" };
@@ -43,6 +45,7 @@ internal sealed partial class MainForm
         _boxTravel.Click += async (_, _) => await RunBoxAsync("travel");
         _boxRefresh.Click += async (_, _) => await RunBoxAsync("page");
         _boxBase.SelectedIndexChanged += (_, _) => RefreshPalboxButtons();
+        _renameBase.Click += (_, _) => RenameBase();
         _boxSort.SelectedIndexChanged += (_, _) => RenderBox();
         _boxSearch.TextChanged += (_, _) => RenderBox();
         _boxNumber.SelectedIndexChanged += (_, _) =>
@@ -87,6 +90,7 @@ internal sealed partial class MainForm
         if (_boxSession != now)
         {
             _boxSession = now;
+            _originalBaseNames.Clear();
             _boxData = null;
             _boxBase.Items.Clear();
             _boxNumber.Items.Clear();
@@ -109,6 +113,7 @@ internal sealed partial class MainForm
         _boxLoadBases.Enabled = _boxRefresh.Enabled = ready;
         _boxOpen.Enabled = ready;
         _boxTravel.Enabled = ready && _boxBase.SelectedItem is HomeBase;
+        _renameBase.Enabled = !_loadingBox && _boxBase.SelectedItem is HomeBase;
         _boxBase.Enabled = _boxNumber.Enabled = !_loadingBox;
     }
 
@@ -141,12 +146,7 @@ internal sealed partial class MainForm
             if (IsDisposed) return;
             if (op == "bases" && rows[0] == "bases")
             {
-                var camps = PalboxProtocol.ReadBases(rows);
-                _boxBase.Items.Clear();
-                _boxBase.Items.AddRange(camps.ToArray());
-                _boxBase.SelectedIndex = camps.Count == 1 ? 0 : camps.FindIndex(b => b.Id == chosen?.Id);
-                BoxMessage(camps.Count == 0 ? "Nenhuma base disponível para seu grupo." :
-                    $"{camps.Count} base(s) disponíveis. Escolha a base para viagem e acesso à Palbox.");
+                LoadBases(rows, chosen?.Id);
             }
             else if (op == "page" && rows[0].StartsWith("page ", StringComparison.Ordinal))
             {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.1](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.1) — Nomes das bases na Palbox
+
+- O nome provisório em japonês agora aparece como **Base 1**, **Base 2** e assim por diante. Os nomes personalizados do jogo são preservados.
+- Use **Listar bases**, selecione uma base e clique em **Renomear**. O nome local aceita até 40 caracteres. Para restaurar o padrão, apague o texto e clique em **Salvar**.
+- O PalTrainer guarda o nome pelo identificador da base em `%LOCALAPPDATA%/TrainerMenu/BaseNames`. A edição vale apenas para o trainer.
+
 ## [1.7.0](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.0) — PalTrainer em WPF
 
 - Interface Dark Amber em WPF nas 12 abas, incluindo o minimapa, a sobreposição e os diálogos. O NoClip ganhou um cartão próprio.

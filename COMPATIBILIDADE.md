@@ -1,10 +1,10 @@
-# Compatibilidade — PalTrainer 1.7.0
+# Compatibilidade — PalTrainer 1.7.1
 
 Windows x64, Palworld v1.1.1.106792, Steam build 27405241, mundo solo.
 
 ## Gerador de Pals
 
-| Recurso | Suporte na 1.7.0 |
+| Recurso | Suporte na 1.7.1 |
 | --- | --- |
 | Geração simples | 288 entradas numeradas e 9 criaturas de evento |
 | Perfis personalizados | 288 entradas numeradas. Requerem TrainerWildPal v8 com `advanced.tsv` |

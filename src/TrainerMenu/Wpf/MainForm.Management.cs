@@ -92,8 +92,8 @@ internal sealed partial class MainForm
         var title = _amber.Heading("EQUIPE", "Palbox Manager",
             "Consulte os Pals armazenados. Para trocar a equipe, abra a Palbox original no jogo.");
         var basePicker = _amber.Picker(_boxBase);
-        var destination = Row((basePicker, 0), (_amber.Command(_boxLoadBases), 116),
-            (_amber.Command(_boxOpen, true), 134), (_amber.Command(_boxTravel), 108));
+        var destination = Row((basePicker, 0), (_amber.Command(_renameBase), 98), (_amber.Command(_boxLoadBases), 106),
+            (_amber.Command(_boxOpen, true), 124), (_amber.Command(_boxTravel), 94));
         UI.ComboBox Shortcut(ChoiceState source) => _amber.Picker(source, committed: () => SaveBoxKeys(source, EventArgs.Empty));
         var keys = Row((_amber.Text("Atalho Palbox"), 94), (Shortcut(_boxOpenKey), 124),
             (_amber.Text("Ir à base"), 62), (Shortcut(_boxTravelKey), 124), (_amber.Text("Com o jogo em foco", 12, "Muted"), 0));

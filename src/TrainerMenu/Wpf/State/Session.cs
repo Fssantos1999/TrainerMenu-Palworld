@@ -183,8 +183,12 @@ internal sealed partial class MainForm : IDisposable
         _session.Dispose();
     }
 
-    public MainForm()
+    public MainForm() : this(null) { }
+
+    internal MainForm(string? baseNamesDirectory)
     {
+        _baseNames = new BaseNames(baseNamesDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrainerMenu", "BaseNames"));
         InitializePlayer();
         InitializeMap();
         InitializeClock();

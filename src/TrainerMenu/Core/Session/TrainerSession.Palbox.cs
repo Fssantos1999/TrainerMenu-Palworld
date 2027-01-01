@@ -19,6 +19,18 @@ internal sealed record BoxPage(int Index, int Pages, int Size, int Pending, List
 internal static class PalboxProtocol
 {
     internal static bool IsId(string s) => s.Length == 32 && s.Any(c => c != '0') && s.All(char.IsAsciiHexDigitLower);
+
+    private static string BaseName(string id, string name)
+    {
+        name = name.Trim();
+        if (name.Length == 0) return $"Base {id[..6]}";
+        const string prefix = "新規生成拠点テンプレート名";
+        if (name.StartsWith(prefix, StringComparison.Ordinal) && name.EndsWith("(仮)", StringComparison.Ordinal) &&
+            int.TryParse(name.AsSpan(prefix.Length, name.Length - prefix.Length - 3),
+                NumberStyles.None, CultureInfo.InvariantCulture, out int index))
+            return $"Base {index + 1L}";
+        return name;
+    }
     private static int Number(string value, int min, int max) =>
         int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) && n >= min && n <= max
             ? n : throw new FormatException();
@@ -32,7 +44,7 @@ internal static class PalboxProtocol
         {
             if (line.Split(' ', 5) is not ["base", var id, var x, var y, var name] ||
                 !IsId(id) || !ids.Add(id) || name.Length > 180) throw new FormatException();
-            result.Add(new(id, string.IsNullOrWhiteSpace(name) ? $"Base {id[..6]}" : name.Trim(),
+            result.Add(new(id, BaseName(id, name),
                 Number(x, -1000000, 1000000), Number(y, -1000000, 1000000)));
         }
         return result.OrderBy(b => b.Name).ThenBy(b => b.Id).ToList();

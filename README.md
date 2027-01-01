@@ -1,8 +1,8 @@
 # PalTrainer — Dark Amber
 
-**Versão 1.7.0 · Windows x64 · Palworld Steam 27405241 · Mundo solo**
+**Versão 1.7.1 · Windows x64 · Palworld Steam 27405241 · Mundo solo**
 
-[Baixar PalTrainer 1.7.0 para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.7.0/PalTrainer-1.7.0.zip) · [SHA-256](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.7.0/SHA256SUMS.txt) · [Notas da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.0) · [Compatibilidade](COMPATIBILIDADE.md) · [Histórico](CHANGELOG.md)
+[Baixar PalTrainer 1.7.1 para Windows x64](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.7.1/PalTrainer-1.7.1.zip) · [SHA-256](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/download/v1.7.1/SHA256SUMS.txt) · [Notas da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.1) · [Compatibilidade](COMPATIBILIDADE.md) · [Histórico](CHANGELOG.md)
 
 O PalTrainer é um aplicativo C# com interface WPF e tema Dark Amber para gerenciar o personagem, a equipe e o mundo solo.
 
@@ -12,10 +12,10 @@ O PalTrainer é um aplicativo C# com interface WPF e tema Dark Amber para gerenc
 
 ## Instalação e atualização
 
-Baixe `PalTrainer-1.7.0.zip` e `SHA256SUMS.txt` na [página da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.0). Na pasta de download, execute o comando abaixo no PowerShell e compare o resultado com o hash publicado antes de extrair o pacote.
+Baixe `PalTrainer-1.7.1.zip` e `SHA256SUMS.txt` na [página da versão](https://github.com/Fssantos1999/TrainerMenu-Palworld/releases/tag/v1.7.1). Na pasta de download, execute o comando abaixo no PowerShell e compare o resultado com o hash publicado antes de extrair o pacote.
 
 ```powershell
-(Get-FileHash .\PalTrainer-1.7.0.zip -Algorithm SHA256).Hash
+(Get-FileHash .\PalTrainer-1.7.1.zip -Algorithm SHA256).Hash
 ```
 
 1. Instale o **.NET Desktop Runtime 10 x64** e extraia o ZIP em uma pasta nova. Mantenha `PalTrainer.exe`, `PalTrainer.dll`, os arquivos JSON, `TrainerExpBridge_1_4_11.dll` e `Assets` juntos.
@@ -179,6 +179,10 @@ Destinos oficiais são consultados no jogo. Marcadores do catálogo são referê
 
 ### Palbox Manager
 
+- O nome provisório em japonês agora aparece como **Base 1**, **Base 2** e assim por diante. Os nomes personalizados do jogo são preservados.
+- Use **Listar bases**, selecione uma base e clique em **Renomear**. O nome local aceita até 40 caracteres. Para restaurar o padrão, apague o texto e clique em **Salvar**.
+- O PalTrainer guarda o nome pelo identificador da base em `%LOCALAPPDATA%/TrainerMenu/BaseNames`. A edição vale apenas para o trainer.
+
 Com o módulo **TrainerPalbox** carregado, entre em um mundo solo e conecte o trainer. Em **Equipe → Palbox Manager**, escolha uma tecla para a Palbox. Volte ao jogo e pressione essa tecla para abrir o armazenamento original. Sem escolha manual, o módulo procura a base disponível mais próxima do seu grupo. Para viajar, use **Listar bases** e selecione o destino. A base escolhida também passa a ser usada pelo menu até a troca de sessão.
 
 - **Abrir no jogo** solicita o menu original do Palworld vinculado ao terminal da base. Use os controles do jogo para transferir Pals. Caso o menu ainda não esteja carregado, abra a Palbox presencialmente uma vez e tente de novo.
@@ -190,7 +194,7 @@ Se faltar confirmação, confira o estado do jogo antes de repetir a ação.
 
 ## Interface WPF
 
-A [edição WPF](src/TrainerMenu/Wpf/PalTrainer.Wpf.csproj) usa a versão 1.7.0 e as cinco bibliotecas da edição clássica. As 12 páginas e os diálogos usam o tema Dark Amber. Os [estados dos campos](src/TrainerMenu/Wpf/State/Fields.cs) guardam valores, seleções e notificações sem carregar controles do Windows Forms. A [camada de apresentação](src/TrainerMenu/Wpf/AmberView.cs) sincroniza esses estados com os controles WPF e distingue mudanças programáticas de escolhas do usuário.
+A [edição WPF](src/TrainerMenu/Wpf/PalTrainer.Wpf.csproj) usa a versão 1.7.1 e as cinco bibliotecas da edição clássica. As 12 páginas e os diálogos usam o tema Dark Amber. Os [estados dos campos](src/TrainerMenu/Wpf/State/Fields.cs) guardam valores, seleções e notificações sem carregar controles do Windows Forms. A [camada de apresentação](src/TrainerMenu/Wpf/AmberView.cs) sincroniza esses estados com os controles WPF e distingue mudanças programáticas de escolhas do usuário.
 
 A [sobreposição WPF](src/TrainerMenu/Wpf/ChestOverlay.cs) acompanha a área de jogo em primeiro plano, sem solicitar foco. Ao alternar para outro aplicativo, perder a conexão ou desativar todos os marcadores, ela desaparece. As duas edições usam os mesmos [cálculos de projeção e distância](src/TrainerMenu/UI/OverlayGeometry.cs).
 
@@ -252,12 +256,12 @@ Para conferir um ZIP local, passe o caminho e a versão esperada. O teste usa um
 
 ```powershell
 Compress-Archive -Path .\artifacts\windows-x64\* -DestinationPath .\artifacts\windows-x64.zip
-dotnet run --project tools/PalTrainer.Tests -c Release --no-build -- --package .\artifacts\windows-x64.zip 1.7.0
+dotnet run --project tools/PalTrainer.Tests -c Release --no-build -- --package .\artifacts\windows-x64.zip 1.7.1
 ```
 
 ## Organização do código
 
-O pacote inclui cinco bibliotecas ao lado de `PalTrainer.exe`. A versão é definida em [Directory.Build.props](src/TrainerMenu/Directory.Build.props). Para migrar do ZIP público 1.6.2, extraia a versão 1.7.0 em uma nova pasta. A central de atualizações foi introduzida na 1.7.0.
+O pacote inclui cinco bibliotecas ao lado de `PalTrainer.exe`. A versão é definida em [Directory.Build.props](src/TrainerMenu/Directory.Build.props). Para migrar do ZIP público 1.6.2, extraia a versão 1.7.1 em uma nova pasta. A central de atualizações foi introduzida na 1.7.0.
 
 | Projeto | Responsabilidade |
 | --- | --- |

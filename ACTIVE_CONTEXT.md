@@ -1,8 +1,8 @@
 # Active context
 
-PalTrainer 1.7.0 uses WPF as the distribution project. The classic WinForms project remains available for regression tests. Use src/TrainerMenu/Wpf/PalTrainer.Wpf.csproj for publishing. The public 1.6.2 tag predates the update center. Test upgrades using an isolated copy of the local WPF 1.6.2 preview.
+PalTrainer 1.7.1 uses WPF. The Palbox translates Japanese default base names and stores local aliases by base ID under %LOCALAPPDATA%/TrainerMenu/BaseNames. Test updates from the public 1.7.0 release.
 
-The 1.6.2 WPF preview passed offline tests and user validation in game. The 1.7.0 release includes five Lua modules and the EXP bridge. Verify the release package and update flow through GitHub.
+WpfSmoke covers rename, reload and reset with simulated base data. The five Lua modules and EXP bridge are unchanged from 1.7.0.
 
 Open PalTrainer.slnx. Keep the five PalTrainer.*.dll libraries alongside PalTrainer.exe. The version is defined in src/TrainerMenu/Directory.Build.props.
 
